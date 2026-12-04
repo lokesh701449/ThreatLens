@@ -6,6 +6,5 @@ scikit-learn
 joblib
 matplotlib
 requests
-streamlit
 pytest
 httpx

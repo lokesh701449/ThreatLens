@@ -1,7 +1,7 @@
-%# PROJECT_SPEC.md
+# PROJECT_SPEC.md
 
 **Project:** AI-Driven Real-Time Network Traffic Anomaly Detection System (student prototype)
-**Version:** 1.0
+**Version:** 1.1
 **People involved:** the Owner (student, final decision maker), Claude (design, code review, report), the Antigravity agent (implements and runs code on the Owner's machine)
 
 ---
@@ -24,7 +24,7 @@ Build a working prototype that:
 2. Serves predictions through a FastAPI backend that stores results in SQLite.
 3. Replays dataset rows as if they were live traffic.
 4. Raises alerts and automatically blocks (in a blocklist table) very-high-confidence attackers.
-5. Shows everything on a live Streamlit dashboard.
+5. Shows everything on a live React-based cybersecurity dashboard.
 
 Deadline: **Tuesday, 8 December 2026**. Target plan: Friday = Steps 0-1, Saturday = Steps 2-3, Sunday = Steps 4-5, Monday = Steps 6-7, Tuesday = report and slides.
 
@@ -33,7 +33,9 @@ Deadline: **Tuesday, 8 December 2026**. Target plan: Friday = Steps 0-1, Saturda
 ## 2. Scope and honest limits
 
 ### In scope
-- NSL-KDD dataset, Random Forest model, FastAPI, SQLite (Python built-in `sqlite3`), Streamlit dashboard.
+- NSL-KDD dataset, Random Forest model, FastAPI, SQLite (Python built-in `sqlite3`), React dashboard.
+- React + TypeScript + Vite frontend with a dark SOC-style interface.
+- Recharts for dashboard visualizations and custom CSS for styling.
 - Replay of dataset rows as a "live" stream, with simulated IP addresses.
 - Blocking is simulated by a database table. Nothing touches the real firewall or network.
 
@@ -74,9 +76,10 @@ Replay script  -->  FastAPI backend  -->  Model (loaded once)
                           |
                           +--> policy (Normal / log / flag / block)
                           +--> SQLite: flows, alerts, blocklist
-                          +--> REST (+ optional WebSocket)
+                          +--> REST API
                                     |
-                              Streamlit dashboard (polls every 2 s)
+                              React dashboard
+                              (polls every 2 seconds)
 ```
 
 Project layout (create exactly this):
@@ -103,7 +106,27 @@ network-anomaly-detection/
 |   |-- __init__.py
 |   `-- replay.py              # streams dataset rows to the API
 |-- dashboard/
-|   `-- app.py                 # Streamlit dashboard
+|   |-- package.json
+|   |-- index.html
+|   |-- vite.config.ts
+|   |-- tsconfig.json
+|   `-- src/
+|       |-- main.tsx
+|       |-- App.tsx
+|       |-- api/
+|       |   |-- client.ts
+|       |   `-- types.ts
+|       |-- components/
+|       |   |-- AlertsTable.tsx
+|       |   |-- AttackChart.tsx
+|       |   |-- Blocklist.tsx
+|       |   |-- Header.tsx
+|       |   |-- KPICards.tsx
+|       |   |-- Sidebar.tsx
+|       |   |-- TopSuspiciousIPs.tsx
+|       |   `-- TrafficChart.tsx
+|       `-- styles/
+|           `-- global.css
 `-- tests/
     |-- test_policy.py
     `-- test_api.py
@@ -280,7 +303,7 @@ blocklist(id INTEGER PRIMARY KEY, ip TEXT, reason TEXT, blocked_at TEXT,
 | `BLOCK_THRESHOLD` | `0.95` |
 | `FLAG_THRESHOLD` | `0.70` |
 | `BLOCK_MINUTES` | `15` |
-| `API_URL` (replay, dashboard) | `http://127.0.0.1:8000` |
+| `API_URL` (replay) | `http://127.0.0.1:8000` |
 
 ---
 
@@ -307,23 +330,60 @@ Behaviour:
 
 ---
 
-## 8. Dashboard contract (`dashboard/app.py`)
+## 8. Dashboard contract (React + TypeScript + Vite)
 
-Run: `streamlit run dashboard/app.py`
+Frontend location: `dashboard/`
 
-Auto-refreshes every 2 seconds (use `st.fragment(run_every="2s")`, or the `streamlit-autorefresh` package if the installed Streamlit does not support it). Data comes only from the REST API. Do not read the database file directly.
+Run from the `dashboard/` directory:
 
-Layout:
-1. Title and a status line (API reachable or not).
-2. KPI cards: total flows, attacks detected, active blocks, flows dropped by blocklist, average latency (ms).
+`npm run dev`
+
+The dashboard uses React, TypeScript, Vite, Recharts, Lucide React, and custom CSS.
+
+Use a dark SOC-style cybersecurity interface. The layout must be responsive and readable.
+
+### 8.1 API communication
+
+- All dashboard data must come from the existing FastAPI REST API.
+- Never read `data/netguard.db` directly from the frontend.
+- Poll the API every 2 seconds.
+- Use the Vite development proxy to forward `/api` requests to `http://127.0.0.1:8000`.
+- Rewrite the `/api` prefix so that `/api/health` reaches the existing `/health` endpoint.
+- Use the existing API endpoints. Do not change backend contracts.
+- Display API connection status and handle API errors gracefully.
+
+### 8.2 Dashboard layout
+
+1. Header: ThreatLens title, API connection status, and model status.
+2. KPI cards: total flows, attacks detected, active blocks, flows dropped by blocklist, and average latency (ms).
 3. Line chart: flows per minute, normal vs attack.
-4. Bar chart: attacks by type.
+4. Bar chart: attacks by type (DoS, Probe, R2L, U2R).
 5. Table: latest 20 alerts (time, source IP, type, confidence, severity, status).
 6. Table: top suspicious IPs.
-7. Table: active blocklist with an **Unblock** button per row (calls `DELETE /blocklist/{ip}`).
-8. Sidebar: **Reset demo data** button (calls `POST /reset`), a note explaining that blocking is simulated.
+7. Table: active blocklist with an Unblock button per row. Unblock calls the existing `DELETE /blocklist/{ip}` endpoint.
+8. Reset demo data control: calls the existing `POST /reset` endpoint.
+9. Display a note explaining that blocking is simulated and does not modify the operating system firewall.
 
-Keep it clean and readable. Dark or light theme is fine.
+### 8.3 Data and interaction rules
+
+- Use `GET /health` for API and model status.
+- Use `GET /stats` for KPI cards and chart data.
+- Use `GET /alerts?limit=20` for recent alerts.
+- Use `GET /blocklist` for active blocks.
+- Use the existing response fields defined in Section 6.
+- Refresh dashboard data every 2 seconds.
+- Unblock and Reset must call the actual API and refresh the affected dashboard data after success.
+- Show clear success and error feedback for user actions.
+- Do not invent or calculate backend metrics that are not supported by API responses.
+
+### 8.4 Styling
+
+- Dark navy/charcoal background.
+- Clear contrast and readable typography.
+- Consistent severity indicators for alerts.
+- Distinct visual treatment for Normal, Attack, Flagged, and Blocked states.
+- Responsive layout for desktop and smaller screens.
+- Avoid unnecessary animations and visual clutter.
 
 ---
 
@@ -346,11 +406,10 @@ scikit-learn
 joblib
 matplotlib
 requests
-streamlit
 pytest
 httpx
 ```
-**Done when:** `python -c "import fastapi, sklearn, pandas, streamlit"` runs without error, and both data files exist with the expected row counts (125,973 and 22,544).
+**Done when:** `python -c "import fastapi, sklearn, pandas, requests"` runs without error, and both data files exist with the expected row counts (125,973 and 22,544).
 
 ### Step 1 - Data and model (Friday)
 Create `ml/schema.py` and `ml/train.py` as described in Section 5.
@@ -373,9 +432,37 @@ Create `backend/schemas.py`, `backend/db.py`, `backend/main.py`, and `tests/test
 Create `simulator/replay.py`.
 **Done when:** with the API running, `python -m simulator.replay --scenario demo` runs to the end, shows its summary lines, and afterwards `/alerts` and `/blocklist` contain entries and `/stats` shows `dropped_by_blocklist` greater than 0.
 
-### Step 5 - Dashboard (Sunday)
-Create `dashboard/app.py`.
-**Done when:** during a demo replay, the dashboard updates live, the DoS burst is visible in the chart, attackers appear in the blocklist, and Unblock and Reset buttons work. The agent opens the dashboard in the browser and takes a screenshot as proof.
+### Step 5 - React Dashboard (Sunday)
+
+Create the React + TypeScript + Vite frontend inside `dashboard/`.
+
+Use the approved stack:
+- React
+- TypeScript
+- Vite
+- Recharts
+- Lucide React
+- Custom CSS
+
+Use the Vite development proxy to connect to the existing FastAPI backend.
+
+Create the files and components specified in Section 4.
+
+Do not modify the existing ML model, policy, database schema, simulator, or backend API contracts.
+
+Install only the frontend dependencies required by this specification.
+
+**Done when:**
+- `npm run dev` starts the frontend successfully.
+- The dashboard opens in the browser.
+- API connection and model status are displayed.
+- Dashboard data refreshes every 2 seconds.
+- During demo replay, traffic charts update and the DoS burst is visible.
+- Attack alerts and active blocklist entries appear.
+- Unblock calls the existing DELETE endpoint and works.
+- Reset calls the existing POST endpoint and works.
+- API errors are displayed gracefully.
+- The agent opens the dashboard in the browser and takes screenshots as proof.
 
 ### Step 6 - Stretch, only if Steps 0-5 are complete (Monday)
 Pick in this order:
@@ -395,7 +482,10 @@ Write `README.md` and a 3-minute demo script. Collect for the report: `metrics.j
 - [ ] `python -m ml.train` works from a clean checkout and metrics are saved
 - [ ] API starts, `/docs` works, all endpoints behave as in Section 6
 - [ ] Demo replay produces alerts, blocks and dropped flows
-- [ ] Dashboard updates live and Unblock and Reset work
+- [ ] React dashboard starts successfully and updates live
+- [ ] Traffic charts show demo replay activity
+- [ ] Unblock and Reset work through the existing API
+- [ ] Dashboard screenshots are saved for the report
 - [ ] `pytest` passes
 - [ ] README explains how to run everything in under 10 commands
 - [ ] Report states the honesty notes from Section 2
@@ -406,7 +496,7 @@ Write `README.md` and a 3-minute demo script. Collect for the report: `metrics.j
 
 ## 11. Setup commands
 
-Run from the project root. Needs Python 3.10 or newer.
+Run from the project root. Needs Python 3.10 or newer and Node.js with npm for the React frontend.
 
 **macOS / Linux**
 ```bash
@@ -427,8 +517,8 @@ If PowerShell blocks the activation script, run: `Set-ExecutionPolicy -Scope Pro
 ```
 python -m ml.train                              # once
 uvicorn backend.main:app --reload --port 8000   # terminal 1
-streamlit run dashboard/app.py                  # terminal 2
-python -m simulator.replay --scenario demo      # terminal 3
+cd dashboard && npm run dev                    # terminal 2
+python -m simulator.replay --scenario demo      # terminal 3 (from project root)
 ```
 
 ---
@@ -440,7 +530,9 @@ python -m simulator.replay --scenario demo      # terminal 3
 - Model fails to load after a library upgrade: retrain with `python -m ml.train` in the same virtual environment.
 - PowerShell `curl` behaves differently: use the `/docs` page or `Invoke-RestMethod`.
 - Unknown attack name error in training: add it to the mapping in Section 5.3 **only after** the Owner confirms the class.
-- Dashboard not refreshing: check the API is running and `API_URL` is correct.
+- Dashboard not refreshing: check that FastAPI is running on port 8000, the Vite proxy is configured correctly, and the browser console has no errors.
+- Frontend dependencies missing: run `npm install` from the dashboard directory.
+- Frontend development server not starting: check the installed Node.js and npm versions.
 
 ---
 
@@ -449,6 +541,7 @@ python -m simulator.replay --scenario demo      # terminal 3
 1. The exact command that was run and its full output.
 2. Any error message, in full.
 3. The agent's 5-line summary and plan.
-4. For Steps 1, 3 and 5: the metrics, API responses or screenshots.
+4. For Steps 1 and 3: the metrics and API responses.
+5. For Step 5: provide the frontend terminal output, browser screenshots, API responses, and any errors encountered.
 
 Claude reviews them, checks them against this spec, and gives the next instruction.

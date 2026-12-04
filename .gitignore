@@ -1,7 +1,12 @@
 .venv/
 data/*.txt
 data/*.db
+data/*.db-wal
+data/*.db-shm
 __pycache__/
 *.py[cod]
+.pytest_cache/
 ml/artifacts/*.joblib
+dashboard/node_modules/
+dashboard/dist/
 .DS_Store
