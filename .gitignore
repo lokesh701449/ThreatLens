@@ -1,0 +1,7 @@
+.venv/
+data/*.txt
+data/*.db
+__pycache__/
+*.py[cod]
+ml/artifacts/*.joblib
+.DS_Store
