@@ -2,19 +2,45 @@ import {
   Activity,
   Ban,
   Gauge,
+  Percent,
   ShieldAlert,
-  ShieldOff,
+  Siren,
 } from "lucide-react";
-import type { StatsResponse } from "../api/types";
+import type {
+  AlertItem,
+  HybridStatusResponse,
+  StatsResponse,
+} from "../api/types";
 
 interface KPICardsProps {
   stats: StatsResponse | null;
+  alerts: AlertItem[];
+  alertsError: string | null;
+  hybridStatus?: HybridStatusResponse | null;
   loading: boolean;
 }
 
-/** Five live SOC KPI cards driven exclusively by GET /stats. */
-export function KPICards({ stats, loading }: KPICardsProps) {
+/** Compact horizontal row of SOC KPI cards powered exclusively by /stats and /alerts. */
+export function KPICards({
+  stats,
+  alerts,
+  alertsError,
+  hybridStatus = null,
+  loading,
+}: KPICardsProps) {
   const unavailableText = loading ? "Loading..." : "Unavailable";
+
+  const alertsAvailable = alertsError === null && !(loading && stats === null);
+  const criticalAlertCount = alerts.filter(
+    (alert) => alert.severity.trim().toLowerCase() === "critical"
+  ).length;
+
+  const attackRate =
+    stats && stats.total_flows > 0
+      ? `${((stats.total_attacks / stats.total_flows) * 100).toFixed(1)}%`
+      : stats
+        ? "0.0%"
+        : "—";
 
   const cards = [
     {
@@ -22,35 +48,50 @@ export function KPICards({ stats, loading }: KPICardsProps) {
       value: stats ? stats.total_flows.toLocaleString() : "—",
       subtext: stats ? "Processed connections" : unavailableText,
       icon: Activity,
-      tone: "neutral",
+      tone: "accent",
     },
     {
       label: "Attacks Detected",
       value: stats ? stats.total_attacks.toLocaleString() : "—",
-      subtext: stats ? "Classified non-normal flows" : unavailableText,
+      subtext: stats
+        ? hybridStatus && hybridStatus.unconfirmed_anomalies > 0
+          ? `+ ${hybridStatus.unconfirmed_anomalies.toLocaleString()} AE unconfirmed`
+          : "ML-classified non-normal"
+        : unavailableText,
       icon: ShieldAlert,
-      tone: stats && stats.total_attacks > 0 ? "danger" : "neutral",
+      tone: stats && stats.total_attacks > 0 ? "warning" : "neutral",
     },
     {
-      label: "Active Blocks",
+      label: "Critical Alerts",
+      value: alertsAvailable ? criticalAlertCount.toLocaleString() : "—",
+      subtext: alertsAvailable
+        ? `Severity=critical (latest ${alerts.length})`
+        : unavailableText,
+      icon: Siren,
+      tone: alertsAvailable && criticalAlertCount > 0 ? "danger" : "neutral",
+    },
+    {
+      label: "Blocklisted IPs",
       value: stats ? stats.active_blocks.toLocaleString() : "—",
-      subtext: stats ? "Currently enforced in DB" : unavailableText,
+      subtext: stats
+        ? `${stats.dropped_by_blocklist.toLocaleString()} flows dropped`
+        : unavailableText,
       icon: Ban,
       tone: stats && stats.active_blocks > 0 ? "warning" : "neutral",
     },
     {
-      label: "Dropped Flows",
-      value: stats ? stats.dropped_by_blocklist.toLocaleString() : "—",
-      subtext: stats ? "Skipped before ML inference" : unavailableText,
-      icon: ShieldOff,
-      tone: stats && stats.dropped_by_blocklist > 0 ? "accent" : "neutral",
+      label: "Attack Rate",
+      value: attackRate,
+      subtext: stats ? "ML-classified / total flows" : unavailableText,
+      icon: Percent,
+      tone: stats && stats.total_attacks > 0 ? "accent" : "neutral",
     },
     {
-      label: "Average Latency",
+      label: "Avg API Latency",
       value: stats ? `${stats.avg_latency_ms.toFixed(2)} ms` : "—",
-      subtext: stats ? "Mean backend processing time" : unavailableText,
+      subtext: stats ? "Mean /predict request time" : unavailableText,
       icon: Gauge,
-      tone: "neutral",
+      tone: "ok",
     },
   ] as const;
 
@@ -63,7 +104,7 @@ export function KPICards({ stats, loading }: KPICardsProps) {
             <div className="kpi-card-top">
               <span className="kpi-label">{card.label}</span>
               <span className="kpi-icon" aria-hidden="true">
-                <Icon size={17} />
+                <Icon size={15} />
               </span>
             </div>
             <div className="kpi-value">{card.value}</div>

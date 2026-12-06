@@ -9,6 +9,14 @@ from typing import Any
 DEFAULT_DB_PATH = "data/netguard.db"
 ATTACK_TYPES = ("DoS", "Probe", "R2L", "U2R")
 
+HYBRID_COLUMNS: list[tuple[str, str]] = [
+    ("anomaly_score", "REAL"),
+    ("is_anomalous", "INTEGER DEFAULT 0"),
+    ("detection_status", "TEXT"),
+    ("detection_source", "TEXT"),
+    ("detection_reason", "TEXT"),
+]
+
 
 def get_db_path() -> Path:
     """Return the configured SQLite database path (defaults to data/netguard.db)."""
@@ -43,8 +51,23 @@ def get_connection() -> sqlite3.Connection:
     return conn
 
 
+def _ensure_columns(
+    conn: sqlite3.Connection, table_name: str, columns: list[tuple[str, str]]
+) -> None:
+    """Safely add missing columns to existing tables without dropping data."""
+    existing = {
+        row["name"]
+        for row in conn.execute(f"PRAGMA table_info({table_name})").fetchall()
+    }
+    for col_name, col_type in columns:
+        if col_name not in existing:
+            conn.execute(
+                f"ALTER TABLE {table_name} ADD COLUMN {col_name} {col_type}"
+            )
+
+
 def init_db() -> None:
-    """Create the flows, alerts, and blocklist tables and indexes if missing."""
+    """Create tables/indexes if missing and apply migration-safe column additions."""
     with get_connection() as conn:
         conn.executescript(
             """
@@ -88,6 +111,8 @@ def init_db() -> None:
             CREATE INDEX IF NOT EXISTS idx_blocklist_ip ON blocklist(ip);
             """
         )
+        _ensure_columns(conn, "flows", HYBRID_COLUMNS)
+        _ensure_columns(conn, "alerts", HYBRID_COLUMNS)
 
 
 def is_ip_blocked(ip: str, now: datetime | None = None) -> bool:
@@ -168,6 +193,11 @@ def record_flow(
     confidence: float | None,
     action: str,
     latency_ms: float,
+    anomaly_score: float | None = None,
+    is_anomalous: bool = False,
+    detection_status: str | None = None,
+    detection_source: str | None = None,
+    detection_reason: str | None = None,
 ) -> int:
     """Insert a classified or dropped flow record and return its id."""
     with get_connection() as conn:
@@ -175,9 +205,11 @@ def record_flow(
             """
             INSERT INTO flows (
                 ts, src_ip, dst_ip, protocol_type, service,
-                label, confidence, action, latency_ms
+                label, confidence, action, latency_ms,
+                anomaly_score, is_anomalous, detection_status,
+                detection_source, detection_reason
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 ts,
@@ -189,6 +221,11 @@ def record_flow(
                 confidence,
                 action,
                 latency_ms,
+                anomaly_score,
+                1 if is_anomalous else 0,
+                detection_status,
+                detection_source,
+                detection_reason,
             ),
         )
         return int(cur.lastrowid)
@@ -201,15 +238,36 @@ def record_alert(
     attack_type: str,
     confidence: float,
     severity: str,
+    anomaly_score: float | None = None,
+    is_anomalous: bool = False,
+    detection_status: str | None = None,
+    detection_source: str | None = None,
+    detection_reason: str | None = None,
 ) -> int:
     """Insert an alert record and return its id."""
     with get_connection() as conn:
         cur = conn.execute(
             """
-            INSERT INTO alerts (flow_id, ts, src_ip, attack_type, confidence, severity, status)
-            VALUES (?, ?, ?, ?, ?, ?, 'new')
+            INSERT INTO alerts (
+                flow_id, ts, src_ip, attack_type, confidence, severity, status,
+                anomaly_score, is_anomalous, detection_status,
+                detection_source, detection_reason
+            )
+            VALUES (?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?, ?)
             """,
-            (flow_id, ts, src_ip, attack_type, confidence, severity),
+            (
+                flow_id,
+                ts,
+                src_ip,
+                attack_type,
+                confidence,
+                severity,
+                anomaly_score,
+                1 if is_anomalous else 0,
+                detection_status,
+                detection_source,
+                detection_reason,
+            ),
         )
         return int(cur.lastrowid)
 
@@ -313,6 +371,42 @@ def get_stats(now: datetime | None = None) -> dict[str, Any]:
         "flows_per_minute": flows_per_minute,
         "top_source_ips": top_source_ips,
         "avg_latency_ms": round(avg_latency, 4),
+    }
+
+
+def get_hybrid_stats() -> dict[str, int]:
+    """Compute real hybrid Autoencoder + Random Forest counts from SQLite."""
+    with get_connection() as conn:
+        ae_anomalies_detected = int(
+            conn.execute("SELECT COUNT(*) FROM flows WHERE is_anomalous = 1").fetchone()[0]
+        )
+        unconfirmed_anomalies = int(
+            conn.execute(
+                "SELECT COUNT(*) FROM flows WHERE detection_source = 'Autoencoder'"
+            ).fetchone()[0]
+        )
+        rf_only_attacks = int(
+            conn.execute(
+                "SELECT COUNT(*) FROM flows WHERE detection_source = 'Random Forest'"
+            ).fetchone()[0]
+        )
+        hybrid_both_detected = int(
+            conn.execute(
+                "SELECT COUNT(*) FROM flows WHERE detection_source = 'Both'"
+            ).fetchone()[0]
+        )
+        recent_flows_with_ae = int(
+            conn.execute(
+                "SELECT COUNT(*) FROM flows WHERE anomaly_score IS NOT NULL"
+            ).fetchone()[0]
+        )
+
+    return {
+        "ae_anomalies_detected": ae_anomalies_detected,
+        "unconfirmed_anomalies": unconfirmed_anomalies,
+        "rf_only_attacks": rf_only_attacks,
+        "hybrid_both_detected": hybrid_both_detected,
+        "recent_flows_with_ae": recent_flows_with_ae,
     }
 
 

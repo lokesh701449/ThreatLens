@@ -1,4 +1,4 @@
-"""FastAPI backend serving real-time NSL-KDD predictions, alerts, and blocklist."""
+"""FastAPI backend serving hybrid Random Forest + Autoencoder NSL-KDD detection."""
 
 from contextlib import asynccontextmanager
 import os
@@ -12,13 +12,21 @@ import numpy as np
 import pandas as pd
 
 from backend import db
-from backend.policy import decide
+from backend.hybrid import ANOMALY_ALERT_TYPE, evaluate_hybrid
 from backend.schemas import (
     BlockRequest,
     HealthResponse,
+    HybridStatusResponse,
     PredictRequest,
     PredictResponse,
     StatsResponse,
+)
+from ml.autoencoder import (
+    DEFAULT_AE_META_PATH,
+    DEFAULT_AE_MODEL_PATH,
+    DEFAULT_AE_PREPROCESSOR_PATH,
+    load_autoencoder_bundle,
+    score_autoencoder,
 )
 from ml.schema import FEATURES
 
@@ -26,8 +34,20 @@ DEFAULT_MODEL_PATH = "ml/artifacts/model.joblib"
 
 
 def get_model_path() -> Path:
-    """Return the configured model artifact path."""
+    """Return the configured Random Forest artifact path."""
     return Path(os.getenv("MODEL_PATH", DEFAULT_MODEL_PATH))
+
+
+def get_ae_paths() -> tuple[Path, Path, Path, float | None]:
+    """Return configured Autoencoder artifact paths and optional threshold override."""
+    model_path = Path(os.getenv("AE_MODEL_PATH", str(DEFAULT_AE_MODEL_PATH)))
+    preproc_path = Path(
+        os.getenv("AE_PREPROCESSOR_PATH", str(DEFAULT_AE_PREPROCESSOR_PATH))
+    )
+    meta_path = Path(os.getenv("AE_META_PATH", str(DEFAULT_AE_META_PATH)))
+    raw_thresh = os.getenv("AE_THRESHOLD")
+    threshold_override = float(raw_thresh) if raw_thresh else None
+    return model_path, preproc_path, meta_path, threshold_override
 
 
 def get_block_minutes() -> int:
@@ -37,25 +57,50 @@ def get_block_minutes() -> int:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Initialize SQLite tables and load the ML pipeline once at startup."""
+    """Initialize SQLite tables and load Random Forest and Autoencoder once at startup."""
     db.init_db()
     model_path = get_model_path()
     app.state.model = joblib.load(model_path) if model_path.exists() else None
+
+    ae_model_path, ae_preproc_path, ae_meta_path, ae_thresh = get_ae_paths()
+    try:
+        app.state.ae_bundle = load_autoencoder_bundle(
+            model_path=ae_model_path,
+            preprocessor_path=ae_preproc_path,
+            meta_path=ae_meta_path,
+            threshold_override=ae_thresh,
+        )
+    except Exception:
+        app.state.ae_bundle = None
     yield
 
 
-app = FastAPI(title="ThreatLens API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="ThreatLens API", version="1.1.0", lifespan=lifespan)
 
 
 @app.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
-    """Return service status and whether the ML model is loaded."""
+    """Return service status and whether the primary Random Forest model is loaded."""
     return HealthResponse(status="ok", model_loaded=app.state.model is not None)
+
+
+@app.get("/hybrid-status", response_model=HybridStatusResponse)
+def hybrid_status() -> HybridStatusResponse:
+    """Return hybrid Random Forest + Autoencoder readiness and anomaly counts."""
+    ae_bundle = getattr(app.state, "ae_bundle", None)
+    counts = db.get_hybrid_stats()
+    return HybridStatusResponse(
+        rf_model_loaded=getattr(app.state, "model", None) is not None,
+        ae_model_loaded=ae_bundle is not None,
+        ae_threshold=round(ae_bundle.threshold, 6) if ae_bundle is not None else None,
+        ae_threshold_key=ae_bundle.threshold_key if ae_bundle is not None else None,
+        **counts,
+    )
 
 
 @app.post("/predict", response_model=PredictResponse)
 def predict(request: PredictRequest) -> PredictResponse:
-    """Check blocklist, run the loaded ML pipeline if needed, apply policy, and store."""
+    """Check blocklist, run hybrid RF + Autoencoder detection, apply policy, and store."""
     start = time.perf_counter()
     now = db.utc_now()
     ts = db.to_iso(now)
@@ -64,6 +109,7 @@ def predict(request: PredictRequest) -> PredictResponse:
     # 1. Skip model inference when the source IP is already actively blocked.
     if db.is_ip_blocked(request.src_ip, now=now):
         latency_ms = round((time.perf_counter() - start) * 1000.0, 3)
+        drop_reason = "Source IP is actively blocked; skipped ML inference."
         flow_id = db.record_flow(
             ts=ts,
             src_ip=request.src_ip,
@@ -74,63 +120,119 @@ def predict(request: PredictRequest) -> PredictResponse:
             confidence=None,
             action="dropped_blocked_ip",
             latency_ms=latency_ms,
+            anomaly_score=None,
+            is_anomalous=False,
+            detection_status="Dropped by active blocklist",
+            detection_source="none",
+            detection_reason=drop_reason,
         )
         return PredictResponse(
             flow_id=flow_id,
             timestamp=ts,
             label=None,
+            predicted_class=None,
             is_attack=False,
             confidence=None,
+            anomaly_score=None,
+            is_anomalous=False,
+            detection_status="Dropped by active blocklist",
+            severity=None,
+            detection_source="none",
+            detection_reason=drop_reason,
             action="dropped_blocked_ip",
             latency_ms=latency_ms,
         )
 
-    # 2. Ensure the model loaded at startup is available.
-    model = app.state.model
+    # 2. Ensure the primary Random Forest model loaded at startup is available.
+    model = getattr(app.state, "model", None)
     if model is None:
         raise HTTPException(
             status_code=503,
             detail="Model not loaded. Run `python -m ml.train` first.",
         )
 
-    # 3. Pass a DataFrame with all 41 raw feature columns in exact order.
+    # 3. Run primary Random Forest inference safely.
     row_df = pd.DataFrame([features_dict], columns=FEATURES)
-    probs = model.predict_proba(row_df)[0]
-    best_idx = int(np.argmax(probs))
-    label = str(model.classes_[best_idx])
-    confidence = round(float(probs[best_idx]), 6)
+    try:
+        probs = model.predict_proba(row_df)[0]
+        best_idx = int(np.argmax(probs))
+        rf_label = str(model.classes_[best_idx])
+        rf_confidence = round(float(probs[best_idx]), 6)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Primary model inference failed: {exc}",
+        ) from exc
 
-    action, severity = decide(label, confidence)
-    is_attack = label != "Normal"
+    # 4. Run secondary Autoencoder anomaly detector independently; fail open to RF-only.
+    ae_bundle = getattr(app.state, "ae_bundle", None)
+    anomaly_score: float | None = None
+    is_anomalous = False
+    ae_threshold: float | None = None
+    ae_available = ae_bundle is not None
+    ae_error: str | None = None
+
+    if ae_bundle is not None:
+        ae_threshold = ae_bundle.threshold
+        try:
+            anomaly_score, is_anomalous = score_autoencoder(ae_bundle, row_df)
+        except Exception as exc:
+            ae_error = str(exc)
+            anomaly_score = None
+            is_anomalous = False
+
+    # 5. Evaluate unified hybrid decision layer without altering blocking thresholds.
+    decision = evaluate_hybrid(
+        rf_label=rf_label,
+        rf_confidence=rf_confidence,
+        anomaly_score=anomaly_score,
+        is_anomalous=is_anomalous,
+        ae_threshold=ae_threshold,
+        ae_available=ae_available,
+        ae_error=ae_error,
+    )
     latency_ms = round((time.perf_counter() - start) * 1000.0, 3)
 
-    # 4. Store flow, and create an alert and/or temporary block if required.
+    # 6. Store flow, alert, and auto-block (RF high-confidence attacks only).
     flow_id = db.record_flow(
         ts=ts,
         src_ip=request.src_ip,
         dst_ip=request.dst_ip,
         protocol_type=features_dict["protocol_type"],
         service=features_dict["service"],
-        label=label,
-        confidence=confidence,
-        action=action,
+        label=decision.predicted_class,
+        confidence=decision.confidence,
+        action=decision.action,
         latency_ms=latency_ms,
+        anomaly_score=decision.anomaly_score,
+        is_anomalous=decision.is_anomalous,
+        detection_status=decision.detection_status,
+        detection_source=decision.detection_source,
+        detection_reason=decision.detection_reason,
     )
 
-    if action in ("flagged", "blocked") and severity is not None:
+    if decision.create_alert and decision.severity is not None:
+        alert_type = (
+            decision.predicted_class if decision.is_attack else ANOMALY_ALERT_TYPE
+        )
         db.record_alert(
             flow_id=flow_id,
             ts=ts,
             src_ip=request.src_ip,
-            attack_type=label,
-            confidence=confidence,
-            severity=severity,
+            attack_type=alert_type,
+            confidence=decision.confidence,
+            severity=decision.severity,
+            anomaly_score=decision.anomaly_score,
+            is_anomalous=decision.is_anomalous,
+            detection_status=decision.detection_status,
+            detection_source=decision.detection_source,
+            detection_reason=decision.detection_reason,
         )
 
-    if action == "blocked":
+    if decision.action == "blocked":
         db.add_block(
             ip=request.src_ip,
-            reason=f"Auto-blocked {label} ({confidence:.2%})",
+            reason=f"Auto-blocked {decision.predicted_class} ({decision.confidence:.2%})",
             minutes=get_block_minutes(),
             blocked_by="auto",
             now=now,
@@ -139,10 +241,17 @@ def predict(request: PredictRequest) -> PredictResponse:
     return PredictResponse(
         flow_id=flow_id,
         timestamp=ts,
-        label=label,
-        is_attack=is_attack,
-        confidence=confidence,
-        action=action,
+        label=decision.predicted_class,
+        predicted_class=decision.predicted_class,
+        is_attack=decision.is_attack,
+        confidence=decision.confidence,
+        anomaly_score=decision.anomaly_score,
+        is_anomalous=decision.is_anomalous,
+        detection_status=decision.detection_status,
+        severity=decision.severity,
+        detection_source=decision.detection_source,
+        detection_reason=decision.detection_reason,
+        action=decision.action,
         latency_ms=latency_ms,
     )
 

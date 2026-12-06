@@ -48,6 +48,24 @@ export interface AlertItem {
   confidence: number;
   severity: string;
   status: string;
+  anomaly_score?: number | null;
+  is_anomalous?: number | boolean | null;
+  detection_status?: string | null;
+  detection_source?: string | null;
+  detection_reason?: string | null;
+}
+
+/** Response from GET /hybrid-status. */
+export interface HybridStatusResponse {
+  rf_model_loaded: boolean;
+  ae_model_loaded: boolean;
+  ae_threshold: number | null;
+  ae_threshold_key: string | null;
+  ae_anomalies_detected: number;
+  unconfirmed_anomalies: number;
+  rf_only_attacks: number;
+  hybrid_both_detected: number;
+  recent_flows_with_ae: number;
 }
 
 /** Item in the array returned by GET /blocklist. */

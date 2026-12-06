@@ -1,60 +1,82 @@
 import {
   Activity,
-  AlertTriangle,
   Ban,
+  Bell,
   LayoutDashboard,
+  PieChart,
   RotateCcw,
+  Settings,
   Shield,
 } from "lucide-react";
 import type { ComponentType } from "react";
 
-export type NavSectionId = "overview" | "traffic" | "alerts" | "blocklist";
+export type NavSectionId =
+  | "overview"
+  | "traffic"
+  | "alerts"
+  | "analysis"
+  | "blocklist"
+  | "settings";
 
 export interface NavItem {
   id: NavSectionId;
   label: string;
   icon: ComponentType<{ size?: number }>;
+  badge?: number;
 }
 
 export const NAV_ITEMS: NavItem[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "traffic", label: "Traffic Analysis", icon: Activity },
-  { id: "alerts", label: "Alerts", icon: AlertTriangle },
+  { id: "traffic", label: "Traffic Monitor", icon: Activity },
+  { id: "alerts", label: "Alerts", icon: Bell },
+  { id: "analysis", label: "Analysis", icon: PieChart },
   { id: "blocklist", label: "Blocklist", icon: Ban },
+  { id: "settings", label: "Settings", icon: Settings },
 ];
 
 interface SidebarProps {
   activeSection: NavSectionId;
   onSelectSection: (section: NavSectionId) => void;
+  alertCount?: number;
+  blockCount?: number;
   resetting: boolean;
   onRequestReset: () => void;
 }
 
-/** Left navigation rail with ThreatLens branding, section links, and Reset control. */
+/** Fixed left SOC navigation rail with ThreatLens branding, views, and Reset control. */
 export function Sidebar({
   activeSection,
   onSelectSection,
+  alertCount,
+  blockCount,
   resetting,
   onRequestReset,
 }: SidebarProps) {
   return (
     <aside className="sidebar" aria-label="Primary navigation">
-      <div>
+      <div className="sidebar-top">
         <div className="sidebar-brand">
           <div className="sidebar-logo" aria-hidden="true">
-            <Shield size={20} />
+            <Shield size={19} />
           </div>
           <div>
             <div className="sidebar-brand-title">ThreatLens</div>
-            <div className="sidebar-brand-subtitle">SOC Anomaly Monitor</div>
+            <div className="sidebar-brand-subtitle">NIDS Operations</div>
           </div>
         </div>
 
-        <div className="sidebar-nav-label">Navigation</div>
+        <div className="sidebar-nav-label">Console</div>
         <nav className="sidebar-nav">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeSection === item.id;
+            const countBadge =
+              item.id === "alerts" && alertCount && alertCount > 0
+                ? alertCount
+                : item.id === "blocklist" && blockCount && blockCount > 0
+                  ? blockCount
+                  : undefined;
+
             return (
               <button
                 key={item.id}
@@ -63,8 +85,19 @@ export function Sidebar({
                 onClick={() => onSelectSection(item.id)}
                 aria-current={isActive ? "page" : undefined}
               >
-                <Icon size={17} />
-                <span>{item.label}</span>
+                <span className="sidebar-nav-left">
+                  <Icon size={16} />
+                  <span>{item.label}</span>
+                </span>
+                {countBadge !== undefined && (
+                  <span
+                    className={`sidebar-nav-badge${
+                      item.id === "alerts" ? " is-alert" : " is-block"
+                    }`}
+                  >
+                    {countBadge}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -78,14 +111,13 @@ export function Sidebar({
           disabled={resetting}
           onClick={onRequestReset}
         >
-          <RotateCcw size={15} />
+          <RotateCcw size={14} />
           <span>{resetting ? "Resetting..." : "Reset Demo Data"}</span>
         </button>
 
         <div className="sidebar-footer">
           <span className="sidebar-footer-title">Simulated Enforcement</span>
-          Blocking is simulated in the backend database and does not modify the
-          operating system firewall.
+          Blocking is simulated in SQLite and does not modify the host firewall.
         </div>
       </div>
     </aside>

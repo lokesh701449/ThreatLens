@@ -1,115 +1,123 @@
-import { BarChart3 } from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { PieChart as PieChartIcon } from "lucide-react";
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import type { AttacksByType } from "../api/types";
 
 interface AttackChartProps {
   attacksByType: AttacksByType | null;
   loading: boolean;
+  error?: string | null;
 }
 
-const ATTACK_CLASSES: Array<{ key: keyof AttacksByType; label: string; color: string }> = [
+const ATTACK_CLASSES: Array<{
+  key: keyof AttacksByType;
+  label: string;
+  color: string;
+}> = [
   { key: "DoS", label: "DoS", color: "#ef4444" },
-  { key: "Probe", label: "Probe", color: "#f59e0b" },
-  { key: "R2L", label: "R2L", color: "#fb923c" },
-  { key: "U2R", label: "U2R", color: "#ec4899" },
+  { key: "Probe", label: "Probe", color: "#f97316" },
+  { key: "R2L", label: "R2L", color: "#eab308" },
+  { key: "U2R", label: "U2R", color: "#6366f1" },
 ];
 
-/** Responsive bar chart displaying attack counts by class from GET /stats. */
-export function AttackChart({ attacksByType, loading }: AttackChartProps) {
-  const chartData = ATTACK_CLASSES.map(({ key, label, color }) => ({
+/** Responsive donut chart displaying detected attack categories and counts from GET /stats. */
+export function AttackChart({
+  attacksByType,
+  loading,
+  error = null,
+}: AttackChartProps) {
+  const allCategories = ATTACK_CLASSES.map(({ key, label, color }) => ({
     attackClass: label,
     count: attacksByType ? (attacksByType[key] ?? 0) : 0,
     color,
   }));
 
-  const totalCount = chartData.reduce((sum, item) => sum + item.count, 0);
+  const totalCount = allCategories.reduce((sum, item) => sum + item.count, 0);
+  const activeSlices = allCategories.filter((item) => item.count > 0);
 
   return (
-    <section className="chart-panel" aria-labelledby="attack-chart-heading">
-      <div className="chart-header">
+    <section className="panel" aria-labelledby="attack-chart-heading">
+      <div className="panel-header">
         <div>
-          <h2 id="attack-chart-heading" className="chart-title">
-            Attack Distribution by Class
+          <h2 id="attack-chart-heading" className="panel-title">
+            Attack Distribution
           </h2>
-          <p className="chart-subtitle">
-            Detected attack flows grouped by NSL-KDD category (DoS, Probe, R2L, U2R)
+          <p className="panel-subtitle">
+            Detected NSL-KDD categories (DoS, Probe, R2L, U2R)
           </p>
         </div>
-        <span className="chart-badge">
-          <BarChart3 size={14} />
-          <span>Attacks by Type</span>
+        <span className="panel-badge">
+          <PieChartIcon size={13} />
+          <span>{totalCount.toLocaleString()} total</span>
         </span>
       </div>
 
       {attacksByType === null || totalCount === 0 ? (
-        <div className="chart-empty" role="status">
-          {loading && attacksByType === null
-            ? "Loading attack distribution from backend..."
-            : "No attack flows recorded yet. Run an attack or demo replay to populate attack class counts."}
+        <div className="panel-empty" role="status">
+          {error
+            ? "Attack distribution is unavailable while the backend is unreachable."
+            : loading && attacksByType === null
+              ? "Loading attack distribution from backend..."
+              : "No attack flows recorded yet. Run an attack or demo replay to populate category counts."}
         </div>
       ) : (
-        <div className="chart-container">
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart
-              data={chartData}
-              margin={{ top: 12, right: 20, left: 4, bottom: 16 }}
-            >
-              <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" />
-              <XAxis
-                dataKey="attackClass"
-                stroke="#94a3b8"
-                tick={{ fill: "#94a3b8", fontSize: 12 }}
-                label={{
-                  value: "Attack Class",
-                  position: "insideBottom",
-                  offset: -10,
-                  fill: "#64748b",
-                  fontSize: 12,
-                }}
-              />
-              <YAxis
-                allowDecimals={false}
-                stroke="#94a3b8"
-                tick={{ fill: "#94a3b8", fontSize: 12 }}
-                label={{
-                  value: "Detected Flows",
-                  angle: -90,
-                  position: "insideLeft",
-                  fill: "#64748b",
-                  fontSize: 12,
-                }}
-              />
-              <Tooltip
-                cursor={{ fill: "rgba(56, 189, 248, 0.06)" }}
-                contentStyle={{
-                  backgroundColor: "#0f172a",
-                  border: "1px solid #2d3d5a",
-                  borderRadius: "8px",
-                  color: "#f1f5f9",
-                }}
-                labelStyle={{ color: "#94a3b8", marginBottom: "4px" }}
-              />
-              <Bar
-                dataKey="count"
-                name="Detected Flows"
-                radius={[6, 6, 0, 0]}
-                isAnimationActive={false}
-              >
-                {chartData.map((entry) => (
-                  <Cell key={entry.attackClass} fill={entry.color} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+        <div className="donut-layout">
+          <div className="donut-canvas">
+            <ResponsiveContainer width="100%" height={210}>
+              <PieChart>
+                <Pie
+                  data={activeSlices}
+                  dataKey="count"
+                  nameKey="attackClass"
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={56}
+                  outerRadius={84}
+                  paddingAngle={2}
+                  stroke="#0f172a"
+                  strokeWidth={2}
+                  isAnimationActive={false}
+                >
+                  {activeSlices.map((entry) => (
+                    <Cell key={entry.attackClass} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#0b1120",
+                    border: "1px solid #293548",
+                    borderRadius: "8px",
+                    color: "#f1f5f9",
+                    fontSize: "12px",
+                  }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+
+          <ul className="donut-legend" aria-label="Attack category counts">
+            {allCategories.map((entry) => {
+              const pct =
+                totalCount > 0 ? ((entry.count / totalCount) * 100).toFixed(1) : "0.0";
+              return (
+                <li key={entry.attackClass} className="donut-legend-item">
+                  <span className="donut-legend-left">
+                    <span
+                      className="donut-swatch"
+                      style={{ backgroundColor: entry.color }}
+                      aria-hidden="true"
+                    />
+                    <span className="donut-legend-name">{entry.attackClass}</span>
+                  </span>
+                  <span className="donut-legend-right">
+                    <span className="donut-legend-count">
+                      {entry.count.toLocaleString()}
+                    </span>
+                    <span className="donut-legend-pct">{pct}%</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       )}
     </section>

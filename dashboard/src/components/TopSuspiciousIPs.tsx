@@ -5,6 +5,7 @@ interface TopSuspiciousIPsProps {
   items: TopSourceIP[];
   loading: boolean;
   error: string | null;
+  searchQuery?: string;
 }
 
 /** Table displaying the top 5 attack source IPs from GET /stats (top_source_ips). */
@@ -12,23 +13,24 @@ export function TopSuspiciousIPs({
   items,
   loading,
   error,
+  searchQuery = "",
 }: TopSuspiciousIPsProps) {
   return (
     <section
-      className="table-panel"
+      className="panel"
       aria-labelledby="top-suspicious-ips-heading"
     >
-      <div className="chart-header">
+      <div className="panel-header">
         <div>
-          <h2 id="top-suspicious-ips-heading" className="chart-title">
+          <h2 id="top-suspicious-ips-heading" className="panel-title">
             Top Suspicious IPs
           </h2>
-          <p className="chart-subtitle">
-            Top 5 source IP addresses ranked by detected attack flow count
+          <p className="panel-subtitle">
+            Top 5 source IPs ranked by detected attack flows
           </p>
         </div>
-        <span className="chart-badge">
-          <ShieldAlert size={14} />
+        <span className="panel-badge">
+          <ShieldAlert size={13} />
           <span>{items.length} listed</span>
         </span>
       </div>
@@ -40,14 +42,16 @@ export function TopSuspiciousIPs({
       )}
 
       {loading && items.length === 0 && !error ? (
-        <div className="chart-empty" role="status">
+        <div className="panel-empty" role="status">
           Loading top suspicious IPs from backend...
         </div>
       ) : items.length === 0 ? (
-        <div className="chart-empty" role="status">
+        <div className="panel-empty" role="status">
           {error
             ? "Top suspicious IPs are unavailable while the backend is unreachable."
-            : "No suspicious attack source IPs recorded yet."}
+            : searchQuery.trim()
+              ? `No suspicious IPs match "${searchQuery.trim()}".`
+              : "No suspicious attack source IPs recorded yet."}
         </div>
       ) : (
         <div className="table-wrap">
@@ -56,7 +60,7 @@ export function TopSuspiciousIPs({
               <tr>
                 <th scope="col">Rank</th>
                 <th scope="col">Source IP</th>
-                <th scope="col">Detected Attack Flows</th>
+                <th scope="col">Attack Flows</th>
               </tr>
             </thead>
             <tbody>

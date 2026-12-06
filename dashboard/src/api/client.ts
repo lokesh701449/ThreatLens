@@ -2,6 +2,7 @@ import type {
   AlertItem,
   BlocklistItem,
   HealthResponse,
+  HybridStatusResponse,
   ResetResponse,
   StatsResponse,
   UnblockResponse,
@@ -79,6 +80,11 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
 /** Fetch backend health and model load status (GET /health). */
 export function getHealth(): Promise<HealthResponse> {
   return requestJson<HealthResponse>("/health");
+}
+
+/** Fetch hybrid RF + Autoencoder readiness and anomaly counts (GET /hybrid-status). */
+export function getHybridStatus(): Promise<HybridStatusResponse> {
+  return requestJson<HybridStatusResponse>("/hybrid-status");
 }
 
 /** Fetch dashboard KPI and chart statistics (GET /stats). */

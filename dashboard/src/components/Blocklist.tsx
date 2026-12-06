@@ -10,6 +10,7 @@ interface BlocklistProps {
   items: BlocklistItem[];
   loading: boolean;
   error: string | null;
+  searchQuery?: string;
   unblockingIp: string | null;
   actionFeedback: ActionFeedback | null;
   onUnblock: (ip: string) => Promise<void>;
@@ -36,23 +37,24 @@ export function Blocklist({
   items,
   loading,
   error,
+  searchQuery = "",
   unblockingIp,
   actionFeedback,
   onUnblock,
 }: BlocklistProps) {
   return (
-    <section className="table-panel" aria-labelledby="blocklist-table-heading">
-      <div className="chart-header">
+    <section className="panel" aria-labelledby="blocklist-table-heading">
+      <div className="panel-header">
         <div>
-          <h2 id="blocklist-table-heading" className="chart-title">
+          <h2 id="blocklist-table-heading" className="panel-title">
             Active Blocklist
           </h2>
-          <p className="chart-subtitle">
+          <p className="panel-subtitle">
             Simulated SQLite enforcement (does not modify the operating system firewall)
           </p>
         </div>
-        <span className="chart-badge">
-          <Ban size={14} />
+        <span className="panel-badge">
+          <Ban size={13} />
           <span>{items.length} active</span>
         </span>
       </div>
@@ -74,14 +76,16 @@ export function Blocklist({
       )}
 
       {loading && items.length === 0 ? (
-        <div className="chart-empty" role="status">
+        <div className="panel-empty" role="status">
           Loading active blocklist from backend...
         </div>
       ) : items.length === 0 ? (
-        <div className="chart-empty" role="status">
+        <div className="panel-empty" role="status">
           {error
             ? "Blocklist is currently unavailable while the backend is unreachable."
-            : "No active blocked IP addresses."}
+            : searchQuery.trim()
+              ? `No active blocklist entries match "${searchQuery.trim()}".`
+              : "No active blocked IP addresses."}
         </div>
       ) : (
         <div className="table-wrap">
@@ -130,7 +134,7 @@ export function Blocklist({
                         disabled={isUnblocking || unblockingIp !== null}
                         onClick={() => void onUnblock(item.ip)}
                       >
-                        <Unlock size={14} />
+                        <Unlock size={13} />
                         <span>{isUnblocking ? "Unblocking..." : "Unblock"}</span>
                       </button>
                     </td>

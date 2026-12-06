@@ -1,0 +1,59 @@
+{
+  "track": "iid_stratified",
+  "dataset": "data/KDDTrain+.txt",
+  "normal_counts": {
+    "fit": 48486,
+    "early_stopping": 6061,
+    "threshold_calibration": 6061
+  },
+  "input_dim": 76,
+  "training": {
+    "train_seconds": 16.67,
+    "epochs_ran": 60,
+    "best_epoch": 59,
+    "best_es_normal_mse": 0.04408
+  },
+  "frozen_thresholds": {
+    "p95": 0.119902,
+    "p97_5": 0.210598,
+    "p99": 0.422883
+  },
+  "threshold_key": "p97_5",
+  "threshold": 0.210598,
+  "hyperparameters": {
+    "random_state": 42,
+    "device": "cpu",
+    "hidden_dims": [
+      64,
+      32
+    ],
+    "latent_dim": 12,
+    "activation": "ReLU",
+    "dropout": 0.1,
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "weight_decay": 1e-05,
+    "batch_size": 256,
+    "max_epochs": 60,
+    "early_stopping_patience": 8,
+    "early_stopping_min_delta": 1e-05,
+    "loss_function": "MSELoss",
+    "normal_split_ratios": {
+      "fit": 0.8,
+      "early_stopping": 0.1,
+      "threshold_calibration": 0.1
+    },
+    "threshold_percentiles": [
+      95.0,
+      97.5,
+      99.0
+    ]
+  },
+  "library_versions": {
+    "python": "3.14.5",
+    "torch": "2.15.0",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5"
+  }
+}

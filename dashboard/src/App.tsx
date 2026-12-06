@@ -1,25 +1,32 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   AlertTriangle,
   CheckCircle2,
-  ShieldCheck,
 } from "lucide-react";
 import {
   getAlerts,
   getBlocklist,
   getHealth,
+  getHybridStatus,
   getStats,
   resetDemoData,
   unblockIp,
 } from "./api/client";
-import type { AlertItem, BlocklistItem, StatsResponse } from "./api/types";
+import type {
+  AlertItem,
+  BlocklistItem,
+  HybridStatusResponse,
+  StatsResponse,
+} from "./api/types";
 import { AlertsTable } from "./components/AlertsTable";
 import { AttackChart } from "./components/AttackChart";
 import { Blocklist, type ActionFeedback } from "./components/Blocklist";
 import { Header } from "./components/Header";
 import { KPICards } from "./components/KPICards";
+import { SettingsPanel } from "./components/SettingsPanel";
 import { NAV_ITEMS, Sidebar, type NavSectionId } from "./components/Sidebar";
+import { SystemStatusPanel } from "./components/SystemStatusPanel";
 import { TopSuspiciousIPs } from "./components/TopSuspiciousIPs";
 import { TrafficChart } from "./components/TrafficChart";
 
@@ -27,17 +34,22 @@ const POLL_INTERVAL_MS = 2000;
 
 const SECTION_DESCRIPTIONS: Record<NavSectionId, string> = {
   overview:
-    "Live KPI metrics and backend health refresh automatically every 2 seconds.",
+    "Real-time network intrusion visibility, threat distribution, and service health.",
   traffic:
-    "Live network traffic trends and NSL-KDD attack class distributions from the FastAPI backend.",
+    "Minute-by-minute normal vs. malicious flow telemetry and top offending sources.",
   alerts:
-    "Latest security events flagged or auto-blocked by the Random Forest policy engine.",
+    "Newest security detections flagged or auto-blocked by the Random Forest policy.",
+  analysis:
+    "Attack category breakdown, source host rankings, and detection telemetry.",
   blocklist:
-    "Actively blocked source IPs with simulated enforcement expiry and manual unblock controls.",
+    "Actively blocked source IPs with simulated enforcement expiry and manual unblock.",
+  settings:
+    "Backend API bindings, polling status, enforcement scope, and demo data reset.",
 };
 
 function App() {
   const [activeSection, setActiveSection] = useState<NavSectionId>("overview");
+  const [searchQuery, setSearchQuery] = useState<string>("");
   const [stats, setStats] = useState<StatsResponse | null>(null);
   const [statsError, setStatsError] = useState<string | null>(null);
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
@@ -55,6 +67,8 @@ function App() {
   );
   const [apiConnected, setApiConnected] = useState<boolean>(false);
   const [modelLoaded, setModelLoaded] = useState<boolean>(false);
+  const [hybridStatus, setHybridStatus] =
+    useState<HybridStatusResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
@@ -62,13 +76,19 @@ function App() {
   const isMountedRef = useRef<boolean>(true);
 
   const fetchTelemetry = useCallback(async () => {
-    const [healthResult, statsResult, alertsResult, blocklistResult] =
-      await Promise.allSettled([
-        getHealth(),
-        getStats(),
-        getAlerts(20),
-        getBlocklist(),
-      ]);
+    const [
+      healthResult,
+      statsResult,
+      alertsResult,
+      blocklistResult,
+      hybridResult,
+    ] = await Promise.allSettled([
+      getHealth(),
+      getStats(),
+      getAlerts(20),
+      getBlocklist(),
+      getHybridStatus(),
+    ]);
 
     if (!isMountedRef.current) {
       return;
@@ -127,6 +147,12 @@ function App() {
           : "Failed to load blocklist";
       setBlocklistError(msg);
       errors.push(msg);
+    }
+
+    if (hybridResult.status === "fulfilled") {
+      setHybridStatus(hybridResult.value);
+    } else {
+      setHybridStatus(null);
     }
 
     setErrorMessage(errors.length > 0 ? errors[0] : null);
@@ -192,7 +218,8 @@ function App() {
       setResetConfirmOpen(false);
       setResetFeedback({
         type: "success",
-        message: "Demo data reset: all flows, alerts, and blocklist entries were cleared.",
+        message:
+          "Demo data reset: all flows, alerts, and blocklist entries were cleared.",
       });
       await fetchTelemetry();
     } catch (err) {
@@ -210,6 +237,48 @@ function App() {
     }
   }, [fetchTelemetry, resetting]);
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const filteredAlerts = useMemo(() => {
+    if (!normalizedQuery) {
+      return alerts;
+    }
+    return alerts.filter(
+      (item) =>
+        item.src_ip.toLowerCase().includes(normalizedQuery) ||
+        item.attack_type.toLowerCase().includes(normalizedQuery) ||
+        item.severity.toLowerCase().includes(normalizedQuery) ||
+        item.status.toLowerCase().includes(normalizedQuery) ||
+        (item.detection_source ?? "").toLowerCase().includes(normalizedQuery) ||
+        (item.detection_status ?? "").toLowerCase().includes(normalizedQuery)
+    );
+  }, [alerts, normalizedQuery]);
+
+  const filteredBlocklist = useMemo(() => {
+    if (!normalizedQuery) {
+      return blocklist;
+    }
+    return blocklist.filter(
+      (item) =>
+        item.ip.toLowerCase().includes(normalizedQuery) ||
+        item.reason.toLowerCase().includes(normalizedQuery) ||
+        item.blocked_by.toLowerCase().includes(normalizedQuery)
+    );
+  }, [blocklist, normalizedQuery]);
+
+  const filteredSuspiciousIps = useMemo(() => {
+    const raw = stats?.top_source_ips ?? [];
+    if (!normalizedQuery) {
+      return raw;
+    }
+    return raw.filter((item) => item.ip.toLowerCase().includes(normalizedQuery));
+  }, [stats?.top_source_ips, normalizedQuery]);
+
+  const newAlertCount =
+    alertsError === null && apiConnected
+      ? alerts.filter((item) => item.status.trim().toLowerCase() === "new").length
+      : null;
+
   const currentItem =
     NAV_ITEMS.find((item) => item.id === activeSection) ?? NAV_ITEMS[0];
 
@@ -218,6 +287,8 @@ function App() {
       <Sidebar
         activeSection={activeSection}
         onSelectSection={setActiveSection}
+        alertCount={newAlertCount ?? undefined}
+        blockCount={blocklistError === null ? blocklist.length : undefined}
         resetting={resetting}
         onRequestReset={() => {
           setResetFeedback(null);
@@ -228,14 +299,19 @@ function App() {
       <div className="workspace">
         <Header
           sectionTitle={currentItem.label}
+          sectionDescription={SECTION_DESCRIPTIONS[activeSection]}
           apiConnected={apiConnected}
           modelLoaded={modelLoaded}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          alertCount={newAlertCount}
+          onOpenAlerts={() => setActiveSection("alerts")}
         />
 
         <main className="main-content">
           {errorMessage && (
             <div className="error-banner" role="alert">
-              <AlertCircle size={18} />
+              <AlertCircle size={17} />
               <span>
                 Backend API unreachable or returned an error: {errorMessage}
               </span>
@@ -257,66 +333,151 @@ function App() {
           )}
 
           {activeSection === "overview" && (
-            <KPICards stats={stats} loading={loading} />
-          )}
+            <>
+              <KPICards
+                stats={stats}
+                alerts={alerts}
+                alertsError={alertsError}
+                hybridStatus={hybridStatus}
+                loading={loading}
+              />
 
-          {(activeSection === "overview" || activeSection === "traffic") && (
-            <TrafficChart
-              data={stats?.flows_per_minute ?? []}
-              loading={loading}
-            />
+              <div className="analytics-grid">
+                <TrafficChart
+                  data={stats?.flows_per_minute ?? []}
+                  totalFlows={stats?.total_flows ?? null}
+                  loading={loading}
+                  error={statsError}
+                />
+                <AttackChart
+                  attacksByType={stats?.attacks_by_type ?? null}
+                  loading={loading}
+                  error={statsError}
+                />
+              </div>
+
+              <div className="operations-grid">
+                <AlertsTable
+                  alerts={filteredAlerts}
+                  loading={loading}
+                  error={alertsError}
+                  searchQuery={searchQuery}
+                  limitHint={8}
+                />
+                <div className="operations-side">
+                  <SystemStatusPanel
+                    apiConnected={apiConnected}
+                    modelLoaded={modelLoaded}
+                    hybridStatus={hybridStatus}
+                    statsAvailable={stats !== null && statsError === null}
+                    alertsAvailable={alertsError === null}
+                    blocklistAvailable={blocklistError === null}
+                    avgLatencyMs={stats?.avg_latency_ms ?? null}
+                    droppedFlows={stats?.dropped_by_blocklist ?? null}
+                    lastUpdated={lastUpdated}
+                  />
+                  <TopSuspiciousIPs
+                    items={filteredSuspiciousIps}
+                    loading={loading}
+                    error={statsError}
+                    searchQuery={searchQuery}
+                  />
+                </div>
+              </div>
+            </>
           )}
 
           {activeSection === "traffic" && (
-            <AttackChart
-              attacksByType={stats?.attacks_by_type ?? null}
+            <>
+              <TrafficChart
+                data={stats?.flows_per_minute ?? []}
+                totalFlows={stats?.total_flows ?? null}
+                loading={loading}
+                error={statsError}
+              />
+              <TopSuspiciousIPs
+                items={filteredSuspiciousIps}
+                loading={loading}
+                error={statsError}
+                searchQuery={searchQuery}
+              />
+            </>
+          )}
+
+          {activeSection === "alerts" && (
+            <AlertsTable
+              alerts={filteredAlerts}
               loading={loading}
+              error={alertsError}
+              searchQuery={searchQuery}
             />
           )}
 
-          {activeSection === "overview" && (
-            <TopSuspiciousIPs
-              items={stats?.top_source_ips ?? []}
-              loading={loading}
-              error={statsError}
-            />
+          {activeSection === "analysis" && (
+            <>
+              <div className="analytics-grid">
+                <AttackChart
+                  attacksByType={stats?.attacks_by_type ?? null}
+                  loading={loading}
+                  error={statsError}
+                />
+                <TopSuspiciousIPs
+                  items={filteredSuspiciousIps}
+                  loading={loading}
+                  error={statsError}
+                  searchQuery={searchQuery}
+                />
+              </div>
+              <SystemStatusPanel
+                apiConnected={apiConnected}
+                modelLoaded={modelLoaded}
+                hybridStatus={hybridStatus}
+                statsAvailable={stats !== null && statsError === null}
+                alertsAvailable={alertsError === null}
+                blocklistAvailable={blocklistError === null}
+                avgLatencyMs={stats?.avg_latency_ms ?? null}
+                droppedFlows={stats?.dropped_by_blocklist ?? null}
+                lastUpdated={lastUpdated}
+              />
+            </>
           )}
 
-          {activeSection === "alerts" ? (
-            <AlertsTable alerts={alerts} loading={loading} error={alertsError} />
-          ) : activeSection === "blocklist" ? (
+          {activeSection === "blocklist" && (
             <Blocklist
-              items={blocklist}
+              items={filteredBlocklist}
               loading={loading}
               error={blocklistError}
+              searchQuery={searchQuery}
               unblockingIp={unblockingIp}
               actionFeedback={blockFeedback}
               onUnblock={handleUnblock}
             />
-          ) : (
-            <section
-              className="overview-panel"
-              aria-labelledby="section-heading"
-            >
-              <div className="overview-badge">
-                <ShieldCheck size={15} />
-                <span>Live Telemetry Active (2s Poll)</span>
-              </div>
-              <h2 id="section-heading" className="overview-title">
-                {currentItem.label}
-              </h2>
-              <p className="overview-description">
-                {SECTION_DESCRIPTIONS[activeSection]}
-              </p>
-              <div className="overview-meta">
-                <span>
-                  Proxy target: <code>/api -&gt; http://127.0.0.1:8000</code>
-                </span>
-                <span>
-                  Last update: <code>{lastUpdated ?? "Waiting for API..."}</code>
-                </span>
-              </div>
-            </section>
+          )}
+
+          {activeSection === "settings" && (
+            <>
+              <SystemStatusPanel
+                apiConnected={apiConnected}
+                modelLoaded={modelLoaded}
+                hybridStatus={hybridStatus}
+                statsAvailable={stats !== null && statsError === null}
+                alertsAvailable={alertsError === null}
+                blocklistAvailable={blocklistError === null}
+                avgLatencyMs={stats?.avg_latency_ms ?? null}
+                droppedFlows={stats?.dropped_by_blocklist ?? null}
+                lastUpdated={lastUpdated}
+              />
+              <SettingsPanel
+                apiConnected={apiConnected}
+                modelLoaded={modelLoaded}
+                lastUpdated={lastUpdated}
+                resetting={resetting}
+                onRequestReset={() => {
+                  setResetFeedback(null);
+                  setResetConfirmOpen(true);
+                }}
+              />
+            </>
           )}
         </main>
       </div>

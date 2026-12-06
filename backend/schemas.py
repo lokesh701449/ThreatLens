@@ -58,13 +58,20 @@ class PredictRequest(BaseModel):
 
 
 class PredictResponse(BaseModel):
-    """Output payload for POST /predict."""
+    """Output payload for POST /predict (preserves legacy + hybrid detection fields)."""
 
     flow_id: int
     timestamp: str
     label: str | None
+    predicted_class: str | None = None
     is_attack: bool
     confidence: float | None
+    anomaly_score: float | None = None
+    is_anomalous: bool = False
+    detection_status: str = "Normal"
+    severity: str | None = None
+    detection_source: str = "none"
+    detection_reason: str = ""
     action: str
     latency_ms: float
 
@@ -110,3 +117,17 @@ class StatsResponse(BaseModel):
     flows_per_minute: list[MinuteBucket]
     top_source_ips: list[TopSourceIP]
     avg_latency_ms: float
+
+
+class HybridStatusResponse(BaseModel):
+    """Hybrid model readiness and real anomaly breakdown from SQLite."""
+
+    rf_model_loaded: bool
+    ae_model_loaded: bool
+    ae_threshold: float | None
+    ae_threshold_key: str | None
+    ae_anomalies_detected: int
+    unconfirmed_anomalies: int
+    rf_only_attacks: int
+    hybrid_both_detected: int
+    recent_flows_with_ae: int
