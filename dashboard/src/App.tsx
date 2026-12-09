@@ -5,20 +5,35 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import {
+  blockIp,
+  explainAlert,
+  getAIIncidents,
+  getAIStatus,
   getAlerts,
   getBlocklist,
   getHealth,
   getHybridStatus,
   getStats,
+  getTrafficControls,
+  removeTrafficPolicy,
   resetDemoData,
+  saveTrafficPolicy,
   unblockIp,
 } from "./api/client";
 import type {
+  AIStatusResponse,
+  AlertExplanationResponse,
   AlertItem,
   BlocklistItem,
   HybridStatusResponse,
+  IncidentListResponse,
   StatsResponse,
+  TrafficControlsResponse,
+  TrafficPolicyRequestPayload,
+  TrafficPolicyType,
 } from "./api/types";
+import { AISecurityAnalyst } from "./components/AISecurityAnalyst";
+import { AlertExplanationModal } from "./components/AlertExplanationModal";
 import { AlertsTable } from "./components/AlertsTable";
 import { AttackChart } from "./components/AttackChart";
 import { Blocklist, type ActionFeedback } from "./components/Blocklist";
@@ -29,6 +44,8 @@ import { NAV_ITEMS, Sidebar, type NavSectionId } from "./components/Sidebar";
 import { SystemStatusPanel } from "./components/SystemStatusPanel";
 import { TopSuspiciousIPs } from "./components/TopSuspiciousIPs";
 import { TrafficChart } from "./components/TrafficChart";
+import { TrafficControls } from "./components/TrafficControls";
+import { TrafficMonitorIPs } from "./components/TrafficMonitorIPs";
 
 const POLL_INTERVAL_MS = 2000;
 
@@ -36,9 +53,13 @@ const SECTION_DESCRIPTIONS: Record<NavSectionId, string> = {
   overview:
     "Real-time network intrusion visibility, threat distribution, and service health.",
   traffic:
-    "Minute-by-minute normal vs. malicious flow telemetry and top offending sources.",
+    "Minute-by-minute normal vs. malicious flow telemetry and observed host policies.",
+  controls:
+    "Administrator manual block, allowlist, and monitor-only IP policies with audit log.",
   alerts:
     "Newest security detections flagged or auto-blocked by the Random Forest policy.",
+  ai:
+    "Advisory AI alert explanations, correlated incident investigations, and controlled SOC chat.",
   analysis:
     "Attack category breakdown, source host rankings, and detection telemetry.",
   blocklist:
@@ -57,6 +78,7 @@ function App() {
   const [blocklist, setBlocklist] = useState<BlocklistItem[]>([]);
   const [blocklistError, setBlocklistError] = useState<string | null>(null);
   const [unblockingIp, setUnblockingIp] = useState<string | null>(null);
+  const [blockingIp, setBlockingIp] = useState<string | null>(null);
   const [blockFeedback, setBlockFeedback] = useState<ActionFeedback | null>(
     null
   );
@@ -69,6 +91,22 @@ function App() {
   const [modelLoaded, setModelLoaded] = useState<boolean>(false);
   const [hybridStatus, setHybridStatus] =
     useState<HybridStatusResponse | null>(null);
+  const [trafficControls, setTrafficControls] =
+    useState<TrafficControlsResponse | null>(null);
+  const [controlsError, setControlsError] = useState<string | null>(null);
+  const [controlsSaving, setControlsSaving] = useState<boolean>(false);
+  const [controlsFeedback, setControlsFeedback] =
+    useState<ActionFeedback | null>(null);
+  const [prefillControlIp, setPrefillControlIp] = useState<string | null>(null);
+  const [aiStatus, setAiStatus] = useState<AIStatusResponse | null>(null);
+  const [aiIncidents, setAiIncidents] = useState<IncidentListResponse | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [explainingAlert, setExplainingAlert] = useState<AlertItem | null>(null);
+  const [explainModalOpen, setExplainModalOpen] = useState<boolean>(false);
+  const [explainLoading, setExplainLoading] = useState<boolean>(false);
+  const [explainError, setExplainError] = useState<string | null>(null);
+  const [explainData, setExplainData] =
+    useState<AlertExplanationResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
@@ -82,12 +120,18 @@ function App() {
       alertsResult,
       blocklistResult,
       hybridResult,
+      controlsResult,
+      aiStatusResult,
+      aiIncidentsResult,
     ] = await Promise.allSettled([
       getHealth(),
       getStats(),
       getAlerts(20),
       getBlocklist(),
       getHybridStatus(),
+      getTrafficControls(),
+      getAIStatus(),
+      getAIIncidents(),
     ]);
 
     if (!isMountedRef.current) {
@@ -155,6 +199,33 @@ function App() {
       setHybridStatus(null);
     }
 
+    if (controlsResult.status === "fulfilled") {
+      setTrafficControls(controlsResult.value);
+      setControlsError(null);
+    } else {
+      setTrafficControls(null);
+      const msg =
+        controlsResult.reason instanceof Error
+          ? controlsResult.reason.message
+          : "Failed to load traffic controls";
+      setControlsError(msg);
+    }
+
+    if (aiStatusResult.status === "fulfilled") {
+      setAiStatus(aiStatusResult.value);
+      setAiError(null);
+    } else {
+      const msg =
+        aiStatusResult.reason instanceof Error
+          ? aiStatusResult.reason.message
+          : "Failed to load AI overview";
+      setAiError(msg);
+    }
+
+    if (aiIncidentsResult.status === "fulfilled") {
+      setAiIncidents(aiIncidentsResult.value);
+    }
+
     setErrorMessage(errors.length > 0 ? errors[0] : null);
     setLoading(false);
   }, []);
@@ -172,6 +243,39 @@ function App() {
       window.clearInterval(intervalId);
     };
   }, [fetchTelemetry]);
+
+  const handleBlock = useCallback(
+    async (ip: string, reason = "Manual admin block", minutes = 15) => {
+      setBlockingIp(ip);
+      setBlockFeedback(null);
+      try {
+        const res = await blockIp({ ip, reason, minutes });
+        if (!isMountedRef.current) {
+          return;
+        }
+        setBlockFeedback({
+          type: "success",
+          message:
+            res.status === "already_blocked"
+              ? `${res.block.ip} is already actively blocked.`
+              : `Blocked ${res.block.ip} for ${minutes} min (${reason}).`,
+        });
+        await fetchTelemetry();
+      } catch (err) {
+        if (!isMountedRef.current) {
+          return;
+        }
+        const message =
+          err instanceof Error ? err.message : `Failed to block ${ip}`;
+        setBlockFeedback({ type: "error", message });
+      } finally {
+        if (isMountedRef.current) {
+          setBlockingIp(null);
+        }
+      }
+    },
+    [fetchTelemetry]
+  );
 
   const handleUnblock = useCallback(
     async (ip: string) => {
@@ -197,6 +301,111 @@ function App() {
       } finally {
         if (isMountedRef.current) {
           setUnblockingIp(null);
+        }
+      }
+    },
+    [fetchTelemetry]
+  );
+
+  const handleSaveTrafficPolicy = useCallback(
+    async (payload: TrafficPolicyRequestPayload) => {
+      setControlsSaving(true);
+      setControlsFeedback(null);
+      try {
+        const res = await saveTrafficPolicy(payload);
+        if (!isMountedRef.current) {
+          return;
+        }
+        const expiryLabel = res.policy.is_permanent
+          ? "Permanent"
+          : `${payload.minutes} min`;
+        const conflictText = res.conflict_warning ? ` ${res.conflict_warning}` : "";
+        setControlsFeedback({
+          type: "success",
+          message: `Applied ${res.policy.policy_type} policy to ${res.policy.ip} (${expiryLabel}).${conflictText}`,
+        });
+        await fetchTelemetry();
+      } catch (err) {
+        if (!isMountedRef.current) {
+          return;
+        }
+        const message =
+          err instanceof Error ? err.message : "Failed to apply traffic policy.";
+        setControlsFeedback({ type: "error", message });
+      } finally {
+        if (isMountedRef.current) {
+          setControlsSaving(false);
+        }
+      }
+    },
+    [fetchTelemetry]
+  );
+
+  const handleRemoveTrafficPolicy = useCallback(
+    async (policyType: TrafficPolicyType, ip: string) => {
+      setControlsSaving(true);
+      setControlsFeedback(null);
+      try {
+        const res = await removeTrafficPolicy(policyType, ip);
+        if (!isMountedRef.current) {
+          return;
+        }
+        setControlsFeedback({
+          type: "success",
+          message: `Removed ${res.policy_type} policy for ${res.ip} (${res.updated} deactivated).`,
+        });
+        await fetchTelemetry();
+      } catch (err) {
+        if (!isMountedRef.current) {
+          return;
+        }
+        const message =
+          err instanceof Error ? err.message : `Failed to remove policy for ${ip}`;
+        setControlsFeedback({ type: "error", message });
+      } finally {
+        if (isMountedRef.current) {
+          setControlsSaving(false);
+        }
+      }
+    },
+    [fetchTelemetry]
+  );
+
+  const handleSelectIpFromMonitor = useCallback((ip: string) => {
+    setPrefillControlIp(ip);
+    setControlsFeedback(null);
+    setActiveSection("controls");
+  }, []);
+
+  const handleExplainAlert = useCallback(
+    async (alert: AlertItem, refresh = false) => {
+      setExplainingAlert(alert);
+      setExplainModalOpen(true);
+      setExplainLoading(true);
+      setExplainError(null);
+      if (refresh) {
+        setExplainData(null);
+      }
+      try {
+        const res = await explainAlert(alert.id, refresh);
+        if (!isMountedRef.current) {
+          return;
+        }
+        setExplainData(res);
+        void fetchTelemetry();
+      } catch (err) {
+        if (!isMountedRef.current) {
+          return;
+        }
+        setExplainData(null);
+        setExplainError(
+          err instanceof Error
+            ? err.message
+            : `Failed to generate AI explanation for Alert #${alert.id}`
+        );
+      } finally {
+        if (isMountedRef.current) {
+          setExplainLoading(false);
         }
       }
     },
@@ -274,6 +483,28 @@ function App() {
     return raw.filter((item) => item.ip.toLowerCase().includes(normalizedQuery));
   }, [stats?.top_source_ips, normalizedQuery]);
 
+  const filteredObservedIps = useMemo(() => {
+    const raw = trafficControls?.observed_ips ?? [];
+    if (!normalizedQuery) {
+      return raw;
+    }
+    return raw.filter(
+      (item) =>
+        item.ip.toLowerCase().includes(normalizedQuery) ||
+        item.active_policies.some((p) => p.toLowerCase().includes(normalizedQuery))
+    );
+  }, [trafficControls?.observed_ips, normalizedQuery]);
+
+  const blockedIpSet = useMemo(
+    () =>
+      new Set(
+        blocklist.filter((item) => item.active === 1).map((item) => item.ip)
+      ),
+    [blocklist]
+  );
+
+  const busyBlockIp = blockingIp ?? unblockingIp;
+
   const newAlertCount =
     alertsError === null && apiConnected
       ? alerts.filter((item) => item.status.trim().toLowerCase() === "new").length
@@ -289,6 +520,8 @@ function App() {
         onSelectSection={setActiveSection}
         alertCount={newAlertCount ?? undefined}
         blockCount={blocklistError === null ? blocklist.length : undefined}
+        policyCount={trafficControls?.active_policies.length}
+        aiIncidentCount={aiStatus?.awaiting_review_incidents}
         resetting={resetting}
         onRequestReset={() => {
           setResetFeedback(null);
@@ -332,6 +565,20 @@ function App() {
             </div>
           )}
 
+          {activeSection !== "blocklist" && blockFeedback && (
+            <div
+              className={`action-feedback is-${blockFeedback.type}`}
+              role="status"
+            >
+              {blockFeedback.type === "success" ? (
+                <CheckCircle2 size={16} />
+              ) : (
+                <AlertCircle size={16} />
+              )}
+              <span>{blockFeedback.message}</span>
+            </div>
+          )}
+
           {activeSection === "overview" && (
             <>
               <KPICards
@@ -363,6 +610,12 @@ function App() {
                   error={alertsError}
                   searchQuery={searchQuery}
                   limitHint={8}
+                  blockedIps={blockedIpSet}
+                  busyIp={busyBlockIp}
+                  explainingAlertId={explainLoading && explainingAlert ? explainingAlert.id : null}
+                  onExplain={(alert) => void handleExplainAlert(alert, false)}
+                  onBlock={(ip, reason) => handleBlock(ip, reason, 15)}
+                  onUnblock={handleUnblock}
                 />
                 <div className="operations-side">
                   <SystemStatusPanel
@@ -381,6 +634,10 @@ function App() {
                     loading={loading}
                     error={statsError}
                     searchQuery={searchQuery}
+                    blockedIps={blockedIpSet}
+                    busyIp={busyBlockIp}
+                    onBlock={(ip, reason) => handleBlock(ip, reason, 15)}
+                    onUnblock={handleUnblock}
                   />
                 </div>
               </div>
@@ -395,13 +652,39 @@ function App() {
                 loading={loading}
                 error={statsError}
               />
+              <TrafficMonitorIPs
+                items={filteredObservedIps}
+                loading={loading}
+                error={controlsError}
+                searchQuery={searchQuery}
+                onSelectForControl={handleSelectIpFromMonitor}
+              />
               <TopSuspiciousIPs
                 items={filteredSuspiciousIps}
                 loading={loading}
                 error={statsError}
                 searchQuery={searchQuery}
+                blockedIps={blockedIpSet}
+                busyIp={busyBlockIp}
+                onBlock={(ip, reason) => handleBlock(ip, reason, 15)}
+                onUnblock={handleUnblock}
               />
             </>
+          )}
+
+          {activeSection === "controls" && (
+            <TrafficControls
+              data={trafficControls}
+              loading={loading}
+              error={controlsError}
+              prefillIp={prefillControlIp}
+              onClearPrefillIp={() => setPrefillControlIp(null)}
+              globalSearchQuery={searchQuery}
+              saving={controlsSaving}
+              feedback={controlsFeedback}
+              onSavePolicy={handleSaveTrafficPolicy}
+              onRemovePolicy={handleRemoveTrafficPolicy}
+            />
           )}
 
           {activeSection === "alerts" && (
@@ -410,6 +693,23 @@ function App() {
               loading={loading}
               error={alertsError}
               searchQuery={searchQuery}
+              blockedIps={blockedIpSet}
+              busyIp={busyBlockIp}
+              explainingAlertId={explainLoading && explainingAlert ? explainingAlert.id : null}
+              onExplain={(alert) => void handleExplainAlert(alert, false)}
+              onBlock={(ip, reason) => handleBlock(ip, reason, 15)}
+              onUnblock={handleUnblock}
+            />
+          )}
+
+          {activeSection === "ai" && (
+            <AISecurityAnalyst
+              aiStatus={aiStatus}
+              incidentsData={aiIncidents}
+              loading={loading}
+              error={aiError}
+              globalSearchQuery={searchQuery}
+              onRefreshAIState={fetchTelemetry}
             />
           )}
 
@@ -426,6 +726,10 @@ function App() {
                   loading={loading}
                   error={statsError}
                   searchQuery={searchQuery}
+                  blockedIps={blockedIpSet}
+                  busyIp={busyBlockIp}
+                  onBlock={(ip, reason) => handleBlock(ip, reason, 15)}
+                  onUnblock={handleUnblock}
                 />
               </div>
               <SystemStatusPanel
@@ -449,7 +753,9 @@ function App() {
               error={blocklistError}
               searchQuery={searchQuery}
               unblockingIp={unblockingIp}
+              blockingIp={blockingIp}
               actionFeedback={blockFeedback}
+              onBlock={handleBlock}
               onUnblock={handleUnblock}
             />
           )}
@@ -481,6 +787,20 @@ function App() {
           )}
         </main>
       </div>
+
+      <AlertExplanationModal
+        open={explainModalOpen}
+        alert={explainingAlert}
+        loading={explainLoading}
+        error={explainError}
+        data={explainData}
+        onClose={() => setExplainModalOpen(false)}
+        onRegenerate={(alertId) => {
+          if (explainingAlert && explainingAlert.id === alertId) {
+            void handleExplainAlert(explainingAlert, true);
+          }
+        }}
+      />
 
       {resetConfirmOpen && (
         <div

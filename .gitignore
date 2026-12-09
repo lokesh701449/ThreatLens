@@ -1,4 +1,7 @@
 .venv/
+.env
+.env.*
+!.env.example
 data/*.txt
 data/*.db
 data/*.db-wal

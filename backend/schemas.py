@@ -1,6 +1,20 @@
 """Pydantic request and response models for the ThreatLens FastAPI backend."""
 
-from pydantic import BaseModel, Field
+import ipaddress
+from typing import Literal
+
+from pydantic import BaseModel, Field, field_validator
+
+
+def validate_ip_string(value: str) -> str:
+    """Normalize and validate an IPv4 or IPv6 address string."""
+    cleaned = value.strip()
+    if not cleaned:
+        raise ValueError("IP address must not be empty.")
+    try:
+        return str(ipaddress.ip_address(cleaned))
+    except ValueError as exc:
+        raise ValueError(f"Invalid IP address: {value!r}") from exc
 
 
 class FlowFeatures(BaseModel):
@@ -88,7 +102,35 @@ class BlockRequest(BaseModel):
 
     ip: str = Field(..., min_length=1)
     reason: str = "Manual block"
-    minutes: int = Field(default=15, gt=0)
+    minutes: int | None = Field(default=15, gt=0)
+
+    @field_validator("ip")
+    @classmethod
+    def _validate_ip(cls, value: str) -> str:
+        return validate_ip_string(value)
+
+
+class TrafficPolicyRequest(BaseModel):
+    """Input payload for creating or updating a manual Traffic Controls policy."""
+
+    ip: str = Field(..., min_length=1)
+    policy_type: Literal["block", "allowlist", "monitor"]
+    reason: str = Field(default="Manual administrator policy", min_length=1)
+    minutes: int | None = Field(default=15, gt=0)
+    force: bool = False
+
+    @field_validator("ip")
+    @classmethod
+    def _validate_ip(cls, value: str) -> str:
+        return validate_ip_string(value)
+
+    @field_validator("reason")
+    @classmethod
+    def _validate_reason(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Reason must not be empty.")
+        return cleaned
 
 
 class MinuteBucket(BaseModel):
@@ -131,3 +173,70 @@ class HybridStatusResponse(BaseModel):
     rf_only_attacks: int
     hybrid_both_detected: int
     recent_flows_with_ae: int
+
+
+class TrafficControlSummary(BaseModel):
+    blocked_count: int
+    manual_blocked_count: int
+    auto_blocked_count: int
+    allowlisted_count: int
+    monitored_count: int
+    conflict_count: int
+
+
+class TrafficPolicyItem(BaseModel):
+    id: int
+    ip: str
+    policy_type: Literal["block", "allowlist", "monitor"]
+    reason: str
+    created_at: str
+    expires_at: str | None
+    is_permanent: bool
+    source: str
+    active: int
+    has_conflict: bool
+    conflict_detail: str | None = None
+
+
+class MonitoredIPStat(BaseModel):
+    ip: str
+    reason: str
+    created_at: str
+    expires_at: str | None
+    is_permanent: bool
+    total_flows: int
+    normal_flows: int
+    attack_flows: int
+    anomalous_flows: int
+    last_seen: str | None
+
+
+class ObservedIPSummary(BaseModel):
+    ip: str
+    total_flows: int
+    normal_flows: int
+    attack_flows: int
+    anomalous_flows: int
+    last_seen: str | None
+    active_policies: list[str]
+
+
+class PolicyAuditItem(BaseModel):
+    id: int
+    ip: str
+    action_type: str
+    reason: str | None
+    created_at: str
+    expires_at: str | None
+    active: int
+    source: str
+
+
+class TrafficControlsResponse(BaseModel):
+    """Unified Traffic Controls dashboard state returned by GET /traffic-controls."""
+
+    summary: TrafficControlSummary
+    active_policies: list[TrafficPolicyItem]
+    monitored_stats: list[MonitoredIPStat]
+    observed_ips: list[ObservedIPSummary]
+    audit_history: list[PolicyAuditItem]

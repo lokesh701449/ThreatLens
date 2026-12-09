@@ -9,3 +9,4 @@ torch
 requests
 pytest
 httpx
+python-dotenv

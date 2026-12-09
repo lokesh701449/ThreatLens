@@ -1,4 +1,4 @@
-import { ShieldAlert } from "lucide-react";
+import { ShieldAlert, ShieldBan, Unlock } from "lucide-react";
 import type { TopSourceIP } from "../api/types";
 
 interface TopSuspiciousIPsProps {
@@ -6,15 +6,25 @@ interface TopSuspiciousIPsProps {
   loading: boolean;
   error: string | null;
   searchQuery?: string;
+  blockedIps?: Set<string>;
+  busyIp?: string | null;
+  onBlock?: (ip: string, reason: string) => Promise<void>;
+  onUnblock?: (ip: string) => Promise<void>;
 }
 
-/** Table displaying the top 5 attack source IPs from GET /stats (top_source_ips). */
+/** Table displaying the top 5 attack source IPs with manual Block / Unblock toggles. */
 export function TopSuspiciousIPs({
   items,
   loading,
   error,
   searchQuery = "",
+  blockedIps,
+  busyIp = null,
+  onBlock,
+  onUnblock,
 }: TopSuspiciousIPsProps) {
+  const showActions = Boolean(onBlock && onUnblock);
+
   return (
     <section
       className="panel"
@@ -60,21 +70,56 @@ export function TopSuspiciousIPs({
               <tr>
                 <th scope="col">Rank</th>
                 <th scope="col">Source IP</th>
-                <th scope="col">Attack Flows</th>
+                <th scope="col">Flows</th>
+                {showActions && <th scope="col">Action</th>}
               </tr>
             </thead>
             <tbody>
-              {items.map((entry, idx) => (
-                <tr key={entry.ip}>
-                  <td className="mono-cell">#{idx + 1}</td>
-                  <td className="mono-cell">{entry.ip}</td>
-                  <td className="mono-cell">
-                    <span className="attack-badge">
-                      {entry.count.toLocaleString()}
-                    </span>
-                  </td>
-                </tr>
-              ))}
+              {items.map((entry, idx) => {
+                const isBlocked = blockedIps?.has(entry.ip) ?? false;
+                const isRowBusy = busyIp === entry.ip;
+                return (
+                  <tr key={entry.ip}>
+                    <td className="mono-cell">#{idx + 1}</td>
+                    <td className="mono-cell">{entry.ip}</td>
+                    <td className="mono-cell">
+                      <span className="attack-badge">
+                        {entry.count.toLocaleString()}
+                      </span>
+                    </td>
+                    {showActions && (
+                      <td>
+                        {isBlocked ? (
+                          <button
+                            type="button"
+                            className="unblock-btn"
+                            disabled={busyIp !== null}
+                            onClick={() => void onUnblock?.(entry.ip)}
+                          >
+                            <Unlock size={12} />
+                            <span>{isRowBusy ? "..." : "Unblock"}</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="block-action-btn"
+                            disabled={busyIp !== null}
+                            onClick={() =>
+                              void onBlock?.(
+                                entry.ip,
+                                `Manual block from Top Suspicious IPs (${entry.count} attack flows)`
+                              )
+                            }
+                          >
+                            <ShieldBan size={12} />
+                            <span>{isRowBusy ? "..." : "Block"}</span>
+                          </button>
+                        )}
+                      </td>
+                    )}
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

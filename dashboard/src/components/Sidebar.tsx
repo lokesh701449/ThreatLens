@@ -2,18 +2,22 @@ import {
   Activity,
   Ban,
   Bell,
+  Bot,
   LayoutDashboard,
   PieChart,
   RotateCcw,
   Settings,
   Shield,
+  SlidersHorizontal,
 } from "lucide-react";
 import type { ComponentType } from "react";
 
 export type NavSectionId =
   | "overview"
   | "traffic"
+  | "controls"
   | "alerts"
+  | "ai"
   | "analysis"
   | "blocklist"
   | "settings";
@@ -28,7 +32,9 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "traffic", label: "Traffic Monitor", icon: Activity },
+  { id: "controls", label: "Traffic Controls", icon: SlidersHorizontal },
   { id: "alerts", label: "Alerts", icon: Bell },
+  { id: "ai", label: "AI Security Analyst", icon: Bot },
   { id: "analysis", label: "Analysis", icon: PieChart },
   { id: "blocklist", label: "Blocklist", icon: Ban },
   { id: "settings", label: "Settings", icon: Settings },
@@ -39,6 +45,8 @@ interface SidebarProps {
   onSelectSection: (section: NavSectionId) => void;
   alertCount?: number;
   blockCount?: number;
+  policyCount?: number;
+  aiIncidentCount?: number;
   resetting: boolean;
   onRequestReset: () => void;
 }
@@ -49,6 +57,8 @@ export function Sidebar({
   onSelectSection,
   alertCount,
   blockCount,
+  policyCount,
+  aiIncidentCount,
   resetting,
   onRequestReset,
 }: SidebarProps) {
@@ -75,7 +85,11 @@ export function Sidebar({
                 ? alertCount
                 : item.id === "blocklist" && blockCount && blockCount > 0
                   ? blockCount
-                  : undefined;
+                  : item.id === "controls" && policyCount && policyCount > 0
+                    ? policyCount
+                    : item.id === "ai" && aiIncidentCount && aiIncidentCount > 0
+                      ? aiIncidentCount
+                      : undefined;
 
             return (
               <button
@@ -92,7 +106,11 @@ export function Sidebar({
                 {countBadge !== undefined && (
                   <span
                     className={`sidebar-nav-badge${
-                      item.id === "alerts" ? " is-alert" : " is-block"
+                      item.id === "alerts"
+                        ? " is-alert"
+                        : item.id === "blocklist"
+                          ? " is-block"
+                          : " is-policy"
                     }`}
                   >
                     {countBadge}

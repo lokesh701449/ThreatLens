@@ -1,4 +1,5 @@
-import { Ban, CheckCircle2, Unlock } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Ban, CheckCircle2, ShieldBan, Unlock } from "lucide-react";
 import type { BlocklistItem } from "../api/types";
 
 export interface ActionFeedback {
@@ -12,11 +13,16 @@ interface BlocklistProps {
   error: string | null;
   searchQuery?: string;
   unblockingIp: string | null;
+  blockingIp: string | null;
   actionFeedback: ActionFeedback | null;
+  onBlock: (ip: string, reason: string, minutes: number) => Promise<void>;
   onUnblock: (ip: string) => Promise<void>;
 }
 
-function formatTimestamp(ts: string): string {
+function formatTimestamp(ts: string | null): string {
+  if (!ts) {
+    return "Permanent";
+  }
   const parsed = new Date(ts);
   if (Number.isNaN(parsed.getTime())) {
     return ts;
@@ -32,16 +38,39 @@ function formatTimestamp(ts: string): string {
   });
 }
 
-/** Table displaying active simulated blocks and per-row manual Unblock controls. */
+/** Table displaying active simulated blocks with manual Block and Unblock controls. */
 export function Blocklist({
   items,
   loading,
   error,
   searchQuery = "",
   unblockingIp,
+  blockingIp,
   actionFeedback,
+  onBlock,
   onUnblock,
 }: BlocklistProps) {
+  const [ipInput, setIpInput] = useState<string>("");
+  const [reasonInput, setReasonInput] = useState<string>("");
+  const [minutesInput, setMinutesInput] = useState<number>(15);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const isBusy = blockingIp !== null || unblockingIp !== null;
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const cleanedIp = ipInput.trim();
+    if (!cleanedIp || /\s/.test(cleanedIp)) {
+      setFormError("Enter a valid source IP address (no spaces).");
+      return;
+    }
+    setFormError(null);
+    const cleanedReason = reasonInput.trim() || "Manual admin block";
+    await onBlock(cleanedIp, cleanedReason, minutesInput);
+    setIpInput("");
+    setReasonInput("");
+  };
+
   return (
     <section className="panel" aria-labelledby="blocklist-table-heading">
       <div className="panel-header">
@@ -58,6 +87,57 @@ export function Blocklist({
           <span>{items.length} active</span>
         </span>
       </div>
+
+      <form
+        className="manual-block-form"
+        onSubmit={(e) => void handleSubmit(e)}
+        aria-label="Manually block an IP address"
+      >
+        <input
+          type="text"
+          className="manual-block-input"
+          value={ipInput}
+          onChange={(e) => setIpInput(e.target.value)}
+          placeholder="IP address (e.g. 203.0.113.50)"
+          aria-label="IP address to block"
+          disabled={isBusy}
+        />
+        <input
+          type="text"
+          className="manual-block-input is-reason"
+          value={reasonInput}
+          onChange={(e) => setReasonInput(e.target.value)}
+          placeholder="Reason (optional)"
+          aria-label="Block reason"
+          disabled={isBusy}
+        />
+        <select
+          className="manual-block-select"
+          value={minutesInput}
+          onChange={(e) => setMinutesInput(Number(e.target.value))}
+          aria-label="Block duration"
+          disabled={isBusy}
+        >
+          <option value={15}>15 min</option>
+          <option value={60}>1 hour</option>
+          <option value={240}>4 hours</option>
+          <option value={1440}>24 hours</option>
+        </select>
+        <button
+          type="submit"
+          className="manual-block-btn"
+          disabled={isBusy || ipInput.trim().length === 0}
+        >
+          <ShieldBan size={14} />
+          <span>{blockingIp ? "Blocking..." : "Block IP"}</span>
+        </button>
+      </form>
+
+      {formError && (
+        <div className="table-error" role="alert">
+          {formError}
+        </div>
+      )}
 
       {actionFeedback && (
         <div
@@ -115,7 +195,7 @@ export function Blocklist({
                     <td className="mono-cell" title={item.blocked_at}>
                       {formatTimestamp(item.blocked_at)}
                     </td>
-                    <td className="mono-cell" title={item.expires_at}>
+                    <td className="mono-cell" title={item.expires_at ?? "Permanent"}>
                       {formatTimestamp(item.expires_at)}
                     </td>
                     <td>
@@ -131,7 +211,7 @@ export function Blocklist({
                       <button
                         type="button"
                         className="unblock-btn"
-                        disabled={isUnblocking || unblockingIp !== null}
+                        disabled={isUnblocking || isBusy}
                         onClick={() => void onUnblock(item.ip)}
                       >
                         <Unlock size={13} />

@@ -1,4 +1,4 @@
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, ShieldBan, Sparkles, Unlock } from "lucide-react";
 import type { AlertItem } from "../api/types";
 
 interface AlertsTableProps {
@@ -7,6 +7,12 @@ interface AlertsTableProps {
   error: string | null;
   searchQuery?: string;
   limitHint?: number;
+  blockedIps?: Set<string>;
+  busyIp?: string | null;
+  explainingAlertId?: number | null;
+  onExplain?: (alert: AlertItem) => void;
+  onBlock?: (ip: string, reason: string) => Promise<void>;
+  onUnblock?: (ip: string) => Promise<void>;
 }
 
 function formatTimestamp(ts: string): string {
@@ -54,15 +60,22 @@ function getSourceClass(source: string | null | undefined): string {
   return "is-legacy";
 }
 
-/** Table displaying recent alerts with classification vs. Autoencoder anomaly metadata. */
+/** Table displaying recent alerts with hybrid metadata and quick Block / Unblock controls. */
 export function AlertsTable({
   alerts,
   loading,
   error,
   searchQuery = "",
   limitHint,
+  blockedIps,
+  busyIp = null,
+  explainingAlertId = null,
+  onExplain,
+  onBlock,
+  onUnblock,
 }: AlertsTableProps) {
   const visibleAlerts = limitHint ? alerts.slice(0, limitHint) : alerts;
+  const showActions = Boolean((onBlock && onUnblock) || onExplain);
 
   return (
     <section className="panel" aria-labelledby="alerts-table-heading">
@@ -105,17 +118,18 @@ export function AlertsTable({
         </div>
       ) : (
         <div className="table-wrap">
-          <table className="soc-table">
+          <table className="soc-table is-compact">
             <thead>
               <tr>
                 <th scope="col">Timestamp</th>
                 <th scope="col">Classification</th>
                 <th scope="col">Source IP</th>
-                <th scope="col">Confidence</th>
-                <th scope="col">Anomaly MSE</th>
-                <th scope="col">Detection Source</th>
+                <th scope="col">Conf</th>
+                <th scope="col">MSE</th>
+                <th scope="col">Source</th>
                 <th scope="col">Severity</th>
                 <th scope="col">Status</th>
+                {showActions && <th scope="col">Action</th>}
               </tr>
             </thead>
             <tbody>
@@ -128,6 +142,13 @@ export function AlertsTable({
                   alert.anomaly_score !== null && alert.anomaly_score !== undefined
                     ? alert.anomaly_score.toFixed(4)
                     : "—";
+                const isBlocked = blockedIps?.has(alert.src_ip) ?? false;
+                const isRowBusy = busyIp === alert.src_ip;
+                const blockReason = isUnconfirmed
+                  ? `Manual block: AE anomaly (MSE ${anomalyText})`
+                  : `Manual block: ${alert.attack_type} (${(
+                      alert.confidence * 100
+                    ).toFixed(1)}%)`;
 
                 return (
                   <tr
@@ -172,6 +193,49 @@ export function AlertsTable({
                     <td>
                       <span className="status-badge">{alert.status}</span>
                     </td>
+                    {showActions && (
+                      <td>
+                        <div className="table-action-pair">
+                          {onExplain && (
+                            <button
+                              type="button"
+                              className="ai-explain-btn"
+                              disabled={explainingAlertId === alert.id}
+                              onClick={() => onExplain(alert)}
+                              title="Generate advisory explanation using AI Security Analyst"
+                            >
+                              <Sparkles size={12} />
+                              <span>
+                                {explainingAlertId === alert.id ? "..." : "Explain with AI"}
+                              </span>
+                            </button>
+                          )}
+                          {onBlock &&
+                            onUnblock &&
+                            (isBlocked ? (
+                              <button
+                                type="button"
+                                className="unblock-btn"
+                                disabled={busyIp !== null}
+                                onClick={() => void onUnblock(alert.src_ip)}
+                              >
+                                <Unlock size={12} />
+                                <span>{isRowBusy ? "..." : "Unblock"}</span>
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                className="block-action-btn"
+                                disabled={busyIp !== null}
+                                onClick={() => void onBlock(alert.src_ip, blockReason)}
+                              >
+                                <ShieldBan size={12} />
+                                <span>{isRowBusy ? "..." : "Block"}</span>
+                              </button>
+                            ))}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 );
               })}

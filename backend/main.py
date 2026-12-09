@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 import os
 from pathlib import Path
 import time
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Query
 import joblib
@@ -12,7 +12,29 @@ import numpy as np
 import pandas as pd
 
 from backend import db
-from backend.hybrid import ANOMALY_ALERT_TYPE, evaluate_hybrid
+from backend.ai.analyst import AlertNotFoundError, explain_alert
+from backend.ai.chat import answer_security_question
+from backend.ai.investigation import (
+    IncidentNotFoundError,
+    get_ai_status_overview,
+    get_incident_detail,
+    investigate_incident,
+    list_incidents,
+)
+from backend.ai.provider import AIProviderError
+from backend.ai.schemas import (
+    AIStatusResponse,
+    AlertExplanationResponse,
+    ChatRequest,
+    ChatResponse,
+    IncidentDetailResponse,
+    IncidentListResponse,
+)
+from backend.hybrid import (
+    ANOMALY_ALERT_TYPE,
+    check_pre_inference_policy,
+    evaluate_hybrid,
+)
 from backend.schemas import (
     BlockRequest,
     HealthResponse,
@@ -20,6 +42,9 @@ from backend.schemas import (
     PredictRequest,
     PredictResponse,
     StatsResponse,
+    TrafficControlsResponse,
+    TrafficPolicyRequest,
+    validate_ip_string,
 )
 from ml.autoencoder import (
     DEFAULT_AE_META_PATH,
@@ -55,6 +80,14 @@ def get_block_minutes() -> int:
     return int(os.getenv("BLOCK_MINUTES", "15"))
 
 
+def _validate_path_ip(ip: str) -> str:
+    """Validate path IP parameter and raise HTTP 422 on malformed values."""
+    try:
+        return validate_ip_string(ip)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Initialize SQLite tables and load Random Forest and Autoencoder once at startup."""
@@ -75,7 +108,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="ThreatLens API", version="1.1.0", lifespan=lifespan)
+app = FastAPI(title="ThreatLens API", version="1.2.0", lifespan=lifespan)
 
 
 @app.get("/health", response_model=HealthResponse)
@@ -100,16 +133,18 @@ def hybrid_status() -> HybridStatusResponse:
 
 @app.post("/predict", response_model=PredictResponse)
 def predict(request: PredictRequest) -> PredictResponse:
-    """Check blocklist, run hybrid RF + Autoencoder detection, apply policy, and store."""
+    """Apply centralized Traffic Controls precedence, RF + AE detection, and store."""
     start = time.perf_counter()
     now = db.utc_now()
     ts = db.to_iso(now)
     features_dict = request.features.model_dump()
 
-    # 1. Skip model inference when the source IP is already actively blocked.
-    if db.is_ip_blocked(request.src_ip, now=now):
+    # 1. Evaluate centralized policy precedence (1. Manual Block, 2. Allowlist, 3. Auto Block).
+    policy_state = db.get_effective_ip_policy_state(request.src_ip, now=now)
+    pre_action = check_pre_inference_policy(policy_state)
+
+    if pre_action.should_drop:
         latency_ms = round((time.perf_counter() - start) * 1000.0, 3)
-        drop_reason = "Source IP is actively blocked; skipped ML inference."
         flow_id = db.record_flow(
             ts=ts,
             src_ip=request.src_ip,
@@ -122,9 +157,9 @@ def predict(request: PredictRequest) -> PredictResponse:
             latency_ms=latency_ms,
             anomaly_score=None,
             is_anomalous=False,
-            detection_status="Dropped by active blocklist",
-            detection_source="none",
-            detection_reason=drop_reason,
+            detection_status=pre_action.detection_status,
+            detection_source=pre_action.detection_source,
+            detection_reason=pre_action.detection_reason,
         )
         return PredictResponse(
             flow_id=flow_id,
@@ -135,10 +170,10 @@ def predict(request: PredictRequest) -> PredictResponse:
             confidence=None,
             anomaly_score=None,
             is_anomalous=False,
-            detection_status="Dropped by active blocklist",
+            detection_status=pre_action.detection_status,
             severity=None,
-            detection_source="none",
-            detection_reason=drop_reason,
+            detection_source=pre_action.detection_source,
+            detection_reason=pre_action.detection_reason,
             action="dropped_blocked_ip",
             latency_ms=latency_ms,
         )
@@ -181,7 +216,7 @@ def predict(request: PredictRequest) -> PredictResponse:
             anomaly_score = None
             is_anomalous = False
 
-    # 5. Evaluate unified hybrid decision layer without altering blocking thresholds.
+    # 5. Evaluate unified hybrid + manual policy decision without altering thresholds.
     decision = evaluate_hybrid(
         rf_label=rf_label,
         rf_confidence=rf_confidence,
@@ -190,10 +225,11 @@ def predict(request: PredictRequest) -> PredictResponse:
         ae_threshold=ae_threshold,
         ae_available=ae_available,
         ae_error=ae_error,
+        policy_state=policy_state,
     )
     latency_ms = round((time.perf_counter() - start) * 1000.0, 3)
 
-    # 6. Store flow, alert, and auto-block (RF high-confidence attacks only).
+    # 6. Store flow, alert, and auto-block (RF high-confidence attacks unless allowlisted).
     flow_id = db.record_flow(
         ts=ts,
         src_ip=request.src_ip,
@@ -295,12 +331,116 @@ def create_block(request: BlockRequest) -> dict[str, Any]:
 @app.delete("/blocklist/{ip}")
 def delete_block(ip: str) -> dict[str, Any]:
     """Unblock an IP by marking active entries inactive (active=0)."""
-    updated = db.unblock_ip(ip)
-    return {"status": "unblocked", "ip": ip, "updated": updated}
+    valid_ip = _validate_path_ip(ip)
+    updated = db.unblock_ip(valid_ip)
+    return {"status": "unblocked", "ip": valid_ip, "updated": updated}
+
+
+@app.get("/traffic-controls", response_model=TrafficControlsResponse)
+def get_traffic_controls() -> TrafficControlsResponse:
+    """Return active block/allowlist/monitor policies, monitored stats, observed IPs, and audit."""
+    return TrafficControlsResponse(**db.get_traffic_controls_state())
+
+
+@app.post("/traffic-controls")
+def create_or_update_traffic_policy(
+    request: TrafficPolicyRequest,
+) -> dict[str, Any]:
+    """Create or update a manual Block, Allowlist, or Monitor-only policy for an IP."""
+    try:
+        policy, updated, conflict_warning = db.upsert_traffic_policy(
+            ip=request.ip,
+            policy_type=request.policy_type,
+            reason=request.reason,
+            minutes=request.minutes,
+            force=request.force,
+        )
+    except db.PolicyConflictError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    return {
+        "status": "saved" if updated else "unchanged",
+        "policy": policy,
+        "conflict_warning": conflict_warning,
+    }
+
+
+@app.delete("/traffic-controls/{policy_type}/{ip}")
+def delete_traffic_policy(
+    policy_type: Literal["block", "allowlist", "monitor"],
+    ip: str,
+) -> dict[str, Any]:
+    """Deactivate an active manual or automatic policy for an IP."""
+    valid_ip = _validate_path_ip(ip)
+    updated = db.remove_traffic_policy(ip=valid_ip, policy_type=policy_type)
+    return {
+        "status": "removed",
+        "policy_type": policy_type,
+        "ip": valid_ip,
+        "updated": updated,
+    }
 
 
 @app.post("/reset")
 def reset() -> dict[str, str]:
-    """Clear all flows, alerts, and blocklist entries."""
+    """Clear all flows, alerts, blocklist, policies, audit entries, and AI cache."""
     db.reset_all()
     return {"status": "reset"}
+
+
+@app.get("/ai/status", response_model=AIStatusResponse)
+def ai_status() -> AIStatusResponse:
+    """Return non-secret AI configuration readiness and stored investigation overview."""
+    return get_ai_status_overview()
+
+
+@app.post("/ai/explain-alert/{alert_id}", response_model=AlertExplanationResponse)
+def ai_explain_alert(
+    alert_id: int,
+    refresh: bool = Query(default=False),
+) -> AlertExplanationResponse:
+    """Generate or retrieve a cached AI explanation for an alert without altering policies."""
+    try:
+        return explain_alert(alert_id, refresh=refresh)
+    except AlertNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except AIProviderError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+
+@app.get("/ai/incidents", response_model=IncidentListResponse)
+def ai_incidents() -> IncidentListResponse:
+    """Correlate alerts deterministically and return incident summaries."""
+    return list_incidents()
+
+
+@app.get("/ai/incidents/{incident_id}", response_model=IncidentDetailResponse)
+def ai_incident_detail(incident_id: str) -> IncidentDetailResponse:
+    """Return correlated incident evidence and any cached AI investigation report."""
+    try:
+        return get_incident_detail(incident_id)
+    except IncidentNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/ai/investigate/{incident_id}", response_model=IncidentDetailResponse)
+def ai_investigate_incident(
+    incident_id: str,
+    refresh: bool = Query(default=False),
+) -> IncidentDetailResponse:
+    """Generate or retrieve a cached AI investigation report for a correlated incident."""
+    try:
+        return investigate_incident(incident_id, refresh=refresh)
+    except IncidentNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except AIProviderError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+
+@app.post("/ai/chat", response_model=ChatResponse)
+def ai_chat(request: ChatRequest) -> ChatResponse:
+    """Answer analyst questions using bounded read-only SQLite evidence."""
+    try:
+        return answer_security_question(request)
+    except AIProviderError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
