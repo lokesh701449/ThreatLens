@@ -22,6 +22,7 @@ from backend.ai.context_builder import build_alert_context, build_chat_context  
 from backend.ai.provider import generate_structured  # noqa: E402
 from backend.ai.schemas import AlertExplanationReport  # noqa: E402
 from backend.main import app, get_model_path  # noqa: E402
+from tests.auth_helpers import ensure_user_and_login  # noqa: E402
 
 SAMPLE_RECORDS_PATH = ROOT_DIR / "tests" / "sample_records.json"
 
@@ -46,6 +47,7 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("AI_MAX_RETRIES", "0")
 
     with TestClient(app) as test_client:
+        ensure_user_and_login(test_client)
         yield test_client
 
 
@@ -459,3 +461,130 @@ def test_chat_controlled_db_retrieval_and_policy_explanations(
     assert policy_before["summary"] == policy_after["summary"]
     assert policy_before["active_policies"] == policy_after["active_policies"]
     assert policy_before["audit_history"] == policy_after["audit_history"]
+
+
+def test_get_alerts_with_flow_context_returns_newest_500_chronological(
+    client: TestClient,
+) -> None:
+    """With >500 alerts, correlation fetches the newest 500 in chronological order."""
+    base_dt = db.utc_now() - timedelta(minutes=600)
+    with db.get_connection() as conn:
+        for i in range(1, 526):
+            ts = db.to_iso(base_dt + timedelta(minutes=i))
+            src_ip = f"203.0.113.{(i % 200) + 1}" if i <= 500 else "198.51.100.250"
+            conn.execute(
+                """
+                INSERT INTO alerts (
+                    flow_id, ts, src_ip, attack_type, confidence, severity, status,
+                    detection_status, detection_source
+                )
+                VALUES (?, ?, ?, 'DoS', 0.98, 'high', 'new', 'Attack detected', 'Random Forest')
+                """,
+                (i, ts, src_ip),
+            )
+
+    rows = db.get_alerts_with_flow_context(limit=500)
+    assert len(rows) == 500
+    assert [int(r["id"]) for r in rows] == list(range(26, 526))
+    assert [r["ts"] for r in rows] == sorted(r["ts"] for r in rows)
+
+    incidents_resp = client.get("/ai/incidents")
+    assert incidents_resp.status_code == 200
+    incidents = incidents_resp.json()["incidents"]
+    newest_cluster = [inc for inc in incidents if inc["src_ip"] == "198.51.100.250"]
+    assert len(newest_cluster) == 1
+    assert newest_cluster[0]["alert_count"] == 25
+    assert newest_cluster[0]["alert_ids"] == list(range(501, 526))
+
+
+def test_incident_correlation_skips_redundant_upserts_until_new_alert(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Repeated /ai/status and /ai/incidents polls skip clustering/upserts when unchanged."""
+    from backend.ai import incident_correlator
+
+    _seed_sample_alert(src_ip="203.0.113.88", attack_type="Probe", ts_offset_min=0)
+
+    cluster_calls = 0
+    upsert_calls = 0
+    orig_cluster = incident_correlator._cluster_alerts
+    orig_upsert = db.upsert_ai_incident
+
+    def spy_cluster(alerts):
+        nonlocal cluster_calls
+        cluster_calls += 1
+        return orig_cluster(alerts)
+
+    def spy_upsert(inc):
+        nonlocal upsert_calls
+        upsert_calls += 1
+        return orig_upsert(inc)
+
+    monkeypatch.setattr(incident_correlator, "_cluster_alerts", spy_cluster)
+    monkeypatch.setattr(db, "upsert_ai_incident", spy_upsert)
+
+    # First poll correlates and upserts once.
+    assert client.get("/ai/incidents").status_code == 200
+    assert cluster_calls == 1
+    assert upsert_calls == 1
+
+    # Repeated 2-second style polls without new alerts perform zero extra clustering/upserts.
+    assert client.get("/ai/status").status_code == 200
+    assert client.get("/ai/incidents").status_code == 200
+    assert client.get("/ai/status").status_code == 200
+    assert cluster_calls == 1
+    assert upsert_calls == 1
+
+    # Adding a new alert invalidates revision and triggers one fresh correlation pass.
+    _seed_sample_alert(src_ip="203.0.113.89", attack_type="DoS", ts_offset_min=1)
+    assert client.get("/ai/incidents").status_code == 200
+    assert cluster_calls == 2
+    assert upsert_calls == 3
+
+
+def test_sqlite_trigger_revision_detects_alert_update_delete_and_full_wipe(
+    client: TestClient,
+) -> None:
+    """Updating, deleting one, or deleting all alerts updates ai_incidents cleanly."""
+    alert_a, _ = _seed_sample_alert(
+        src_ip="203.0.113.91", attack_type="Probe", severity="medium", ts_offset_min=0
+    )
+    alert_b, _ = _seed_sample_alert(
+        src_ip="203.0.113.92", attack_type="DoS", severity="high", ts_offset_min=1
+    )
+
+    initial = client.get("/ai/incidents").json()
+    assert initial["total_incidents"] == 2
+    rev_0 = db.get_ai_sync_state()["alert_revision"]
+    assert db.get_ai_sync_state()["synced_revision"] == rev_0
+
+    # 1. Re-running correlation without DB mutations makes no revision change.
+    assert client.get("/ai/incidents").json()["total_incidents"] == 2
+    assert db.get_ai_sync_state()["alert_revision"] == rev_0
+
+    # 2. Updating an existing alert fires trigger and updates incident severity cleanly.
+    with db.get_connection() as conn:
+        conn.execute("UPDATE alerts SET severity = 'critical' WHERE id = ?", (alert_a,))
+    assert db.get_ai_sync_state()["alert_revision"] == rev_0 + 1
+
+    after_update = client.get("/ai/incidents").json()
+    updated_inc = next(
+        inc for inc in after_update["incidents"] if inc["src_ip"] == "203.0.113.91"
+    )
+    assert updated_inc["severity"] == "critical"
+    assert db.get_ai_sync_state()["synced_revision"] == rev_0 + 1
+
+    # 3. Deleting one alert prunes its stale ai_incidents row while keeping the other.
+    with db.get_connection() as conn:
+        conn.execute("DELETE FROM alerts WHERE id = ?", (alert_b,))
+    after_single_delete = client.get("/ai/incidents").json()
+    assert after_single_delete["total_incidents"] == 1
+    assert [inc["src_ip"] for inc in after_single_delete["incidents"]] == ["203.0.113.91"]
+
+    # 4. Deleting all remaining alerts removes all ai_incidents rows cleanly.
+    with db.get_connection() as conn:
+        conn.execute("DELETE FROM alerts")
+    after_full_delete = client.get("/ai/incidents").json()
+    assert after_full_delete["total_incidents"] == 0
+    assert after_full_delete["incidents"] == []
+    assert after_full_delete["awaiting_review"] == 0

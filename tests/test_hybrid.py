@@ -18,6 +18,7 @@ if str(ROOT_DIR) not in sys.path:
 from backend import db  # noqa: E402
 from backend.hybrid import ANOMALY_ALERT_TYPE, evaluate_hybrid  # noqa: E402
 from backend.main import app, get_model_path  # noqa: E402
+from tests.auth_helpers import ensure_user_and_login  # noqa: E402
 
 SAMPLE_RECORDS_PATH = ROOT_DIR / "tests" / "sample_records.json"
 
@@ -37,6 +38,7 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("DB_PATH", str(temp_db))
 
     with TestClient(app) as test_client:
+        ensure_user_and_login(test_client)
         yield test_client
 
 
@@ -213,6 +215,7 @@ def test_missing_autoencoder_artifact_graceful_fallback(
     monkeypatch.setenv("AE_MODEL_PATH", str(tmp_path / "does_not_exist.pt"))
 
     with TestClient(app) as tc:
+        ensure_user_and_login(tc)
         assert tc.get("/health").json() == {"status": "ok", "model_loaded": True}
         hs = tc.get("/hybrid-status").json()
         assert hs["rf_model_loaded"] is True
@@ -292,6 +295,7 @@ def test_migration_preserves_existing_sqlite_rows(
 
     monkeypatch.setenv("DB_PATH", str(legacy_db))
     with TestClient(app) as tc:
+        ensure_user_and_login(tc)
         stats = tc.get("/stats").json()
         assert stats["total_flows"] == 1
         assert stats["total_attacks"] == 1

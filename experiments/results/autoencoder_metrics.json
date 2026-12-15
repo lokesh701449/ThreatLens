@@ -1,0 +1,778 @@
+{
+  "library_versions": {
+    "python": "3.14.5",
+    "torch": "2.15.0",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5"
+  },
+  "hyperparameters": {
+    "random_state": 42,
+    "device": "cpu",
+    "hidden_dims": [
+      64,
+      32
+    ],
+    "latent_dim": 12,
+    "activation": "ReLU",
+    "dropout": 0.1,
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "weight_decay": 1e-05,
+    "batch_size": 256,
+    "max_epochs": 60,
+    "early_stopping_patience": 8,
+    "early_stopping_min_delta": 1e-05,
+    "loss_function": "MSELoss",
+    "normal_split_ratios": {
+      "fit": 0.8,
+      "early_stopping": 0.1,
+      "threshold_calibration": 0.1
+    },
+    "threshold_percentiles": [
+      95.0,
+      97.5,
+      99.0
+    ]
+  },
+  "tracks": {
+    "iid_stratified": {
+      "sample_counts": {
+        "normal_train_total": 60608,
+        "normal_fit": 48486,
+        "normal_early_stopping": 6061,
+        "normal_threshold_calibration": 6061,
+        "val_total": 12598,
+        "val_normal": 6735,
+        "val_attack": 5863
+      },
+      "input_dim": 76,
+      "training": {
+        "train_seconds": 19.23,
+        "epochs_ran": 60,
+        "best_epoch": 59,
+        "best_es_normal_mse": 0.04408,
+        "final_train_mse": 0.050607
+      },
+      "threshold_calibration_error_summary": {
+        "count": 6061,
+        "mean": 0.040374,
+        "std": 0.484812,
+        "median": 0.00531,
+        "p25": 0.001856,
+        "p75": 0.024094,
+        "p90": 0.064866,
+        "p95": 0.119902,
+        "p99": 0.422883,
+        "min": 0.000426,
+        "max": 35.298347
+      },
+      "frozen_thresholds": {
+        "p95": 0.119902,
+        "p97_5": 0.210598,
+        "p99": 0.422883
+      },
+      "roc_auc": 0.983617,
+      "pr_auc": 0.964225,
+      "inference_latency_ms": {
+        "single_row_ms": 5.7664,
+        "batch_per_row_ms": 0.0004
+      },
+      "threshold_evaluations": {
+        "p95": {
+          "threshold": 0.119902,
+          "accuracy_binary": 0.938641,
+          "precision_binary": 0.94338,
+          "recall_binary": 0.923589,
+          "f1_binary": 0.933379,
+          "false_positive_rate": 0.048255,
+          "tp": 5415,
+          "fp": 325,
+          "tn": 6410,
+          "fn": 448,
+          "per_class_attack_detection_recall": {
+            "DoS": {
+              "detected_as_anomaly": 4302,
+              "support": 4593,
+              "detection_recall": 0.936643
+            },
+            "Probe": {
+              "detected_as_anomaly": 1071,
+              "support": 1166,
+              "detection_recall": 0.918525
+            },
+            "R2L": {
+              "detected_as_anomaly": 37,
+              "support": 99,
+              "detection_recall": 0.373737
+            },
+            "U2R": {
+              "detected_as_anomaly": 5,
+              "support": 5,
+              "detection_recall": 1.0
+            }
+          }
+        },
+        "p97_5": {
+          "threshold": 0.210598,
+          "accuracy_binary": 0.909986,
+          "precision_binary": 0.966647,
+          "recall_binary": 0.835408,
+          "f1_binary": 0.896249,
+          "false_positive_rate": 0.025093,
+          "tp": 4898,
+          "fp": 169,
+          "tn": 6566,
+          "fn": 965,
+          "per_class_attack_detection_recall": {
+            "DoS": {
+              "detected_as_anomaly": 4264,
+              "support": 4593,
+              "detection_recall": 0.928369
+            },
+            "Probe": {
+              "detected_as_anomaly": 603,
+              "support": 1166,
+              "detection_recall": 0.517153
+            },
+            "R2L": {
+              "detected_as_anomaly": 27,
+              "support": 99,
+              "detection_recall": 0.272727
+            },
+            "U2R": {
+              "detected_as_anomaly": 4,
+              "support": 5,
+              "detection_recall": 0.8
+            }
+          }
+        },
+        "p99": {
+          "threshold": 0.422883,
+          "accuracy_binary": 0.89419,
+          "precision_binary": 0.984803,
+          "recall_binary": 0.784752,
+          "f1_binary": 0.873469,
+          "false_positive_rate": 0.010542,
+          "tp": 4601,
+          "fp": 71,
+          "tn": 6664,
+          "fn": 1262,
+          "per_class_attack_detection_recall": {
+            "DoS": {
+              "detected_as_anomaly": 4150,
+              "support": 4593,
+              "detection_recall": 0.903549
+            },
+            "Probe": {
+              "detected_as_anomaly": 427,
+              "support": 1166,
+              "detection_recall": 0.366209
+            },
+            "R2L": {
+              "detected_as_anomaly": 20,
+              "support": 99,
+              "detection_recall": 0.20202
+            },
+            "U2R": {
+              "detected_as_anomaly": 4,
+              "support": 5,
+              "detection_recall": 0.8
+            }
+          }
+        }
+      },
+      "reconstruction_error_by_class": {
+        "Normal": {
+          "count": 6735,
+          "mean": 0.039187,
+          "std": 0.334248,
+          "median": 0.004947,
+          "p25": 0.001805,
+          "p75": 0.023438,
+          "p90": 0.064924,
+          "p95": 0.118261,
+          "p99": 0.445049,
+          "min": 0.000449,
+          "max": 17.891764
+        },
+        "DoS": {
+          "count": 4593,
+          "mean": 0.823826,
+          "std": 0.313383,
+          "median": 0.953705,
+          "p25": 0.597071,
+          "p75": 1.018934,
+          "p90": 1.044928,
+          "p95": 1.056621,
+          "p99": 1.080993,
+          "min": 0.040436,
+          "max": 6.508342
+        },
+        "Probe": {
+          "count": 1166,
+          "mean": 0.425041,
+          "std": 0.432412,
+          "median": 0.228601,
+          "p25": 0.160995,
+          "p75": 0.576822,
+          "p90": 0.852833,
+          "p95": 1.125126,
+          "p99": 2.645794,
+          "min": 0.023473,
+          "max": 3.5759
+        },
+        "R2L": {
+          "count": 99,
+          "mean": 0.31322,
+          "std": 0.550934,
+          "median": 0.083826,
+          "p25": 0.052026,
+          "p75": 0.285379,
+          "p90": 0.861818,
+          "p95": 2.01627,
+          "p99": 2.358822,
+          "min": 0.017796,
+          "max": 2.412186
+        },
+        "U2R": {
+          "count": 5,
+          "mean": 0.789482,
+          "std": 0.60251,
+          "median": 0.632015,
+          "p25": 0.58454,
+          "p75": 0.643805,
+          "p90": 1.419957,
+          "p95": 1.678674,
+          "p99": 1.885648,
+          "min": 0.149657,
+          "max": 1.937391
+        }
+      },
+      "phase_2_1_comparison": {
+        "baseline_rf": {
+          "precision_binary": 0.999318,
+          "recall_binary": 0.999318,
+          "f1_binary": 0.999318,
+          "false_positive_rate": 0.000594,
+          "DoS_recall": 0.999782,
+          "Probe_recall": 0.998285,
+          "R2L_recall": 0.989899,
+          "U2R_recall": 1.0
+        },
+        "regularized_rf": {
+          "precision_binary": 0.993388,
+          "recall_binary": 0.999318,
+          "f1_binary": 0.996344,
+          "false_positive_rate": 0.005791,
+          "DoS_recall": 1.0,
+          "Probe_recall": 0.997427,
+          "R2L_recall": 0.979798,
+          "U2R_recall": 1.0
+        },
+        "extra_trees": {
+          "precision_binary": 0.999488,
+          "recall_binary": 0.998124,
+          "f1_binary": 0.998805,
+          "false_positive_rate": 0.000445,
+          "DoS_recall": 0.999782,
+          "Probe_recall": 0.994854,
+          "R2L_recall": 0.959596,
+          "U2R_recall": 1.0
+        }
+      }
+    },
+    "subtype_option_a": {
+      "sample_counts": {
+        "normal_train_total": 60608,
+        "normal_fit": 48486,
+        "normal_early_stopping": 6061,
+        "normal_threshold_calibration": 6061,
+        "val_total": 10381,
+        "val_normal": 6735,
+        "val_attack": 3646
+      },
+      "input_dim": 77,
+      "training": {
+        "train_seconds": 25.17,
+        "epochs_ran": 59,
+        "best_epoch": 51,
+        "best_es_normal_mse": 0.033342,
+        "final_train_mse": 0.046995
+      },
+      "threshold_calibration_error_summary": {
+        "count": 6061,
+        "mean": 0.033313,
+        "std": 0.251896,
+        "median": 0.004676,
+        "p25": 0.001737,
+        "p75": 0.023342,
+        "p90": 0.062597,
+        "p95": 0.114211,
+        "p99": 0.35107,
+        "min": 0.000396,
+        "max": 15.734299
+      },
+      "frozen_thresholds": {
+        "p95": 0.114211,
+        "p97_5": 0.19281,
+        "p99": 0.35107
+      },
+      "roc_auc": 0.968265,
+      "pr_auc": 0.91606,
+      "inference_latency_ms": {
+        "single_row_ms": 3.9575,
+        "batch_per_row_ms": 0.0004
+      },
+      "threshold_evaluations": {
+        "p95": {
+          "threshold": 0.114211,
+          "accuracy_binary": 0.88739,
+          "precision_binary": 0.888366,
+          "recall_binary": 0.777016,
+          "f1_binary": 0.828969,
+          "false_positive_rate": 0.052858,
+          "tp": 2833,
+          "fp": 356,
+          "tn": 6379,
+          "fn": 813,
+          "per_class_attack_detection_recall": {
+            "DoS": {
+              "detected_as_anomaly": 1511,
+              "support": 2049,
+              "detection_recall": 0.737433
+            },
+            "Probe": {
+              "detected_as_anomaly": 1221,
+              "support": 1493,
+              "detection_recall": 0.817816
+            },
+            "R2L": {
+              "detected_as_anomaly": 90,
+              "support": 91,
+              "detection_recall": 0.989011
+            },
+            "U2R": {
+              "detected_as_anomaly": 11,
+              "support": 13,
+              "detection_recall": 0.846154
+            }
+          }
+        },
+        "p97_5": {
+          "threshold": 0.19281,
+          "accuracy_binary": 0.887101,
+          "precision_binary": 0.937102,
+          "recall_binary": 0.727372,
+          "f1_binary": 0.819024,
+          "false_positive_rate": 0.026429,
+          "tp": 2652,
+          "fp": 178,
+          "tn": 6557,
+          "fn": 994,
+          "per_class_attack_detection_recall": {
+            "DoS": {
+              "detected_as_anomaly": 1343,
+              "support": 2049,
+              "detection_recall": 0.655442
+            },
+            "Probe": {
+              "detected_as_anomaly": 1212,
+              "support": 1493,
+              "detection_recall": 0.811788
+            },
+            "R2L": {
+              "detected_as_anomaly": 88,
+              "support": 91,
+              "detection_recall": 0.967033
+            },
+            "U2R": {
+              "detected_as_anomaly": 9,
+              "support": 13,
+              "detection_recall": 0.692308
+            }
+          }
+        },
+        "p99": {
+          "threshold": 0.35107,
+          "accuracy_binary": 0.774396,
+          "precision_binary": 0.940541,
+          "recall_binary": 0.381788,
+          "f1_binary": 0.543114,
+          "false_positive_rate": 0.013066,
+          "tp": 1392,
+          "fp": 88,
+          "tn": 6647,
+          "fn": 2254,
+          "per_class_attack_detection_recall": {
+            "DoS": {
+              "detected_as_anomaly": 1046,
+              "support": 2049,
+              "detection_recall": 0.510493
+            },
+            "Probe": {
+              "detected_as_anomaly": 271,
+              "support": 1493,
+              "detection_recall": 0.181514
+            },
+            "R2L": {
+              "detected_as_anomaly": 69,
+              "support": 91,
+              "detection_recall": 0.758242
+            },
+            "U2R": {
+              "detected_as_anomaly": 6,
+              "support": 13,
+              "detection_recall": 0.461538
+            }
+          }
+        }
+      },
+      "reconstruction_error_by_class": {
+        "Normal": {
+          "count": 6735,
+          "mean": 0.033794,
+          "std": 0.224085,
+          "median": 0.005089,
+          "p25": 0.001731,
+          "p75": 0.022751,
+          "p90": 0.05998,
+          "p95": 0.118342,
+          "p99": 0.402017,
+          "min": 0.000373,
+          "max": 12.425318
+        },
+        "DoS": {
+          "count": 2049,
+          "mean": 0.340957,
+          "std": 0.26272,
+          "median": 0.375196,
+          "p25": 0.110815,
+          "p75": 0.447075,
+          "p90": 0.507444,
+          "p95": 0.776002,
+          "p99": 1.480111,
+          "min": 0.037622,
+          "max": 1.911296
+        },
+        "Probe": {
+          "count": 1493,
+          "mean": 0.384352,
+          "std": 0.382895,
+          "median": 0.263219,
+          "p25": 0.24821,
+          "p75": 0.279341,
+          "p90": 1.175669,
+          "p95": 1.245603,
+          "p99": 1.351131,
+          "min": 0.030277,
+          "max": 2.937307
+        },
+        "R2L": {
+          "count": 91,
+          "mean": 1.691861,
+          "std": 2.861365,
+          "median": 1.602175,
+          "p25": 0.587439,
+          "p75": 1.62907,
+          "p90": 1.733453,
+          "p95": 2.08039,
+          "p99": 19.281452,
+          "min": 0.11076,
+          "max": 21.179636
+        },
+        "U2R": {
+          "count": 13,
+          "mean": 4.363328,
+          "std": 5.911216,
+          "median": 0.319213,
+          "p25": 0.122012,
+          "p75": 10.14783,
+          "p90": 13.982506,
+          "p95": 14.057524,
+          "p99": 14.140522,
+          "min": 0.039633,
+          "max": 14.161271
+        }
+      },
+      "phase_2_1_comparison": {
+        "baseline_rf": {
+          "precision_binary": 0.998441,
+          "recall_binary": 0.351344,
+          "f1_binary": 0.519781,
+          "false_positive_rate": 0.000297,
+          "DoS_recall": 0.037579,
+          "Probe_recall": 0.659745,
+          "R2L_recall": 0.0,
+          "U2R_recall": 0.0
+        },
+        "regularized_rf": {
+          "precision_binary": 0.975952,
+          "recall_binary": 0.400713,
+          "f1_binary": 0.568151,
+          "false_positive_rate": 0.005345,
+          "DoS_recall": 0.033675,
+          "Probe_recall": 0.659745,
+          "R2L_recall": 0.021978,
+          "U2R_recall": 0.076923
+        },
+        "extra_trees": {
+          "precision_binary": 0.999492,
+          "recall_binary": 0.539495,
+          "f1_binary": 0.700748,
+          "false_positive_rate": 0.000148,
+          "DoS_recall": 0.04978,
+          "Probe_recall": 0.658406,
+          "R2L_recall": 0.0,
+          "U2R_recall": 0.0
+        }
+      }
+    },
+    "subtype_option_b": {
+      "sample_counts": {
+        "normal_train_total": 60608,
+        "normal_fit": 48486,
+        "normal_early_stopping": 6061,
+        "normal_threshold_calibration": 6061,
+        "val_total": 11180,
+        "val_normal": 6735,
+        "val_attack": 4445
+      },
+      "input_dim": 77,
+      "training": {
+        "train_seconds": 17.16,
+        "epochs_ran": 59,
+        "best_epoch": 51,
+        "best_es_normal_mse": 0.033342,
+        "final_train_mse": 0.046995
+      },
+      "threshold_calibration_error_summary": {
+        "count": 6061,
+        "mean": 0.033313,
+        "std": 0.251896,
+        "median": 0.004676,
+        "p25": 0.001737,
+        "p75": 0.023342,
+        "p90": 0.062597,
+        "p95": 0.114211,
+        "p99": 0.35107,
+        "min": 0.000396,
+        "max": 15.734299
+      },
+      "frozen_thresholds": {
+        "p95": 0.114211,
+        "p97_5": 0.19281,
+        "p99": 0.35107
+      },
+      "roc_auc": 0.95338,
+      "pr_auc": 0.902794,
+      "inference_latency_ms": {
+        "single_row_ms": 3.8314,
+        "batch_per_row_ms": 0.0004
+      },
+      "threshold_evaluations": {
+        "p95": {
+          "threshold": 0.114211,
+          "accuracy_binary": 0.82585,
+          "precision_binary": 0.889097,
+          "recall_binary": 0.64207,
+          "f1_binary": 0.745656,
+          "false_positive_rate": 0.052858,
+          "tp": 2854,
+          "fp": 356,
+          "tn": 6379,
+          "fn": 1591,
+          "per_class_attack_detection_recall": {
+            "DoS": {
+              "detected_as_anomaly": 1511,
+              "support": 2049,
+              "detection_recall": 0.737433
+            },
+            "Probe": {
+              "detected_as_anomaly": 1221,
+              "support": 1493,
+              "detection_recall": 0.817816
+            },
+            "R2L": {
+              "detected_as_anomaly": 111,
+              "support": 890,
+              "detection_recall": 0.124719
+            },
+            "U2R": {
+              "detected_as_anomaly": 11,
+              "support": 13,
+              "detection_recall": 0.846154
+            }
+          }
+        },
+        "p97_5": {
+          "threshold": 0.19281,
+          "accuracy_binary": 0.824866,
+          "precision_binary": 0.93739,
+          "recall_binary": 0.59955,
+          "f1_binary": 0.731339,
+          "false_positive_rate": 0.026429,
+          "tp": 2665,
+          "fp": 178,
+          "tn": 6557,
+          "fn": 1780,
+          "per_class_attack_detection_recall": {
+            "DoS": {
+              "detected_as_anomaly": 1343,
+              "support": 2049,
+              "detection_recall": 0.655442
+            },
+            "Probe": {
+              "detected_as_anomaly": 1212,
+              "support": 1493,
+              "detection_recall": 0.811788
+            },
+            "R2L": {
+              "detected_as_anomaly": 101,
+              "support": 890,
+              "detection_recall": 0.113483
+            },
+            "U2R": {
+              "detected_as_anomaly": 9,
+              "support": 13,
+              "detection_recall": 0.692308
+            }
+          }
+        },
+        "p99": {
+          "threshold": 0.35107,
+          "accuracy_binary": 0.718515,
+          "precision_binary": 0.940299,
+          "recall_binary": 0.311811,
+          "f1_binary": 0.468322,
+          "false_positive_rate": 0.013066,
+          "tp": 1386,
+          "fp": 88,
+          "tn": 6647,
+          "fn": 3059,
+          "per_class_attack_detection_recall": {
+            "DoS": {
+              "detected_as_anomaly": 1046,
+              "support": 2049,
+              "detection_recall": 0.510493
+            },
+            "Probe": {
+              "detected_as_anomaly": 271,
+              "support": 1493,
+              "detection_recall": 0.181514
+            },
+            "R2L": {
+              "detected_as_anomaly": 63,
+              "support": 890,
+              "detection_recall": 0.070787
+            },
+            "U2R": {
+              "detected_as_anomaly": 6,
+              "support": 13,
+              "detection_recall": 0.461538
+            }
+          }
+        }
+      },
+      "reconstruction_error_by_class": {
+        "Normal": {
+          "count": 6735,
+          "mean": 0.033794,
+          "std": 0.224085,
+          "median": 0.005089,
+          "p25": 0.001731,
+          "p75": 0.022751,
+          "p90": 0.05998,
+          "p95": 0.118342,
+          "p99": 0.402017,
+          "min": 0.000373,
+          "max": 12.425318
+        },
+        "DoS": {
+          "count": 2049,
+          "mean": 0.340957,
+          "std": 0.26272,
+          "median": 0.375196,
+          "p25": 0.110815,
+          "p75": 0.447075,
+          "p90": 0.507444,
+          "p95": 0.776002,
+          "p99": 1.480111,
+          "min": 0.037622,
+          "max": 1.911296
+        },
+        "Probe": {
+          "count": 1493,
+          "mean": 0.384352,
+          "std": 0.382895,
+          "median": 0.263219,
+          "p25": 0.24821,
+          "p75": 0.279341,
+          "p90": 1.175669,
+          "p95": 1.245603,
+          "p99": 1.351131,
+          "min": 0.030277,
+          "max": 2.937307
+        },
+        "R2L": {
+          "count": 890,
+          "mean": 0.128642,
+          "std": 0.226294,
+          "median": 0.062988,
+          "p25": 0.045142,
+          "p75": 0.083,
+          "p90": 0.241972,
+          "p95": 0.743732,
+          "p99": 1.155121,
+          "min": 0.014734,
+          "max": 1.520278
+        },
+        "U2R": {
+          "count": 13,
+          "mean": 4.363328,
+          "std": 5.911216,
+          "median": 0.319213,
+          "p25": 0.122012,
+          "p75": 10.14783,
+          "p90": 13.982506,
+          "p95": 14.057524,
+          "p99": 14.140522,
+          "min": 0.039633,
+          "max": 14.161271
+        }
+      },
+      "phase_2_1_comparison": {
+        "baseline_rf": {
+          "precision_binary": 1.0,
+          "recall_binary": 0.333633,
+          "f1_binary": 0.500337,
+          "false_positive_rate": 0.0,
+          "DoS_recall": 0.037091,
+          "Probe_recall": 0.657066,
+          "R2L_recall": 0.0,
+          "U2R_recall": 0.0
+        },
+        "regularized_rf": {
+          "precision_binary": 0.986223,
+          "recall_binary": 0.386502,
+          "f1_binary": 0.555358,
+          "false_positive_rate": 0.003563,
+          "DoS_recall": 0.032699,
+          "Probe_recall": 0.67582,
+          "R2L_recall": 0.025843,
+          "U2R_recall": 0.076923
+        },
+        "extra_trees": {
+          "precision_binary": 1.0,
+          "recall_binary": 0.442745,
+          "f1_binary": 0.613753,
+          "false_positive_rate": 0.0,
+          "DoS_recall": 0.04978,
+          "Probe_recall": 0.656397,
+          "R2L_recall": 0.0,
+          "U2R_recall": 0.0
+        }
+      }
+    }
+  }
+}

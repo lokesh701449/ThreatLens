@@ -1,0 +1,45 @@
+{
+  "schema_version": "zeek_v1",
+  "split_scenarios": {
+    "train": [
+      "CTU-Honeypot-Capture-4-1",
+      "CTU-IoT-Malware-Capture-20-1",
+      "CTU-IoT-Malware-Capture-42-1",
+      "CTU-IoT-Malware-Capture-34-1"
+    ],
+    "val": [
+      "CTU-Honeypot-Capture-5-1",
+      "CTU-IoT-Malware-Capture-21-1"
+    ],
+    "test": [
+      "CTU-Honeypot-Capture-7-1/Somfy-01",
+      "CTU-IoT-Malware-Capture-8-1",
+      "CTU-IoT-Malware-Capture-3-1"
+    ]
+  },
+  "random_forest": {
+    "n_estimators": 150,
+    "max_depth": 24,
+    "min_samples_leaf": 3,
+    "class_weight": "balanced_subsample",
+    "random_state": 42,
+    "n_jobs": -1
+  },
+  "autoencoder": {
+    "batch_size": 256,
+    "max_epochs": 40,
+    "learning_rate": 0.001,
+    "weight_decay": 1e-05,
+    "early_stopping_patience": 5,
+    "early_stopping_fraction": 0.15,
+    "dropout": 0.1,
+    "calibration_quantiles": [
+      0.9,
+      0.95,
+      0.975,
+      0.99
+    ],
+    "primary_quantile": 0.95,
+    "random_state": 42
+  }
+}

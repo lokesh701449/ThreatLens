@@ -1,0 +1,443 @@
+{
+  "schema_version": "zeek_v1",
+  "dataset": "IoT-23 (9 selected compact Stratosphere scenarios)",
+  "zeek_extractor": "Zeek 9.0.2 JSON (`zeek -C -r capture.pcap LogAscii::use_json=T`)",
+  "label_join_method": "Deterministic 5-tuple (orig_h, orig_p, resp_h, resp_p, proto) + timestamp <= 50ms against Stratosphere conn.log.labeled; ambiguous conflicts excluded",
+  "split_strategy": "Strict capture/scenario-level split (zero shared scenarios across train/val/test)",
+  "total_matched_rows": 188349,
+  "total_unmatched_flows_excluded": 5,
+  "total_ambiguous_conflicts_excluded": 0,
+  "split_summary": {
+    "train": {
+      "total_rows": 17071,
+      "unique_feature_vectors": 9897,
+      "within_split_duplicates": 7174,
+      "within_split_duplicate_rate": 0.420245,
+      "benign_count": 9986,
+      "malicious_count": 7085
+    },
+    "val": {
+      "total_rows": 4643,
+      "unique_feature_vectors": 2311,
+      "within_split_duplicates": 2332,
+      "within_split_duplicate_rate": 0.502261,
+      "benign_count": 4629,
+      "malicious_count": 14
+    },
+    "test": {
+      "total_rows": 166635,
+      "unique_feature_vectors": 46843,
+      "within_split_duplicates": 119792,
+      "within_split_duplicate_rate": 0.718889,
+      "benign_count": 6846,
+      "malicious_count": 159789
+    }
+  },
+  "cross_split_feature_overlap": {
+    "train_val_shared_unique_vectors": 198,
+    "train_test_shared_unique_vectors": 0,
+    "test_rows_matching_train_feature_vector": 0
+  },
+  "scenarios": [
+    {
+      "scenario_id": "CTU-Honeypot-Capture-4-1",
+      "split": "train",
+      "device_or_family": "Philips Hue Bridge (Benign)",
+      "scenario_kind": "benign_honeypot",
+      "alignment": {
+        "total_zeek_flows": 452,
+        "total_labeled_rows": 452,
+        "matched_exact_ts": 452,
+        "matched_within_tolerance": 0,
+        "unmatched_flows": 0,
+        "ambiguous_label_conflicts": 0
+      },
+      "matched_rows": 452,
+      "benign_count": 452,
+      "malicious_count": 0,
+      "detailed_label_counts": {
+        "-": 452
+      },
+      "telemetry_coverage": {
+        "dns_enriched_flows": 191,
+        "ssl_enriched_flows": 0,
+        "x509_enriched_flows": 0,
+        "quic_enriched_flows": 0,
+        "duration_missing_flows": 1,
+        "payload_telemetry_missing_flows": 1
+      }
+    },
+    {
+      "scenario_id": "CTU-IoT-Malware-Capture-20-1",
+      "split": "train",
+      "device_or_family": "Torii (RPi-01)",
+      "scenario_kind": "malware_mixed",
+      "alignment": {
+        "total_zeek_flows": 3209,
+        "total_labeled_rows": 3209,
+        "matched_exact_ts": 3209,
+        "matched_within_tolerance": 0,
+        "unmatched_flows": 0,
+        "ambiguous_label_conflicts": 0
+      },
+      "matched_rows": 3209,
+      "benign_count": 3193,
+      "malicious_count": 16,
+      "detailed_label_counts": {
+        "-": 3193,
+        "C&C-Torii": 16
+      },
+      "telemetry_coverage": {
+        "dns_enriched_flows": 592,
+        "ssl_enriched_flows": 0,
+        "x509_enriched_flows": 0,
+        "quic_enriched_flows": 0,
+        "duration_missing_flows": 885,
+        "payload_telemetry_missing_flows": 885
+      }
+    },
+    {
+      "scenario_id": "CTU-IoT-Malware-Capture-42-1",
+      "split": "train",
+      "device_or_family": "Trojan (RPi-04)",
+      "scenario_kind": "malware_mixed",
+      "alignment": {
+        "total_zeek_flows": 4424,
+        "total_labeled_rows": 4426,
+        "matched_exact_ts": 4424,
+        "matched_within_tolerance": 0,
+        "unmatched_flows": 0,
+        "ambiguous_label_conflicts": 0
+      },
+      "matched_rows": 4424,
+      "benign_count": 4418,
+      "malicious_count": 6,
+      "detailed_label_counts": {
+        "-": 4418,
+        "C&C-FileDownload": 3,
+        "FileDownload": 3
+      },
+      "telemetry_coverage": {
+        "dns_enriched_flows": 1680,
+        "ssl_enriched_flows": 2,
+        "x509_enriched_flows": 2,
+        "quic_enriched_flows": 0,
+        "duration_missing_flows": 991,
+        "payload_telemetry_missing_flows": 991
+      }
+    },
+    {
+      "scenario_id": "CTU-IoT-Malware-Capture-34-1",
+      "split": "train",
+      "device_or_family": "Mirai (RPi-02)",
+      "scenario_kind": "malware_mixed",
+      "alignment": {
+        "total_zeek_flows": 8990,
+        "total_labeled_rows": 23145,
+        "matched_exact_ts": 8986,
+        "matched_within_tolerance": 0,
+        "unmatched_flows": 4,
+        "ambiguous_label_conflicts": 0
+      },
+      "matched_rows": 8986,
+      "benign_count": 1923,
+      "malicious_count": 7063,
+      "detailed_label_counts": {
+        "-": 1923,
+        "C&C": 6706,
+        "DDoS": 235,
+        "PartOfAHorizontalPortScan": 122
+      },
+      "telemetry_coverage": {
+        "dns_enriched_flows": 192,
+        "ssl_enriched_flows": 0,
+        "x509_enriched_flows": 0,
+        "quic_enriched_flows": 0,
+        "duration_missing_flows": 3657,
+        "payload_telemetry_missing_flows": 3657
+      }
+    },
+    {
+      "scenario_id": "CTU-Honeypot-Capture-5-1",
+      "split": "val",
+      "device_or_family": "Amazon Echo Dot (Benign)",
+      "scenario_kind": "benign_honeypot",
+      "alignment": {
+        "total_zeek_flows": 1357,
+        "total_labeled_rows": 1374,
+        "matched_exact_ts": 1357,
+        "matched_within_tolerance": 0,
+        "unmatched_flows": 0,
+        "ambiguous_label_conflicts": 0
+      },
+      "matched_rows": 1357,
+      "benign_count": 1357,
+      "malicious_count": 0,
+      "detailed_label_counts": {
+        "-": 1357
+      },
+      "telemetry_coverage": {
+        "dns_enriched_flows": 511,
+        "ssl_enriched_flows": 86,
+        "x509_enriched_flows": 86,
+        "quic_enriched_flows": 0,
+        "duration_missing_flows": 296,
+        "payload_telemetry_missing_flows": 296
+      }
+    },
+    {
+      "scenario_id": "CTU-IoT-Malware-Capture-21-1",
+      "split": "val",
+      "device_or_family": "Torii (RPi-05)",
+      "scenario_kind": "malware_mixed",
+      "alignment": {
+        "total_zeek_flows": 3286,
+        "total_labeled_rows": 3286,
+        "matched_exact_ts": 3286,
+        "matched_within_tolerance": 0,
+        "unmatched_flows": 0,
+        "ambiguous_label_conflicts": 0
+      },
+      "matched_rows": 3286,
+      "benign_count": 3272,
+      "malicious_count": 14,
+      "detailed_label_counts": {
+        "-": 3272,
+        "C&C-Torii": 14
+      },
+      "telemetry_coverage": {
+        "dns_enriched_flows": 1924,
+        "ssl_enriched_flows": 0,
+        "x509_enriched_flows": 0,
+        "quic_enriched_flows": 0,
+        "duration_missing_flows": 1161,
+        "payload_telemetry_missing_flows": 1161
+      }
+    },
+    {
+      "scenario_id": "CTU-Honeypot-Capture-7-1/Somfy-01",
+      "split": "test",
+      "device_or_family": "Somfy Gateway (Benign)",
+      "scenario_kind": "benign_honeypot",
+      "alignment": {
+        "total_zeek_flows": 130,
+        "total_labeled_rows": 130,
+        "matched_exact_ts": 129,
+        "matched_within_tolerance": 0,
+        "unmatched_flows": 1,
+        "ambiguous_label_conflicts": 0
+      },
+      "matched_rows": 129,
+      "benign_count": 129,
+      "malicious_count": 0,
+      "detailed_label_counts": {
+        "-": 129
+      },
+      "telemetry_coverage": {
+        "dns_enriched_flows": 54,
+        "ssl_enriched_flows": 1,
+        "x509_enriched_flows": 1,
+        "quic_enriched_flows": 0,
+        "duration_missing_flows": 0,
+        "payload_telemetry_missing_flows": 0
+      }
+    },
+    {
+      "scenario_id": "CTU-IoT-Malware-Capture-8-1",
+      "split": "test",
+      "device_or_family": "Hakai",
+      "scenario_kind": "malware_mixed",
+      "alignment": {
+        "total_zeek_flows": 10403,
+        "total_labeled_rows": 10403,
+        "matched_exact_ts": 10403,
+        "matched_within_tolerance": 0,
+        "unmatched_flows": 0,
+        "ambiguous_label_conflicts": 0
+      },
+      "matched_rows": 10403,
+      "benign_count": 2181,
+      "malicious_count": 8222,
+      "detailed_label_counts": {
+        "-": 2181,
+        "C&C": 8222
+      },
+      "telemetry_coverage": {
+        "dns_enriched_flows": 0,
+        "ssl_enriched_flows": 0,
+        "x509_enriched_flows": 0,
+        "quic_enriched_flows": 0,
+        "duration_missing_flows": 6185,
+        "payload_telemetry_missing_flows": 6185
+      }
+    },
+    {
+      "scenario_id": "CTU-IoT-Malware-Capture-3-1",
+      "split": "test",
+      "device_or_family": "Muhstik",
+      "scenario_kind": "malware_mixed",
+      "alignment": {
+        "total_zeek_flows": 156103,
+        "total_labeled_rows": 156103,
+        "matched_exact_ts": 156103,
+        "matched_within_tolerance": 0,
+        "unmatched_flows": 0,
+        "ambiguous_label_conflicts": 0
+      },
+      "matched_rows": 156103,
+      "benign_count": 4536,
+      "malicious_count": 151567,
+      "detailed_label_counts": {
+        "-": 4536,
+        "Attack": 5962,
+        "C&C": 8,
+        "PartOfAHorizontalPortScan": 145597
+      },
+      "telemetry_coverage": {
+        "dns_enriched_flows": 1,
+        "ssl_enriched_flows": 0,
+        "x509_enriched_flows": 0,
+        "quic_enriched_flows": 0,
+        "duration_missing_flows": 73944,
+        "payload_telemetry_missing_flows": 73944
+      }
+    }
+  ],
+  "missingness_summary": {
+    "hist_has_syn": {
+      "missing_count": 1339,
+      "missing_rate": 0.007109
+    },
+    "hist_has_rst": {
+      "missing_count": 1339,
+      "missing_rate": 0.007109
+    },
+    "hist_has_data": {
+      "missing_count": 1339,
+      "missing_rate": 0.007109
+    },
+    "tls_established": {
+      "missing_count": 188260,
+      "missing_rate": 0.999527
+    },
+    "tls_resumed": {
+      "missing_count": 188260,
+      "missing_rate": 0.999527
+    },
+    "tls_has_sni": {
+      "missing_count": 188260,
+      "missing_rate": 0.999527
+    },
+    "tls_sni_matches_cert": {
+      "missing_count": 188269,
+      "missing_rate": 0.999575
+    },
+    "x509_is_expired": {
+      "missing_count": 188260,
+      "missing_rate": 0.999527
+    },
+    "duration_sec": {
+      "missing_count": 87120,
+      "missing_rate": 0.462546
+    },
+    "orig_payload_bytes": {
+      "missing_count": 87120,
+      "missing_rate": 0.462546
+    },
+    "resp_payload_bytes": {
+      "missing_count": 87120,
+      "missing_rate": 0.462546
+    },
+    "orig_bytes_per_pkt": {
+      "missing_count": 20,
+      "missing_rate": 0.000106
+    },
+    "resp_to_orig_pkt_ratio": {
+      "missing_count": 20,
+      "missing_rate": 0.000106
+    },
+    "resp_to_orig_ip_byte_ratio": {
+      "missing_count": 20,
+      "missing_rate": 0.000106
+    },
+    "dns_uid_min_ttl": {
+      "missing_count": 185959,
+      "missing_rate": 0.987311
+    },
+    "dns_uid_mean_rtt_sec": {
+      "missing_count": 186121,
+      "missing_rate": 0.988171
+    },
+    "x509_valid_days": {
+      "missing_count": 188260,
+      "missing_rate": 0.999527
+    },
+    "x509_san_count": {
+      "missing_count": 188260,
+      "missing_rate": 0.999527
+    },
+    "history_len": {
+      "missing_count": 1339,
+      "missing_rate": 0.007109
+    },
+    "dns_uid_unanswered_count": {
+      "missing_count": 183204,
+      "missing_rate": 0.972684
+    },
+    "dns_uid_unanswered_rate": {
+      "missing_count": 183204,
+      "missing_rate": 0.972684
+    },
+    "dns_uid_nxdomain_count": {
+      "missing_count": 183204,
+      "missing_rate": 0.972684
+    },
+    "dns_uid_nxdomain_rate": {
+      "missing_count": 183204,
+      "missing_rate": 0.972684
+    },
+    "dns_uid_noerror_count": {
+      "missing_count": 183204,
+      "missing_rate": 0.972684
+    },
+    "dns_uid_answered_query_count": {
+      "missing_count": 183204,
+      "missing_rate": 0.972684
+    },
+    "dns_uid_mean_answer_count": {
+      "missing_count": 184516,
+      "missing_rate": 0.979649
+    },
+    "dns_uid_max_answer_count": {
+      "missing_count": 184516,
+      "missing_rate": 0.979649
+    },
+    "dns_uid_mean_query_len": {
+      "missing_count": 183204,
+      "missing_rate": 0.972684
+    },
+    "dns_uid_mean_query_entropy": {
+      "missing_count": 183204,
+      "missing_rate": 0.972684
+    },
+    "dns_uid_max_query_entropy": {
+      "missing_count": 183204,
+      "missing_rate": 0.972684
+    },
+    "x509_key_length": {
+      "missing_count": 188260,
+      "missing_rate": 0.999527
+    }
+  },
+  "unavailable_telemetry": {
+    "zeek_v1_host_window": {
+      "available_rows": 0,
+      "unavailable_rows": 188349,
+      "reason": "Offline IoT-23 captures have ingestion_mode='historical_unrecorded' and lack collector t_ingest_utc timestamps; ZeekHostWindowAggregator strictly refuses historical timestamp fabrication."
+    },
+    "quic_log_enrichment": {
+      "enriched_flows": 0,
+      "note": "No QUIC/HTTP3 traffic present in these 2018-2019 IoT captures."
+    }
+  }
+}

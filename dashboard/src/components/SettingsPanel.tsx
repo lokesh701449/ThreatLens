@@ -4,15 +4,17 @@ interface SettingsPanelProps {
   apiConnected: boolean;
   modelLoaded: boolean;
   lastUpdated: string | null;
+  isAdmin: boolean;
   resetting: boolean;
   onRequestReset: () => void;
 }
 
-/** Operational settings view showing genuine API bindings, telemetry cadence, and reset control. */
+/** Operational settings view showing genuine API bindings, telemetry cadence, and admin reset control. */
 export function SettingsPanel({
   apiConnected,
   modelLoaded,
   lastUpdated,
+  isAdmin,
   resetting,
   onRequestReset,
 }: SettingsPanelProps) {
@@ -98,15 +100,19 @@ export function SettingsPanel({
               files.
             </div>
           </div>
-          <button
-            type="button"
-            className="reset-demo-btn is-compact"
-            disabled={resetting}
-            onClick={onRequestReset}
-          >
-            <RotateCcw size={14} />
-            <span>{resetting ? "Resetting..." : "Reset Demo Data"}</span>
-          </button>
+          {isAdmin ? (
+            <button
+              type="button"
+              className="reset-demo-btn is-compact"
+              disabled={resetting}
+              onClick={onRequestReset}
+            >
+              <RotateCcw size={14} />
+              <span>{resetting ? "Resetting..." : "Reset Demo Data"}</span>
+            </button>
+          ) : (
+            <span className="panel-badge">ADMIN Required</span>
+          )}
         </div>
       </section>
     </div>

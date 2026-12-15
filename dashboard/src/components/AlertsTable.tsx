@@ -1,4 +1,11 @@
-import { AlertTriangle, ShieldBan, Sparkles, Unlock } from "lucide-react";
+import {
+  AlertTriangle,
+  ClipboardCheck,
+  ExternalLink,
+  ShieldBan,
+  Sparkles,
+  Unlock,
+} from "lucide-react";
 import type { AlertItem } from "../api/types";
 
 interface AlertsTableProps {
@@ -8,9 +15,13 @@ interface AlertsTableProps {
   searchQuery?: string;
   limitHint?: number;
   blockedIps?: Set<string>;
+  pendingApprovalByIp?: Map<string, number>;
   busyIp?: string | null;
   explainingAlertId?: number | null;
+  proposingAlertId?: number | null;
   onExplain?: (alert: AlertItem) => void;
+  onProposeBlock?: (alert: AlertItem) => Promise<void>;
+  onOpenApproval?: (approvalId: number) => void;
   onBlock?: (ip: string, reason: string) => Promise<void>;
   onUnblock?: (ip: string) => Promise<void>;
 }
@@ -68,14 +79,20 @@ export function AlertsTable({
   searchQuery = "",
   limitHint,
   blockedIps,
+  pendingApprovalByIp,
   busyIp = null,
   explainingAlertId = null,
+  proposingAlertId = null,
   onExplain,
+  onProposeBlock,
+  onOpenApproval,
   onBlock,
   onUnblock,
 }: AlertsTableProps) {
   const visibleAlerts = limitHint ? alerts.slice(0, limitHint) : alerts;
-  const showActions = Boolean((onBlock && onUnblock) || onExplain);
+  const showActions = Boolean(
+    (onBlock && onUnblock) || onExplain || onProposeBlock || onOpenApproval
+  );
 
   return (
     <section className="panel" aria-labelledby="alerts-table-heading">
@@ -143,6 +160,7 @@ export function AlertsTable({
                     ? alert.anomaly_score.toFixed(4)
                     : "—";
                 const isBlocked = blockedIps?.has(alert.src_ip) ?? false;
+                const pendingApprovalId = pendingApprovalByIp?.get(alert.src_ip);
                 const isRowBusy = busyIp === alert.src_ip;
                 const blockReason = isUnconfirmed
                   ? `Manual block: AE anomaly (MSE ${anomalyText})`
@@ -210,6 +228,33 @@ export function AlertsTable({
                               </span>
                             </button>
                           )}
+                          {pendingApprovalId !== undefined && onOpenApproval && !isBlocked && (
+                            <button
+                              type="button"
+                              className="approval-link-btn is-compact"
+                              onClick={() => onOpenApproval(pendingApprovalId)}
+                              title={`View existing pending Approval #${pendingApprovalId} for ${alert.src_ip}`}
+                            >
+                              <span>Pending #{pendingApprovalId}</span>
+                              <ExternalLink size={11} />
+                            </button>
+                          )}
+                          {onProposeBlock && !isBlocked && (
+                            <button
+                              type="button"
+                              className="propose-approval-btn"
+                              disabled={proposingAlertId === alert.id}
+                              onClick={() => void onProposeBlock(alert)}
+                              title="Submit BLOCK proposal to Approvals queue without blocking immediately"
+                            >
+                              <ClipboardCheck size={12} />
+                              <span>
+                                {proposingAlertId === alert.id
+                                  ? "..."
+                                  : "Request Approval"}
+                              </span>
+                            </button>
+                          )}
                           {onBlock &&
                             onUnblock &&
                             (isBlocked ? (
@@ -228,9 +273,10 @@ export function AlertsTable({
                                 className="block-action-btn"
                                 disabled={busyIp !== null}
                                 onClick={() => void onBlock(alert.src_ip, blockReason)}
+                                title="Emergency Direct Block (ADMIN override)"
                               >
                                 <ShieldBan size={12} />
-                                <span>{isRowBusy ? "..." : "Block"}</span>
+                                <span>{isRowBusy ? "..." : "Direct Block"}</span>
                               </button>
                             ))}
                         </div>

@@ -3,23 +3,30 @@ import {
   Ban,
   Bell,
   Bot,
+  ClipboardCheck,
   LayoutDashboard,
   PieChart,
   RotateCcw,
   Settings,
   Shield,
+  ShieldCheck,
   SlidersHorizontal,
+  Users,
 } from "lucide-react";
 import type { ComponentType } from "react";
+import type { UserRole } from "../api/types";
 
 export type NavSectionId =
   | "overview"
   | "traffic"
   | "controls"
+  | "approvals"
+  | "firewall"
   | "alerts"
   | "ai"
   | "analysis"
   | "blocklist"
+  | "users"
   | "settings";
 
 export interface NavItem {
@@ -27,41 +34,53 @@ export interface NavItem {
   label: string;
   icon: ComponentType<{ size?: number }>;
   badge?: number;
+  adminOnly?: boolean;
 }
 
 export const NAV_ITEMS: NavItem[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "traffic", label: "Traffic Monitor", icon: Activity },
   { id: "controls", label: "Traffic Controls", icon: SlidersHorizontal },
+  { id: "approvals", label: "Approvals", icon: ClipboardCheck },
+  { id: "firewall", label: "Firewall Monitor", icon: ShieldCheck },
   { id: "alerts", label: "Alerts", icon: Bell },
   { id: "ai", label: "AI Security Analyst", icon: Bot },
   { id: "analysis", label: "Analysis", icon: PieChart },
   { id: "blocklist", label: "Blocklist", icon: Ban },
+  { id: "users", label: "User Management", icon: Users, adminOnly: true },
   { id: "settings", label: "Settings", icon: Settings },
 ];
 
 interface SidebarProps {
   activeSection: NavSectionId;
   onSelectSection: (section: NavSectionId) => void;
+  userRole: UserRole;
   alertCount?: number;
   blockCount?: number;
   policyCount?: number;
+  pendingApprovalCount?: number;
+  firewallAlertCount?: number;
   aiIncidentCount?: number;
   resetting: boolean;
   onRequestReset: () => void;
 }
 
-/** Fixed left SOC navigation rail with ThreatLens branding, views, and Reset control. */
+/** Fixed left SOC navigation rail with ThreatLens branding, RBAC views, and Reset control. */
 export function Sidebar({
   activeSection,
   onSelectSection,
+  userRole,
   alertCount,
   blockCount,
   policyCount,
+  pendingApprovalCount,
+  firewallAlertCount,
   aiIncidentCount,
   resetting,
   onRequestReset,
 }: SidebarProps) {
+  const isAdmin = userRole === "ADMIN";
+  const visibleItems = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
   return (
     <aside className="sidebar" aria-label="Primary navigation">
       <div className="sidebar-top">
@@ -77,7 +96,7 @@ export function Sidebar({
 
         <div className="sidebar-nav-label">Console</div>
         <nav className="sidebar-nav">
-          {NAV_ITEMS.map((item) => {
+          {visibleItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeSection === item.id;
             const countBadge =
@@ -87,9 +106,17 @@ export function Sidebar({
                   ? blockCount
                   : item.id === "controls" && policyCount && policyCount > 0
                     ? policyCount
-                    : item.id === "ai" && aiIncidentCount && aiIncidentCount > 0
-                      ? aiIncidentCount
-                      : undefined;
+                    : item.id === "approvals" &&
+                        pendingApprovalCount &&
+                        pendingApprovalCount > 0
+                      ? pendingApprovalCount
+                      : item.id === "firewall" &&
+                          firewallAlertCount &&
+                          firewallAlertCount > 0
+                        ? firewallAlertCount
+                        : item.id === "ai" && aiIncidentCount && aiIncidentCount > 0
+                          ? aiIncidentCount
+                          : undefined;
 
             return (
               <button
@@ -106,7 +133,7 @@ export function Sidebar({
                 {countBadge !== undefined && (
                   <span
                     className={`sidebar-nav-badge${
-                      item.id === "alerts"
+                      item.id === "alerts" || item.id === "firewall"
                         ? " is-alert"
                         : item.id === "blocklist"
                           ? " is-block"
@@ -123,15 +150,17 @@ export function Sidebar({
       </div>
 
       <div className="sidebar-bottom">
-        <button
-          type="button"
-          className="reset-demo-btn"
-          disabled={resetting}
-          onClick={onRequestReset}
-        >
-          <RotateCcw size={14} />
-          <span>{resetting ? "Resetting..." : "Reset Demo Data"}</span>
-        </button>
+        {isAdmin && (
+          <button
+            type="button"
+            className="reset-demo-btn"
+            disabled={resetting}
+            onClick={onRequestReset}
+          >
+            <RotateCcw size={14} />
+            <span>{resetting ? "Resetting..." : "Reset Demo Data"}</span>
+          </button>
+        )}
 
         <div className="sidebar-footer">
           <span className="sidebar-footer-title">Simulated Enforcement</span>

@@ -1,0 +1,4225 @@
+{
+  "metadata": {
+    "train_dataset": "data/KDDTrain+.txt",
+    "test_dataset": "data/KDDTest+.txt",
+    "rf_artifact": "ml/artifacts/model.joblib",
+    "active_ae_threshold_key": "p97_5",
+    "active_ae_threshold": 0.210598,
+    "rf_block_threshold": 0.95,
+    "rf_flag_threshold": 0.7,
+    "rf_batch_seconds": 0.119,
+    "ae_batch_seconds": 0.045
+  },
+  "calibration_verification": {
+    "calibration_normal_rows": 6061,
+    "p90": 0.064866,
+    "p95": 0.119902,
+    "p97_5": 0.210598,
+    "p99": 0.422883
+  },
+  "ae_parity_verification": {
+    "passed": true,
+    "samples_checked": 32,
+    "max_abs_diff": 0.0
+  },
+  "overlap_analysis": {
+    "total_test_rows": 22544,
+    "overlapping_rows": 664,
+    "overlap_fraction": 0.029454,
+    "matching_labels": 617,
+    "conflicting_labels": 47,
+    "deduplicated_test_rows": 21880
+  },
+  "views": {
+    "full_kddtest": {
+      "view": "full_kddtest",
+      "row_count": 22544,
+      "class_distribution": {
+        "Normal": 9711,
+        "DoS": 7460,
+        "Probe": 2421,
+        "R2L": 2885,
+        "U2R": 67
+      },
+      "random_forest": {
+        "accuracy_5class": 0.745653,
+        "confusion_matrix_5class": {
+          "labels": [
+            "Normal",
+            "DoS",
+            "Probe",
+            "R2L",
+            "U2R"
+          ],
+          "matrix": [
+            [
+              9444,
+              67,
+              197,
+              1,
+              2
+            ],
+            [
+              1605,
+              5766,
+              89,
+              0,
+              0
+            ],
+            [
+              763,
+              166,
+              1492,
+              0,
+              0
+            ],
+            [
+              2771,
+              0,
+              9,
+              101,
+              4
+            ],
+            [
+              55,
+              0,
+              0,
+              5,
+              7
+            ]
+          ]
+        },
+        "per_class": {
+          "Normal": {
+            "precision": 0.64517,
+            "recall": 0.972505,
+            "fnr": 0.027495,
+            "f1": 0.77572,
+            "support": 9711
+          },
+          "DoS": {
+            "precision": 0.96116,
+            "recall": 0.772922,
+            "fnr": 0.227078,
+            "f1": 0.856824,
+            "support": 7460
+          },
+          "Probe": {
+            "precision": 0.834919,
+            "recall": 0.616274,
+            "fnr": 0.383726,
+            "f1": 0.709125,
+            "support": 2421
+          },
+          "R2L": {
+            "precision": 0.943925,
+            "recall": 0.035009,
+            "fnr": 0.964991,
+            "f1": 0.067513,
+            "support": 2885
+          },
+          "U2R": {
+            "precision": 0.538462,
+            "recall": 0.104478,
+            "fnr": 0.895522,
+            "f1": 0.175,
+            "support": 67
+          }
+        },
+        "binary_classifier": {
+          "accuracy": 0.757763,
+          "precision": 0.966228,
+          "recall": 0.595262,
+          "f1": 0.73668,
+          "fpr": 0.027495,
+          "fnr": 0.404738,
+          "tn": 9444,
+          "fp": 267,
+          "fn": 5194,
+          "tp": 7639,
+          "confusion_matrix_labels": [
+            "Normal (0)",
+            "Attack (1)"
+          ],
+          "confusion_matrix": [
+            [
+              9444,
+              267
+            ],
+            [
+              5194,
+              7639
+            ]
+          ]
+        },
+        "policy_tiers": {
+          "allowed": 14638,
+          "logged": 697,
+          "flagged": 1264,
+          "blocked": 5945
+        },
+        "policy_alertable_metrics": {
+          "accuracy": 0.72862,
+          "precision": 0.965737,
+          "recall": 0.542508,
+          "f1": 0.694741,
+          "fpr": 0.025435,
+          "fnr": 0.457492,
+          "tn": 9464,
+          "fp": 247,
+          "fn": 5871,
+          "tp": 6962,
+          "confusion_matrix_labels": [
+            "Normal (0)",
+            "Attack (1)"
+          ],
+          "confusion_matrix": [
+            [
+              9464,
+              247
+            ],
+            [
+              5871,
+              6962
+            ]
+          ]
+        },
+        "policy_auto_block_metrics": {
+          "accuracy": 0.681778,
+          "precision": 0.975946,
+          "recall": 0.452116,
+          "f1": 0.617957,
+          "fpr": 0.014726,
+          "fnr": 0.547884,
+          "tn": 9568,
+          "fp": 143,
+          "fn": 7031,
+          "tp": 5802,
+          "confusion_matrix_labels": [
+            "Normal (0)",
+            "Attack (1)"
+          ],
+          "confusion_matrix": [
+            [
+              9568,
+              143
+            ],
+            [
+              7031,
+              5802
+            ]
+          ]
+        },
+        "subtype_recall_classifier": {
+          "per_attack_class_recall": {
+            "DoS": {
+              "support": 7460,
+              "detected": 5855,
+              "recall": 0.784853
+            },
+            "Probe": {
+              "support": 2421,
+              "detected": 1658,
+              "recall": 0.684841
+            },
+            "R2L": {
+              "support": 2885,
+              "detected": 114,
+              "recall": 0.039515
+            },
+            "U2R": {
+              "support": 67,
+              "detected": 12,
+              "recall": 0.179104
+            }
+          },
+          "known_attack_subtypes": {
+            "support": 9083,
+            "detected": 6950,
+            "recall": 0.765166
+          },
+          "unseen_attack_subtypes": {
+            "support": 3750,
+            "detected": 689,
+            "recall": 0.183733,
+            "by_subtype": {
+              "apache2": {
+                "class": "DoS",
+                "support": 737,
+                "detected": 108,
+                "recall": 0.14654
+              },
+              "httptunnel": {
+                "class": "R2L",
+                "support": 133,
+                "detected": 6,
+                "recall": 0.045113
+              },
+              "mailbomb": {
+                "class": "DoS",
+                "support": 293,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "mscan": {
+                "class": "Probe",
+                "support": 996,
+                "detected": 237,
+                "recall": 0.237952
+              },
+              "named": {
+                "class": "R2L",
+                "support": 17,
+                "detected": 3,
+                "recall": 0.176471
+              },
+              "processtable": {
+                "class": "DoS",
+                "support": 685,
+                "detected": 10,
+                "recall": 0.014599
+              },
+              "ps": {
+                "class": "U2R",
+                "support": 15,
+                "detected": 2,
+                "recall": 0.133333
+              },
+              "saint": {
+                "class": "Probe",
+                "support": 319,
+                "detected": 315,
+                "recall": 0.987461
+              },
+              "sendmail": {
+                "class": "R2L",
+                "support": 14,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "snmpgetattack": {
+                "class": "R2L",
+                "support": 178,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "snmpguess": {
+                "class": "R2L",
+                "support": 331,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "sqlattack": {
+                "class": "U2R",
+                "support": 2,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "udpstorm": {
+                "class": "DoS",
+                "support": 2,
+                "detected": 2,
+                "recall": 1.0
+              },
+              "worm": {
+                "class": "DoS",
+                "support": 2,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "xlock": {
+                "class": "R2L",
+                "support": 9,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "xsnoop": {
+                "class": "R2L",
+                "support": 4,
+                "detected": 1,
+                "recall": 0.25
+              },
+              "xterm": {
+                "class": "U2R",
+                "support": 13,
+                "detected": 5,
+                "recall": 0.384615
+              }
+            }
+          }
+        },
+        "subtype_recall_alertable": {
+          "per_attack_class_recall": {
+            "DoS": {
+              "support": 7460,
+              "detected": 5393,
+              "recall": 0.722922
+            },
+            "Probe": {
+              "support": 2421,
+              "detected": 1562,
+              "recall": 0.645188
+            },
+            "R2L": {
+              "support": 2885,
+              "detected": 7,
+              "recall": 0.002426
+            },
+            "U2R": {
+              "support": 67,
+              "detected": 0,
+              "recall": 0.0
+            }
+          },
+          "known_attack_subtypes": {
+            "support": 9083,
+            "detected": 6495,
+            "recall": 0.715072
+          },
+          "unseen_attack_subtypes": {
+            "support": 3750,
+            "detected": 467,
+            "recall": 0.124533,
+            "by_subtype": {
+              "apache2": {
+                "class": "DoS",
+                "support": 737,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "httptunnel": {
+                "class": "R2L",
+                "support": 133,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "mailbomb": {
+                "class": "DoS",
+                "support": 293,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "mscan": {
+                "class": "Probe",
+                "support": 996,
+                "detected": 152,
+                "recall": 0.15261
+              },
+              "named": {
+                "class": "R2L",
+                "support": 17,
+                "detected": 1,
+                "recall": 0.058824
+              },
+              "processtable": {
+                "class": "DoS",
+                "support": 685,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "ps": {
+                "class": "U2R",
+                "support": 15,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "saint": {
+                "class": "Probe",
+                "support": 319,
+                "detected": 313,
+                "recall": 0.981191
+              },
+              "sendmail": {
+                "class": "R2L",
+                "support": 14,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "snmpgetattack": {
+                "class": "R2L",
+                "support": 178,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "snmpguess": {
+                "class": "R2L",
+                "support": 331,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "sqlattack": {
+                "class": "U2R",
+                "support": 2,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "udpstorm": {
+                "class": "DoS",
+                "support": 2,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "worm": {
+                "class": "DoS",
+                "support": 2,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "xlock": {
+                "class": "R2L",
+                "support": 9,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "xsnoop": {
+                "class": "R2L",
+                "support": 4,
+                "detected": 1,
+                "recall": 0.25
+              },
+              "xterm": {
+                "class": "U2R",
+                "support": 13,
+                "detected": 0,
+                "recall": 0.0
+              }
+            }
+          }
+        }
+      },
+      "autoencoder": {
+        "roc_auc": 0.970155,
+        "pr_auc": 0.969954,
+        "thresholds": {
+          "p90": {
+            "threshold": 0.064866,
+            "accuracy": 0.884892,
+            "precision": 0.933667,
+            "recall": 0.858802,
+            "f1": 0.894671,
+            "fpr": 0.08063,
+            "fnr": 0.141198,
+            "tn": 8928,
+            "fp": 783,
+            "fn": 1812,
+            "tp": 11021,
+            "confusion_matrix_labels": [
+              "Normal (0)",
+              "Attack (1)"
+            ],
+            "confusion_matrix": [
+              [
+                8928,
+                783
+              ],
+              [
+                1812,
+                11021
+              ]
+            ],
+            "per_attack_class_recall": {
+              "DoS": {
+                "support": 7460,
+                "detected": 6760,
+                "recall": 0.906166
+              },
+              "Probe": {
+                "support": 2421,
+                "detected": 2414,
+                "recall": 0.997109
+              },
+              "R2L": {
+                "support": 2885,
+                "detected": 1788,
+                "recall": 0.619757
+              },
+              "U2R": {
+                "support": 67,
+                "detected": 59,
+                "recall": 0.880597
+              }
+            },
+            "known_attack_subtypes": {
+              "support": 9083,
+              "detected": 7882,
+              "recall": 0.867775
+            },
+            "unseen_attack_subtypes": {
+              "support": 3750,
+              "detected": 3139,
+              "recall": 0.837067,
+              "by_subtype": {
+                "apache2": {
+                  "class": "DoS",
+                  "support": 737,
+                  "detected": 735,
+                  "recall": 0.997286
+                },
+                "httptunnel": {
+                  "class": "R2L",
+                  "support": 133,
+                  "detected": 131,
+                  "recall": 0.984962
+                },
+                "mailbomb": {
+                  "class": "DoS",
+                  "support": 293,
+                  "detected": 177,
+                  "recall": 0.604096
+                },
+                "mscan": {
+                  "class": "Probe",
+                  "support": 996,
+                  "detected": 996,
+                  "recall": 1.0
+                },
+                "named": {
+                  "class": "R2L",
+                  "support": 17,
+                  "detected": 17,
+                  "recall": 1.0
+                },
+                "processtable": {
+                  "class": "DoS",
+                  "support": 685,
+                  "detected": 685,
+                  "recall": 1.0
+                },
+                "ps": {
+                  "class": "U2R",
+                  "support": 15,
+                  "detected": 12,
+                  "recall": 0.8
+                },
+                "saint": {
+                  "class": "Probe",
+                  "support": 319,
+                  "detected": 314,
+                  "recall": 0.984326
+                },
+                "sendmail": {
+                  "class": "R2L",
+                  "support": 14,
+                  "detected": 12,
+                  "recall": 0.857143
+                },
+                "snmpgetattack": {
+                  "class": "R2L",
+                  "support": 178,
+                  "detected": 21,
+                  "recall": 0.117978
+                },
+                "snmpguess": {
+                  "class": "R2L",
+                  "support": 331,
+                  "detected": 8,
+                  "recall": 0.024169
+                },
+                "sqlattack": {
+                  "class": "U2R",
+                  "support": 2,
+                  "detected": 2,
+                  "recall": 1.0
+                },
+                "udpstorm": {
+                  "class": "DoS",
+                  "support": 2,
+                  "detected": 2,
+                  "recall": 1.0
+                },
+                "worm": {
+                  "class": "DoS",
+                  "support": 2,
+                  "detected": 1,
+                  "recall": 0.5
+                },
+                "xlock": {
+                  "class": "R2L",
+                  "support": 9,
+                  "detected": 9,
+                  "recall": 1.0
+                },
+                "xsnoop": {
+                  "class": "R2L",
+                  "support": 4,
+                  "detected": 4,
+                  "recall": 1.0
+                },
+                "xterm": {
+                  "class": "U2R",
+                  "support": 13,
+                  "detected": 13,
+                  "recall": 1.0
+                }
+              }
+            }
+          },
+          "p95": {
+            "threshold": 0.119902,
+            "accuracy": 0.869455,
+            "precision": 0.951928,
+            "recall": 0.811657,
+            "f1": 0.876215,
+            "fpr": 0.054165,
+            "fnr": 0.188343,
+            "tn": 9185,
+            "fp": 526,
+            "fn": 2417,
+            "tp": 10416,
+            "confusion_matrix_labels": [
+              "Normal (0)",
+              "Attack (1)"
+            ],
+            "confusion_matrix": [
+              [
+                9185,
+                526
+              ],
+              [
+                2417,
+                10416
+              ]
+            ],
+            "per_attack_class_recall": {
+              "DoS": {
+                "support": 7460,
+                "detected": 6627,
+                "recall": 0.888338
+              },
+              "Probe": {
+                "support": 2421,
+                "detected": 2353,
+                "recall": 0.971912
+              },
+              "R2L": {
+                "support": 2885,
+                "detected": 1382,
+                "recall": 0.479029
+              },
+              "U2R": {
+                "support": 67,
+                "detected": 54,
+                "recall": 0.80597
+              }
+            },
+            "known_attack_subtypes": {
+              "support": 9083,
+              "detected": 7416,
+              "recall": 0.81647
+            },
+            "unseen_attack_subtypes": {
+              "support": 3750,
+              "detected": 3000,
+              "recall": 0.8,
+              "by_subtype": {
+                "apache2": {
+                  "class": "DoS",
+                  "support": 737,
+                  "detected": 733,
+                  "recall": 0.994573
+                },
+                "httptunnel": {
+                  "class": "R2L",
+                  "support": 133,
+                  "detected": 108,
+                  "recall": 0.81203
+                },
+                "mailbomb": {
+                  "class": "DoS",
+                  "support": 293,
+                  "detected": 107,
+                  "recall": 0.365188
+                },
+                "mscan": {
+                  "class": "Probe",
+                  "support": 996,
+                  "detected": 986,
+                  "recall": 0.98996
+                },
+                "named": {
+                  "class": "R2L",
+                  "support": 17,
+                  "detected": 16,
+                  "recall": 0.941176
+                },
+                "processtable": {
+                  "class": "DoS",
+                  "support": 685,
+                  "detected": 685,
+                  "recall": 1.0
+                },
+                "ps": {
+                  "class": "U2R",
+                  "support": 15,
+                  "detected": 11,
+                  "recall": 0.733333
+                },
+                "saint": {
+                  "class": "Probe",
+                  "support": 319,
+                  "detected": 311,
+                  "recall": 0.974922
+                },
+                "sendmail": {
+                  "class": "R2L",
+                  "support": 14,
+                  "detected": 12,
+                  "recall": 0.857143
+                },
+                "snmpgetattack": {
+                  "class": "R2L",
+                  "support": 178,
+                  "detected": 4,
+                  "recall": 0.022472
+                },
+                "snmpguess": {
+                  "class": "R2L",
+                  "support": 331,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "sqlattack": {
+                  "class": "U2R",
+                  "support": 2,
+                  "detected": 2,
+                  "recall": 1.0
+                },
+                "udpstorm": {
+                  "class": "DoS",
+                  "support": 2,
+                  "detected": 2,
+                  "recall": 1.0
+                },
+                "worm": {
+                  "class": "DoS",
+                  "support": 2,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "xlock": {
+                  "class": "R2L",
+                  "support": 9,
+                  "detected": 9,
+                  "recall": 1.0
+                },
+                "xsnoop": {
+                  "class": "R2L",
+                  "support": 4,
+                  "detected": 3,
+                  "recall": 0.75
+                },
+                "xterm": {
+                  "class": "U2R",
+                  "support": 13,
+                  "detected": 11,
+                  "recall": 0.846154
+                }
+              }
+            }
+          },
+          "p97_5": {
+            "threshold": 0.210598,
+            "accuracy": 0.848474,
+            "precision": 0.96977,
+            "recall": 0.757422,
+            "f1": 0.850543,
+            "fpr": 0.031202,
+            "fnr": 0.242578,
+            "tn": 9408,
+            "fp": 303,
+            "fn": 3113,
+            "tp": 9720,
+            "confusion_matrix_labels": [
+              "Normal (0)",
+              "Attack (1)"
+            ],
+            "confusion_matrix": [
+              [
+                9408,
+                303
+              ],
+              [
+                3113,
+                9720
+              ]
+            ],
+            "per_attack_class_recall": {
+              "DoS": {
+                "support": 7460,
+                "detected": 6471,
+                "recall": 0.867426
+              },
+              "Probe": {
+                "support": 2421,
+                "detected": 1954,
+                "recall": 0.807105
+              },
+              "R2L": {
+                "support": 2885,
+                "detected": 1250,
+                "recall": 0.433276
+              },
+              "U2R": {
+                "support": 67,
+                "detected": 45,
+                "recall": 0.671642
+              }
+            },
+            "known_attack_subtypes": {
+              "support": 9083,
+              "detected": 7070,
+              "recall": 0.778377
+            },
+            "unseen_attack_subtypes": {
+              "support": 3750,
+              "detected": 2650,
+              "recall": 0.706667,
+              "by_subtype": {
+                "apache2": {
+                  "class": "DoS",
+                  "support": 737,
+                  "detected": 711,
+                  "recall": 0.964722
+                },
+                "httptunnel": {
+                  "class": "R2L",
+                  "support": 133,
+                  "detected": 40,
+                  "recall": 0.300752
+                },
+                "mailbomb": {
+                  "class": "DoS",
+                  "support": 293,
+                  "detected": 38,
+                  "recall": 0.129693
+                },
+                "mscan": {
+                  "class": "Probe",
+                  "support": 996,
+                  "detected": 922,
+                  "recall": 0.925703
+                },
+                "named": {
+                  "class": "R2L",
+                  "support": 17,
+                  "detected": 8,
+                  "recall": 0.470588
+                },
+                "processtable": {
+                  "class": "DoS",
+                  "support": 685,
+                  "detected": 679,
+                  "recall": 0.991241
+                },
+                "ps": {
+                  "class": "U2R",
+                  "support": 15,
+                  "detected": 7,
+                  "recall": 0.466667
+                },
+                "saint": {
+                  "class": "Probe",
+                  "support": 319,
+                  "detected": 212,
+                  "recall": 0.664577
+                },
+                "sendmail": {
+                  "class": "R2L",
+                  "support": 14,
+                  "detected": 10,
+                  "recall": 0.714286
+                },
+                "snmpgetattack": {
+                  "class": "R2L",
+                  "support": 178,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "snmpguess": {
+                  "class": "R2L",
+                  "support": 331,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "sqlattack": {
+                  "class": "U2R",
+                  "support": 2,
+                  "detected": 2,
+                  "recall": 1.0
+                },
+                "udpstorm": {
+                  "class": "DoS",
+                  "support": 2,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "worm": {
+                  "class": "DoS",
+                  "support": 2,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "xlock": {
+                  "class": "R2L",
+                  "support": 9,
+                  "detected": 8,
+                  "recall": 0.888889
+                },
+                "xsnoop": {
+                  "class": "R2L",
+                  "support": 4,
+                  "detected": 3,
+                  "recall": 0.75
+                },
+                "xterm": {
+                  "class": "U2R",
+                  "support": 13,
+                  "detected": 10,
+                  "recall": 0.769231
+                }
+              }
+            }
+          },
+          "p99": {
+            "threshold": 0.422883,
+            "accuracy": 0.740951,
+            "precision": 0.986368,
+            "recall": 0.55256,
+            "f1": 0.708321,
+            "fpr": 0.010092,
+            "fnr": 0.44744,
+            "tn": 9613,
+            "fp": 98,
+            "fn": 5742,
+            "tp": 7091,
+            "confusion_matrix_labels": [
+              "Normal (0)",
+              "Attack (1)"
+            ],
+            "confusion_matrix": [
+              [
+                9613,
+                98
+              ],
+              [
+                5742,
+                7091
+              ]
+            ],
+            "per_attack_class_recall": {
+              "DoS": {
+                "support": 7460,
+                "detected": 5583,
+                "recall": 0.748391
+              },
+              "Probe": {
+                "support": 2421,
+                "detected": 1100,
+                "recall": 0.454358
+              },
+              "R2L": {
+                "support": 2885,
+                "detected": 367,
+                "recall": 0.12721
+              },
+              "U2R": {
+                "support": 67,
+                "detected": 41,
+                "recall": 0.61194
+              }
+            },
+            "known_attack_subtypes": {
+              "support": 9083,
+              "detected": 5613,
+              "recall": 0.617968
+            },
+            "unseen_attack_subtypes": {
+              "support": 3750,
+              "detected": 1478,
+              "recall": 0.394133,
+              "by_subtype": {
+                "apache2": {
+                  "class": "DoS",
+                  "support": 737,
+                  "detected": 664,
+                  "recall": 0.90095
+                },
+                "httptunnel": {
+                  "class": "R2L",
+                  "support": 133,
+                  "detected": 1,
+                  "recall": 0.007519
+                },
+                "mailbomb": {
+                  "class": "DoS",
+                  "support": 293,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "mscan": {
+                  "class": "Probe",
+                  "support": 996,
+                  "detected": 334,
+                  "recall": 0.335341
+                },
+                "named": {
+                  "class": "R2L",
+                  "support": 17,
+                  "detected": 4,
+                  "recall": 0.235294
+                },
+                "processtable": {
+                  "class": "DoS",
+                  "support": 685,
+                  "detected": 256,
+                  "recall": 0.373723
+                },
+                "ps": {
+                  "class": "U2R",
+                  "support": 15,
+                  "detected": 6,
+                  "recall": 0.4
+                },
+                "saint": {
+                  "class": "Probe",
+                  "support": 319,
+                  "detected": 191,
+                  "recall": 0.598746
+                },
+                "sendmail": {
+                  "class": "R2L",
+                  "support": 14,
+                  "detected": 5,
+                  "recall": 0.357143
+                },
+                "snmpgetattack": {
+                  "class": "R2L",
+                  "support": 178,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "snmpguess": {
+                  "class": "R2L",
+                  "support": 331,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "sqlattack": {
+                  "class": "U2R",
+                  "support": 2,
+                  "detected": 2,
+                  "recall": 1.0
+                },
+                "udpstorm": {
+                  "class": "DoS",
+                  "support": 2,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "worm": {
+                  "class": "DoS",
+                  "support": 2,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "xlock": {
+                  "class": "R2L",
+                  "support": 9,
+                  "detected": 3,
+                  "recall": 0.333333
+                },
+                "xsnoop": {
+                  "class": "R2L",
+                  "support": 4,
+                  "detected": 2,
+                  "recall": 0.5
+                },
+                "xterm": {
+                  "class": "U2R",
+                  "support": 13,
+                  "detected": 10,
+                  "recall": 0.769231
+                }
+              }
+            }
+          }
+        }
+      },
+      "hybrid": {
+        "thresholds": {
+          "p90": {
+            "threshold": 0.064866,
+            "auto_block_invariant_verified": true,
+            "outcome_by_source": {
+              "none": 10150,
+              "Autoencoder": 4488,
+              "Random Forest": 590,
+              "Both": 7316
+            },
+            "outcome_by_action": {
+              "allowed": 10150,
+              "logged": 697,
+              "flagged": 5752,
+              "blocked": 5945
+            },
+            "actionable_alert_metrics": {
+              "accuracy": 0.881742,
+              "precision": 0.934599,
+              "recall": 0.851866,
+              "f1": 0.891317,
+              "fpr": 0.078777,
+              "fnr": 0.148134,
+              "tn": 8946,
+              "fp": 765,
+              "fn": 1901,
+              "tp": 10932,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  8946,
+                  765
+                ],
+                [
+                  1901,
+                  10932
+                ]
+              ]
+            },
+            "automatic_block_metrics": {
+              "accuracy": 0.681778,
+              "precision": 0.975946,
+              "recall": 0.452116,
+              "f1": 0.617957,
+              "fpr": 0.014726,
+              "fnr": 0.547884,
+              "tn": 9568,
+              "fp": 143,
+              "fn": 7031,
+              "tp": 5802,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  9568,
+                  143
+                ],
+                [
+                  7031,
+                  5802
+                ]
+              ]
+            },
+            "raw_signal_union_metrics": {
+              "accuracy": 0.910885,
+              "precision": 0.936663,
+              "recall": 0.904621,
+              "f1": 0.920363,
+              "fpr": 0.080836,
+              "fnr": 0.095379,
+              "tn": 8926,
+              "fp": 785,
+              "fn": 1224,
+              "tp": 11609,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  8926,
+                  785
+                ],
+                [
+                  1224,
+                  11609
+                ]
+              ]
+            },
+            "delta_vs_rf_only_alerts": {
+              "rf_only_tp": 6962,
+              "hybrid_tp": 10932,
+              "incremental_attack_alerts_tp": 3970,
+              "rf_only_fp": 247,
+              "hybrid_fp": 765,
+              "incremental_false_alerts_fp": 518,
+              "rf_only_alert_recall": 0.542508,
+              "hybrid_alert_recall": 0.851866,
+              "rf_only_alert_fpr": 0.025435,
+              "hybrid_alert_fpr": 0.078777
+            },
+            "subtype_recall_actionable_alerts": {
+              "per_attack_class_recall": {
+                "DoS": {
+                  "support": 7460,
+                  "detected": 6879,
+                  "recall": 0.922118
+                },
+                "Probe": {
+                  "support": 2421,
+                  "detected": 2324,
+                  "recall": 0.959934
+                },
+                "R2L": {
+                  "support": 2885,
+                  "detected": 1682,
+                  "recall": 0.583016
+                },
+                "U2R": {
+                  "support": 67,
+                  "detected": 47,
+                  "recall": 0.701493
+                }
+              },
+              "known_attack_subtypes": {
+                "support": 9083,
+                "detected": 8011,
+                "recall": 0.881977
+              },
+              "unseen_attack_subtypes": {
+                "support": 3750,
+                "detected": 2921,
+                "recall": 0.778933,
+                "by_subtype": {
+                  "apache2": {
+                    "class": "DoS",
+                    "support": 737,
+                    "detected": 627,
+                    "recall": 0.850746
+                  },
+                  "httptunnel": {
+                    "class": "R2L",
+                    "support": 133,
+                    "detected": 125,
+                    "recall": 0.93985
+                  },
+                  "mailbomb": {
+                    "class": "DoS",
+                    "support": 293,
+                    "detected": 177,
+                    "recall": 0.604096
+                  },
+                  "mscan": {
+                    "class": "Probe",
+                    "support": 996,
+                    "detected": 911,
+                    "recall": 0.914659
+                  },
+                  "named": {
+                    "class": "R2L",
+                    "support": 17,
+                    "detected": 15,
+                    "recall": 0.882353
+                  },
+                  "processtable": {
+                    "class": "DoS",
+                    "support": 685,
+                    "detected": 675,
+                    "recall": 0.985401
+                  },
+                  "ps": {
+                    "class": "U2R",
+                    "support": 15,
+                    "detected": 10,
+                    "recall": 0.666667
+                  },
+                  "saint": {
+                    "class": "Probe",
+                    "support": 319,
+                    "detected": 316,
+                    "recall": 0.990596
+                  },
+                  "sendmail": {
+                    "class": "R2L",
+                    "support": 14,
+                    "detected": 12,
+                    "recall": 0.857143
+                  },
+                  "snmpgetattack": {
+                    "class": "R2L",
+                    "support": 178,
+                    "detected": 21,
+                    "recall": 0.117978
+                  },
+                  "snmpguess": {
+                    "class": "R2L",
+                    "support": 331,
+                    "detected": 8,
+                    "recall": 0.024169
+                  },
+                  "sqlattack": {
+                    "class": "U2R",
+                    "support": 2,
+                    "detected": 2,
+                    "recall": 1.0
+                  },
+                  "udpstorm": {
+                    "class": "DoS",
+                    "support": 2,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "worm": {
+                    "class": "DoS",
+                    "support": 2,
+                    "detected": 1,
+                    "recall": 0.5
+                  },
+                  "xlock": {
+                    "class": "R2L",
+                    "support": 9,
+                    "detected": 9,
+                    "recall": 1.0
+                  },
+                  "xsnoop": {
+                    "class": "R2L",
+                    "support": 4,
+                    "detected": 4,
+                    "recall": 1.0
+                  },
+                  "xterm": {
+                    "class": "U2R",
+                    "support": 13,
+                    "detected": 8,
+                    "recall": 0.615385
+                  }
+                }
+              }
+            }
+          },
+          "p95": {
+            "threshold": 0.119902,
+            "auto_block_invariant_verified": true,
+            "outcome_by_source": {
+              "none": 10859,
+              "Autoencoder": 3779,
+              "Random Forest": 743,
+              "Both": 7163
+            },
+            "outcome_by_action": {
+              "allowed": 10859,
+              "logged": 697,
+              "flagged": 5043,
+              "blocked": 5945
+            },
+            "actionable_alert_metrics": {
+              "accuracy": 0.869367,
+              "precision": 0.949945,
+              "recall": 0.813372,
+              "f1": 0.87637,
+              "fpr": 0.056637,
+              "fnr": 0.186628,
+              "tn": 9161,
+              "fp": 550,
+              "fn": 2395,
+              "tp": 10438,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  9161,
+                  550
+                ],
+                [
+                  2395,
+                  10438
+                ]
+              ]
+            },
+            "automatic_block_metrics": {
+              "accuracy": 0.681778,
+              "precision": 0.975946,
+              "recall": 0.452116,
+              "f1": 0.617957,
+              "fpr": 0.014726,
+              "fnr": 0.547884,
+              "tn": 9568,
+              "fp": 143,
+              "fn": 7031,
+              "tp": 5802,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  9568,
+                  143
+                ],
+                [
+                  7031,
+                  5802
+                ]
+              ]
+            },
+            "raw_signal_union_metrics": {
+              "accuracy": 0.89851,
+              "precision": 0.95122,
+              "recall": 0.866126,
+              "f1": 0.906681,
+              "fpr": 0.058696,
+              "fnr": 0.133874,
+              "tn": 9141,
+              "fp": 570,
+              "fn": 1718,
+              "tp": 11115,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  9141,
+                  570
+                ],
+                [
+                  1718,
+                  11115
+                ]
+              ]
+            },
+            "delta_vs_rf_only_alerts": {
+              "rf_only_tp": 6962,
+              "hybrid_tp": 10438,
+              "incremental_attack_alerts_tp": 3476,
+              "rf_only_fp": 247,
+              "hybrid_fp": 550,
+              "incremental_false_alerts_fp": 303,
+              "rf_only_alert_recall": 0.542508,
+              "hybrid_alert_recall": 0.813372,
+              "rf_only_alert_fpr": 0.025435,
+              "hybrid_alert_fpr": 0.056637
+            },
+            "subtype_recall_actionable_alerts": {
+              "per_attack_class_recall": {
+                "DoS": {
+                  "support": 7460,
+                  "detected": 6804,
+                  "recall": 0.912064
+                },
+                "Probe": {
+                  "support": 2421,
+                  "detected": 2311,
+                  "recall": 0.954564
+                },
+                "R2L": {
+                  "support": 2885,
+                  "detected": 1281,
+                  "recall": 0.444021
+                },
+                "U2R": {
+                  "support": 67,
+                  "detected": 42,
+                  "recall": 0.626866
+                }
+              },
+              "known_attack_subtypes": {
+                "support": 9083,
+                "detected": 7656,
+                "recall": 0.842893
+              },
+              "unseen_attack_subtypes": {
+                "support": 3750,
+                "detected": 2782,
+                "recall": 0.741867,
+                "by_subtype": {
+                  "apache2": {
+                    "class": "DoS",
+                    "support": 737,
+                    "detected": 625,
+                    "recall": 0.848033
+                  },
+                  "httptunnel": {
+                    "class": "R2L",
+                    "support": 133,
+                    "detected": 102,
+                    "recall": 0.766917
+                  },
+                  "mailbomb": {
+                    "class": "DoS",
+                    "support": 293,
+                    "detected": 107,
+                    "recall": 0.365188
+                  },
+                  "mscan": {
+                    "class": "Probe",
+                    "support": 996,
+                    "detected": 901,
+                    "recall": 0.904618
+                  },
+                  "named": {
+                    "class": "R2L",
+                    "support": 17,
+                    "detected": 14,
+                    "recall": 0.823529
+                  },
+                  "processtable": {
+                    "class": "DoS",
+                    "support": 685,
+                    "detected": 675,
+                    "recall": 0.985401
+                  },
+                  "ps": {
+                    "class": "U2R",
+                    "support": 15,
+                    "detected": 9,
+                    "recall": 0.6
+                  },
+                  "saint": {
+                    "class": "Probe",
+                    "support": 319,
+                    "detected": 313,
+                    "recall": 0.981191
+                  },
+                  "sendmail": {
+                    "class": "R2L",
+                    "support": 14,
+                    "detected": 12,
+                    "recall": 0.857143
+                  },
+                  "snmpgetattack": {
+                    "class": "R2L",
+                    "support": 178,
+                    "detected": 4,
+                    "recall": 0.022472
+                  },
+                  "snmpguess": {
+                    "class": "R2L",
+                    "support": 331,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "sqlattack": {
+                    "class": "U2R",
+                    "support": 2,
+                    "detected": 2,
+                    "recall": 1.0
+                  },
+                  "udpstorm": {
+                    "class": "DoS",
+                    "support": 2,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "worm": {
+                    "class": "DoS",
+                    "support": 2,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "xlock": {
+                    "class": "R2L",
+                    "support": 9,
+                    "detected": 9,
+                    "recall": 1.0
+                  },
+                  "xsnoop": {
+                    "class": "R2L",
+                    "support": 4,
+                    "detected": 3,
+                    "recall": 0.75
+                  },
+                  "xterm": {
+                    "class": "U2R",
+                    "support": 13,
+                    "detected": 6,
+                    "recall": 0.461538
+                  }
+                }
+              }
+            }
+          },
+          "p97_5": {
+            "threshold": 0.210598,
+            "auto_block_invariant_verified": true,
+            "outcome_by_source": {
+              "none": 11316,
+              "Autoencoder": 3322,
+              "Random Forest": 1205,
+              "Both": 6701
+            },
+            "outcome_by_action": {
+              "allowed": 11316,
+              "logged": 697,
+              "flagged": 4586,
+              "blocked": 5945
+            },
+            "actionable_alert_metrics": {
+              "accuracy": 0.863556,
+              "precision": 0.963251,
+              "recall": 0.790462,
+              "f1": 0.868344,
+              "fpr": 0.039852,
+              "fnr": 0.209538,
+              "tn": 9324,
+              "fp": 387,
+              "fn": 2689,
+              "tp": 10144,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  9324,
+                  387
+                ],
+                [
+                  2689,
+                  10144
+                ]
+              ]
+            },
+            "automatic_block_metrics": {
+              "accuracy": 0.681778,
+              "precision": 0.975946,
+              "recall": 0.452116,
+              "f1": 0.617957,
+              "fpr": 0.014726,
+              "fnr": 0.547884,
+              "tn": 9568,
+              "fp": 143,
+              "fn": 7031,
+              "tp": 5802,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  9568,
+                  143
+                ],
+                [
+                  7031,
+                  5802
+                ]
+              ]
+            },
+            "raw_signal_union_metrics": {
+              "accuracy": 0.892699,
+              "precision": 0.963751,
+              "recall": 0.843217,
+              "f1": 0.899464,
+              "fpr": 0.041911,
+              "fnr": 0.156783,
+              "tn": 9304,
+              "fp": 407,
+              "fn": 2012,
+              "tp": 10821,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  9304,
+                  407
+                ],
+                [
+                  2012,
+                  10821
+                ]
+              ]
+            },
+            "delta_vs_rf_only_alerts": {
+              "rf_only_tp": 6962,
+              "hybrid_tp": 10144,
+              "incremental_attack_alerts_tp": 3182,
+              "rf_only_fp": 247,
+              "hybrid_fp": 387,
+              "incremental_false_alerts_fp": 140,
+              "rf_only_alert_recall": 0.542508,
+              "hybrid_alert_recall": 0.790462,
+              "rf_only_alert_fpr": 0.025435,
+              "hybrid_alert_fpr": 0.039852
+            },
+            "subtype_recall_actionable_alerts": {
+              "per_attack_class_recall": {
+                "DoS": {
+                  "support": 7460,
+                  "detected": 6705,
+                  "recall": 0.898794
+                },
+                "Probe": {
+                  "support": 2421,
+                  "detected": 2250,
+                  "recall": 0.929368
+                },
+                "R2L": {
+                  "support": 2885,
+                  "detected": 1153,
+                  "recall": 0.399653
+                },
+                "U2R": {
+                  "support": 67,
+                  "detected": 36,
+                  "recall": 0.537313
+                }
+              },
+              "known_attack_subtypes": {
+                "support": 9083,
+                "detected": 7604,
+                "recall": 0.837168
+              },
+              "unseen_attack_subtypes": {
+                "support": 3750,
+                "detected": 2540,
+                "recall": 0.677333,
+                "by_subtype": {
+                  "apache2": {
+                    "class": "DoS",
+                    "support": 737,
+                    "detected": 603,
+                    "recall": 0.818182
+                  },
+                  "httptunnel": {
+                    "class": "R2L",
+                    "support": 133,
+                    "detected": 35,
+                    "recall": 0.263158
+                  },
+                  "mailbomb": {
+                    "class": "DoS",
+                    "support": 293,
+                    "detected": 38,
+                    "recall": 0.129693
+                  },
+                  "mscan": {
+                    "class": "Probe",
+                    "support": 996,
+                    "detected": 840,
+                    "recall": 0.843373
+                  },
+                  "named": {
+                    "class": "R2L",
+                    "support": 17,
+                    "detected": 8,
+                    "recall": 0.470588
+                  },
+                  "processtable": {
+                    "class": "DoS",
+                    "support": 685,
+                    "detected": 669,
+                    "recall": 0.976642
+                  },
+                  "ps": {
+                    "class": "U2R",
+                    "support": 15,
+                    "detected": 6,
+                    "recall": 0.4
+                  },
+                  "saint": {
+                    "class": "Probe",
+                    "support": 319,
+                    "detected": 313,
+                    "recall": 0.981191
+                  },
+                  "sendmail": {
+                    "class": "R2L",
+                    "support": 14,
+                    "detected": 10,
+                    "recall": 0.714286
+                  },
+                  "snmpgetattack": {
+                    "class": "R2L",
+                    "support": 178,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "snmpguess": {
+                    "class": "R2L",
+                    "support": 331,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "sqlattack": {
+                    "class": "U2R",
+                    "support": 2,
+                    "detected": 2,
+                    "recall": 1.0
+                  },
+                  "udpstorm": {
+                    "class": "DoS",
+                    "support": 2,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "worm": {
+                    "class": "DoS",
+                    "support": 2,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "xlock": {
+                    "class": "R2L",
+                    "support": 9,
+                    "detected": 8,
+                    "recall": 0.888889
+                  },
+                  "xsnoop": {
+                    "class": "R2L",
+                    "support": 4,
+                    "detected": 3,
+                    "recall": 0.75
+                  },
+                  "xterm": {
+                    "class": "U2R",
+                    "support": 13,
+                    "detected": 5,
+                    "recall": 0.384615
+                  }
+                }
+              }
+            }
+          },
+          "p99": {
+            "threshold": 0.422883,
+            "auto_block_invariant_verified": true,
+            "outcome_by_source": {
+              "none": 13277,
+              "Autoencoder": 1361,
+              "Random Forest": 2078,
+              "Both": 5828
+            },
+            "outcome_by_action": {
+              "allowed": 13277,
+              "logged": 697,
+              "flagged": 2625,
+              "blocked": 5945
+            },
+            "actionable_alert_metrics": {
+              "accuracy": 0.78491,
+              "precision": 0.965811,
+              "recall": 0.644978,
+              "f1": 0.773443,
+              "fpr": 0.030172,
+              "fnr": 0.355022,
+              "tn": 9418,
+              "fp": 293,
+              "fn": 4556,
+              "tp": 8277,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  9418,
+                  293
+                ],
+                [
+                  4556,
+                  8277
+                ]
+              ]
+            },
+            "automatic_block_metrics": {
+              "accuracy": 0.681778,
+              "precision": 0.975946,
+              "recall": 0.452116,
+              "f1": 0.617957,
+              "fpr": 0.014726,
+              "fnr": 0.547884,
+              "tn": 9568,
+              "fp": 143,
+              "fn": 7031,
+              "tp": 5802,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  9568,
+                  143
+                ],
+                [
+                  7031,
+                  5802
+                ]
+              ]
+            },
+            "raw_signal_union_metrics": {
+              "accuracy": 0.814053,
+              "precision": 0.966224,
+              "recall": 0.697732,
+              "f1": 0.810317,
+              "fpr": 0.032231,
+              "fnr": 0.302268,
+              "tn": 9398,
+              "fp": 313,
+              "fn": 3879,
+              "tp": 8954,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  9398,
+                  313
+                ],
+                [
+                  3879,
+                  8954
+                ]
+              ]
+            },
+            "delta_vs_rf_only_alerts": {
+              "rf_only_tp": 6962,
+              "hybrid_tp": 8277,
+              "incremental_attack_alerts_tp": 1315,
+              "rf_only_fp": 247,
+              "hybrid_fp": 293,
+              "incremental_false_alerts_fp": 46,
+              "rf_only_alert_recall": 0.542508,
+              "hybrid_alert_recall": 0.644978,
+              "rf_only_alert_fpr": 0.025435,
+              "hybrid_alert_fpr": 0.030172
+            },
+            "subtype_recall_actionable_alerts": {
+              "per_attack_class_recall": {
+                "DoS": {
+                  "support": 7460,
+                  "detected": 6196,
+                  "recall": 0.830563
+                },
+                "Probe": {
+                  "support": 2421,
+                  "detected": 1706,
+                  "recall": 0.704667
+                },
+                "R2L": {
+                  "support": 2885,
+                  "detected": 342,
+                  "recall": 0.118544
+                },
+                "U2R": {
+                  "support": 67,
+                  "detected": 33,
+                  "recall": 0.492537
+                }
+              },
+              "known_attack_subtypes": {
+                "support": 9083,
+                "detected": 6837,
+                "recall": 0.752725
+              },
+              "unseen_attack_subtypes": {
+                "support": 3750,
+                "detected": 1440,
+                "recall": 0.384,
+                "by_subtype": {
+                  "apache2": {
+                    "class": "DoS",
+                    "support": 737,
+                    "detected": 556,
+                    "recall": 0.75441
+                  },
+                  "httptunnel": {
+                    "class": "R2L",
+                    "support": 133,
+                    "detected": 1,
+                    "recall": 0.007519
+                  },
+                  "mailbomb": {
+                    "class": "DoS",
+                    "support": 293,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "mscan": {
+                    "class": "Probe",
+                    "support": 996,
+                    "detected": 296,
+                    "recall": 0.297189
+                  },
+                  "named": {
+                    "class": "R2L",
+                    "support": 17,
+                    "detected": 5,
+                    "recall": 0.294118
+                  },
+                  "processtable": {
+                    "class": "DoS",
+                    "support": 685,
+                    "detected": 246,
+                    "recall": 0.359124
+                  },
+                  "ps": {
+                    "class": "U2R",
+                    "support": 15,
+                    "detected": 6,
+                    "recall": 0.4
+                  },
+                  "saint": {
+                    "class": "Probe",
+                    "support": 319,
+                    "detected": 313,
+                    "recall": 0.981191
+                  },
+                  "sendmail": {
+                    "class": "R2L",
+                    "support": 14,
+                    "detected": 5,
+                    "recall": 0.357143
+                  },
+                  "snmpgetattack": {
+                    "class": "R2L",
+                    "support": 178,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "snmpguess": {
+                    "class": "R2L",
+                    "support": 331,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "sqlattack": {
+                    "class": "U2R",
+                    "support": 2,
+                    "detected": 2,
+                    "recall": 1.0
+                  },
+                  "udpstorm": {
+                    "class": "DoS",
+                    "support": 2,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "worm": {
+                    "class": "DoS",
+                    "support": 2,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "xlock": {
+                    "class": "R2L",
+                    "support": 9,
+                    "detected": 3,
+                    "recall": 0.333333
+                  },
+                  "xsnoop": {
+                    "class": "R2L",
+                    "support": 4,
+                    "detected": 2,
+                    "recall": 0.5
+                  },
+                  "xterm": {
+                    "class": "U2R",
+                    "support": 13,
+                    "detected": 5,
+                    "recall": 0.384615
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "deduplicated_kddtest": {
+      "view": "deduplicated_kddtest",
+      "row_count": 21880,
+      "class_distribution": {
+        "Normal": 9606,
+        "DoS": 7060,
+        "Probe": 2291,
+        "R2L": 2856,
+        "U2R": 67
+      },
+      "random_forest": {
+        "accuracy_5class": 0.740128,
+        "confusion_matrix_5class": {
+          "labels": [
+            "Normal",
+            "DoS",
+            "Probe",
+            "R2L",
+            "U2R"
+          ],
+          "matrix": [
+            [
+              9357,
+              49,
+              197,
+              1,
+              2
+            ],
+            [
+              1604,
+              5367,
+              89,
+              0,
+              0
+            ],
+            [
+              763,
+              166,
+              1362,
+              0,
+              0
+            ],
+            [
+              2742,
+              0,
+              9,
+              101,
+              4
+            ],
+            [
+              55,
+              0,
+              0,
+              5,
+              7
+            ]
+          ]
+        },
+        "per_class": {
+          "Normal": {
+            "precision": 0.644377,
+            "recall": 0.974079,
+            "fnr": 0.025921,
+            "f1": 0.775646,
+            "support": 9606
+          },
+          "DoS": {
+            "precision": 0.961483,
+            "recall": 0.760198,
+            "fnr": 0.239802,
+            "f1": 0.849075,
+            "support": 7060
+          },
+          "Probe": {
+            "precision": 0.821967,
+            "recall": 0.5945,
+            "fnr": 0.4055,
+            "f1": 0.68997,
+            "support": 2291
+          },
+          "R2L": {
+            "precision": 0.943925,
+            "recall": 0.035364,
+            "fnr": 0.964636,
+            "f1": 0.068174,
+            "support": 2856
+          },
+          "U2R": {
+            "precision": 0.538462,
+            "recall": 0.104478,
+            "fnr": 0.895522,
+            "f1": 0.175,
+            "support": 67
+          }
+        },
+        "binary_classifier": {
+          "accuracy": 0.752605,
+          "precision": 0.966164,
+          "recall": 0.579273,
+          "f1": 0.724291,
+          "fpr": 0.025921,
+          "fnr": 0.420727,
+          "tn": 9357,
+          "fp": 249,
+          "fn": 5164,
+          "tp": 7110,
+          "confusion_matrix_labels": [
+            "Normal (0)",
+            "Attack (1)"
+          ],
+          "confusion_matrix": [
+            [
+              9357,
+              249
+            ],
+            [
+              5164,
+              7110
+            ]
+          ]
+        },
+        "policy_tiers": {
+          "allowed": 14521,
+          "logged": 693,
+          "flagged": 1261,
+          "blocked": 5405
+        },
+        "policy_alertable_metrics": {
+          "accuracy": 0.722761,
+          "precision": 0.965647,
+          "recall": 0.524442,
+          "f1": 0.679725,
+          "fpr": 0.023839,
+          "fnr": 0.475558,
+          "tn": 9377,
+          "fp": 229,
+          "fn": 5837,
+          "tp": 6437,
+          "confusion_matrix_labels": [
+            "Normal (0)",
+            "Attack (1)"
+          ],
+          "confusion_matrix": [
+            [
+              9377,
+              229
+            ],
+            [
+              5837,
+              6437
+            ]
+          ]
+        },
+        "policy_auto_block_metrics": {
+          "accuracy": 0.674634,
+          "precision": 0.976873,
+          "recall": 0.430178,
+          "f1": 0.597319,
+          "fpr": 0.013013,
+          "fnr": 0.569822,
+          "tn": 9481,
+          "fp": 125,
+          "fn": 6994,
+          "tp": 5280,
+          "confusion_matrix_labels": [
+            "Normal (0)",
+            "Attack (1)"
+          ],
+          "confusion_matrix": [
+            [
+              9481,
+              125
+            ],
+            [
+              6994,
+              5280
+            ]
+          ]
+        },
+        "subtype_recall_classifier": {
+          "per_attack_class_recall": {
+            "DoS": {
+              "support": 7060,
+              "detected": 5456,
+              "recall": 0.772805
+            },
+            "Probe": {
+              "support": 2291,
+              "detected": 1528,
+              "recall": 0.666958
+            },
+            "R2L": {
+              "support": 2856,
+              "detected": 114,
+              "recall": 0.039916
+            },
+            "U2R": {
+              "support": 67,
+              "detected": 12,
+              "recall": 0.179104
+            }
+          },
+          "known_attack_subtypes": {
+            "support": 8559,
+            "detected": 6428,
+            "recall": 0.751022
+          },
+          "unseen_attack_subtypes": {
+            "support": 3715,
+            "detected": 682,
+            "recall": 0.18358,
+            "by_subtype": {
+              "apache2": {
+                "class": "DoS",
+                "support": 737,
+                "detected": 108,
+                "recall": 0.14654
+              },
+              "httptunnel": {
+                "class": "R2L",
+                "support": 133,
+                "detected": 6,
+                "recall": 0.045113
+              },
+              "mailbomb": {
+                "class": "DoS",
+                "support": 293,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "mscan": {
+                "class": "Probe",
+                "support": 996,
+                "detected": 237,
+                "recall": 0.237952
+              },
+              "named": {
+                "class": "R2L",
+                "support": 17,
+                "detected": 3,
+                "recall": 0.176471
+              },
+              "processtable": {
+                "class": "DoS",
+                "support": 685,
+                "detected": 10,
+                "recall": 0.014599
+              },
+              "ps": {
+                "class": "U2R",
+                "support": 15,
+                "detected": 2,
+                "recall": 0.133333
+              },
+              "saint": {
+                "class": "Probe",
+                "support": 312,
+                "detected": 308,
+                "recall": 0.987179
+              },
+              "sendmail": {
+                "class": "R2L",
+                "support": 14,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "snmpgetattack": {
+                "class": "R2L",
+                "support": 150,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "snmpguess": {
+                "class": "R2L",
+                "support": 331,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "sqlattack": {
+                "class": "U2R",
+                "support": 2,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "udpstorm": {
+                "class": "DoS",
+                "support": 2,
+                "detected": 2,
+                "recall": 1.0
+              },
+              "worm": {
+                "class": "DoS",
+                "support": 2,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "xlock": {
+                "class": "R2L",
+                "support": 9,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "xsnoop": {
+                "class": "R2L",
+                "support": 4,
+                "detected": 1,
+                "recall": 0.25
+              },
+              "xterm": {
+                "class": "U2R",
+                "support": 13,
+                "detected": 5,
+                "recall": 0.384615
+              }
+            }
+          }
+        },
+        "subtype_recall_alertable": {
+          "per_attack_class_recall": {
+            "DoS": {
+              "support": 7060,
+              "detected": 4998,
+              "recall": 0.707932
+            },
+            "Probe": {
+              "support": 2291,
+              "detected": 1432,
+              "recall": 0.625055
+            },
+            "R2L": {
+              "support": 2856,
+              "detected": 7,
+              "recall": 0.002451
+            },
+            "U2R": {
+              "support": 67,
+              "detected": 0,
+              "recall": 0.0
+            }
+          },
+          "known_attack_subtypes": {
+            "support": 8559,
+            "detected": 5977,
+            "recall": 0.698329
+          },
+          "unseen_attack_subtypes": {
+            "support": 3715,
+            "detected": 460,
+            "recall": 0.123822,
+            "by_subtype": {
+              "apache2": {
+                "class": "DoS",
+                "support": 737,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "httptunnel": {
+                "class": "R2L",
+                "support": 133,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "mailbomb": {
+                "class": "DoS",
+                "support": 293,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "mscan": {
+                "class": "Probe",
+                "support": 996,
+                "detected": 152,
+                "recall": 0.15261
+              },
+              "named": {
+                "class": "R2L",
+                "support": 17,
+                "detected": 1,
+                "recall": 0.058824
+              },
+              "processtable": {
+                "class": "DoS",
+                "support": 685,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "ps": {
+                "class": "U2R",
+                "support": 15,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "saint": {
+                "class": "Probe",
+                "support": 312,
+                "detected": 306,
+                "recall": 0.980769
+              },
+              "sendmail": {
+                "class": "R2L",
+                "support": 14,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "snmpgetattack": {
+                "class": "R2L",
+                "support": 150,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "snmpguess": {
+                "class": "R2L",
+                "support": 331,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "sqlattack": {
+                "class": "U2R",
+                "support": 2,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "udpstorm": {
+                "class": "DoS",
+                "support": 2,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "worm": {
+                "class": "DoS",
+                "support": 2,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "xlock": {
+                "class": "R2L",
+                "support": 9,
+                "detected": 0,
+                "recall": 0.0
+              },
+              "xsnoop": {
+                "class": "R2L",
+                "support": 4,
+                "detected": 1,
+                "recall": 0.25
+              },
+              "xterm": {
+                "class": "U2R",
+                "support": 13,
+                "detected": 0,
+                "recall": 0.0
+              }
+            }
+          }
+        }
+      },
+      "autoencoder": {
+        "roc_auc": 0.97183,
+        "pr_auc": 0.970444,
+        "thresholds": {
+          "p90": {
+            "threshold": 0.064866,
+            "accuracy": 0.892779,
+            "precision": 0.933461,
+            "recall": 0.870947,
+            "f1": 0.901121,
+            "fpr": 0.079325,
+            "fnr": 0.129053,
+            "tn": 8844,
+            "fp": 762,
+            "fn": 1584,
+            "tp": 10690,
+            "confusion_matrix_labels": [
+              "Normal (0)",
+              "Attack (1)"
+            ],
+            "confusion_matrix": [
+              [
+                8844,
+                762
+              ],
+              [
+                1584,
+                10690
+              ]
+            ],
+            "per_attack_class_recall": {
+              "DoS": {
+                "support": 7060,
+                "detected": 6563,
+                "recall": 0.929603
+              },
+              "Probe": {
+                "support": 2291,
+                "detected": 2284,
+                "recall": 0.996945
+              },
+              "R2L": {
+                "support": 2856,
+                "detected": 1784,
+                "recall": 0.62465
+              },
+              "U2R": {
+                "support": 67,
+                "detected": 59,
+                "recall": 0.880597
+              }
+            },
+            "known_attack_subtypes": {
+              "support": 8559,
+              "detected": 7561,
+              "recall": 0.883398
+            },
+            "unseen_attack_subtypes": {
+              "support": 3715,
+              "detected": 3129,
+              "recall": 0.842261,
+              "by_subtype": {
+                "apache2": {
+                  "class": "DoS",
+                  "support": 737,
+                  "detected": 735,
+                  "recall": 0.997286
+                },
+                "httptunnel": {
+                  "class": "R2L",
+                  "support": 133,
+                  "detected": 131,
+                  "recall": 0.984962
+                },
+                "mailbomb": {
+                  "class": "DoS",
+                  "support": 293,
+                  "detected": 177,
+                  "recall": 0.604096
+                },
+                "mscan": {
+                  "class": "Probe",
+                  "support": 996,
+                  "detected": 996,
+                  "recall": 1.0
+                },
+                "named": {
+                  "class": "R2L",
+                  "support": 17,
+                  "detected": 17,
+                  "recall": 1.0
+                },
+                "processtable": {
+                  "class": "DoS",
+                  "support": 685,
+                  "detected": 685,
+                  "recall": 1.0
+                },
+                "ps": {
+                  "class": "U2R",
+                  "support": 15,
+                  "detected": 12,
+                  "recall": 0.8
+                },
+                "saint": {
+                  "class": "Probe",
+                  "support": 312,
+                  "detected": 307,
+                  "recall": 0.983974
+                },
+                "sendmail": {
+                  "class": "R2L",
+                  "support": 14,
+                  "detected": 12,
+                  "recall": 0.857143
+                },
+                "snmpgetattack": {
+                  "class": "R2L",
+                  "support": 150,
+                  "detected": 18,
+                  "recall": 0.12
+                },
+                "snmpguess": {
+                  "class": "R2L",
+                  "support": 331,
+                  "detected": 8,
+                  "recall": 0.024169
+                },
+                "sqlattack": {
+                  "class": "U2R",
+                  "support": 2,
+                  "detected": 2,
+                  "recall": 1.0
+                },
+                "udpstorm": {
+                  "class": "DoS",
+                  "support": 2,
+                  "detected": 2,
+                  "recall": 1.0
+                },
+                "worm": {
+                  "class": "DoS",
+                  "support": 2,
+                  "detected": 1,
+                  "recall": 0.5
+                },
+                "xlock": {
+                  "class": "R2L",
+                  "support": 9,
+                  "detected": 9,
+                  "recall": 1.0
+                },
+                "xsnoop": {
+                  "class": "R2L",
+                  "support": 4,
+                  "detected": 4,
+                  "recall": 1.0
+                },
+                "xterm": {
+                  "class": "U2R",
+                  "support": 13,
+                  "detected": 13,
+                  "recall": 1.0
+                }
+              }
+            }
+          },
+          "p95": {
+            "threshold": 0.119902,
+            "accuracy": 0.878473,
+            "precision": 0.95162,
+            "recall": 0.825322,
+            "f1": 0.883983,
+            "fpr": 0.053612,
+            "fnr": 0.174678,
+            "tn": 9091,
+            "fp": 515,
+            "fn": 2144,
+            "tp": 10130,
+            "confusion_matrix_labels": [
+              "Normal (0)",
+              "Attack (1)"
+            ],
+            "confusion_matrix": [
+              [
+                9091,
+                515
+              ],
+              [
+                2144,
+                10130
+              ]
+            ],
+            "per_attack_class_recall": {
+              "DoS": {
+                "support": 7060,
+                "detected": 6432,
+                "recall": 0.911048
+              },
+              "Probe": {
+                "support": 2291,
+                "detected": 2263,
+                "recall": 0.987778
+              },
+              "R2L": {
+                "support": 2856,
+                "detected": 1381,
+                "recall": 0.483543
+              },
+              "U2R": {
+                "support": 67,
+                "detected": 54,
+                "recall": 0.80597
+              }
+            },
+            "known_attack_subtypes": {
+              "support": 8559,
+              "detected": 7138,
+              "recall": 0.833976
+            },
+            "unseen_attack_subtypes": {
+              "support": 3715,
+              "detected": 2992,
+              "recall": 0.805384,
+              "by_subtype": {
+                "apache2": {
+                  "class": "DoS",
+                  "support": 737,
+                  "detected": 733,
+                  "recall": 0.994573
+                },
+                "httptunnel": {
+                  "class": "R2L",
+                  "support": 133,
+                  "detected": 108,
+                  "recall": 0.81203
+                },
+                "mailbomb": {
+                  "class": "DoS",
+                  "support": 293,
+                  "detected": 107,
+                  "recall": 0.365188
+                },
+                "mscan": {
+                  "class": "Probe",
+                  "support": 996,
+                  "detected": 986,
+                  "recall": 0.98996
+                },
+                "named": {
+                  "class": "R2L",
+                  "support": 17,
+                  "detected": 16,
+                  "recall": 0.941176
+                },
+                "processtable": {
+                  "class": "DoS",
+                  "support": 685,
+                  "detected": 685,
+                  "recall": 1.0
+                },
+                "ps": {
+                  "class": "U2R",
+                  "support": 15,
+                  "detected": 11,
+                  "recall": 0.733333
+                },
+                "saint": {
+                  "class": "Probe",
+                  "support": 312,
+                  "detected": 304,
+                  "recall": 0.974359
+                },
+                "sendmail": {
+                  "class": "R2L",
+                  "support": 14,
+                  "detected": 12,
+                  "recall": 0.857143
+                },
+                "snmpgetattack": {
+                  "class": "R2L",
+                  "support": 150,
+                  "detected": 3,
+                  "recall": 0.02
+                },
+                "snmpguess": {
+                  "class": "R2L",
+                  "support": 331,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "sqlattack": {
+                  "class": "U2R",
+                  "support": 2,
+                  "detected": 2,
+                  "recall": 1.0
+                },
+                "udpstorm": {
+                  "class": "DoS",
+                  "support": 2,
+                  "detected": 2,
+                  "recall": 1.0
+                },
+                "worm": {
+                  "class": "DoS",
+                  "support": 2,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "xlock": {
+                  "class": "R2L",
+                  "support": 9,
+                  "detected": 9,
+                  "recall": 1.0
+                },
+                "xsnoop": {
+                  "class": "R2L",
+                  "support": 4,
+                  "detected": 3,
+                  "recall": 0.75
+                },
+                "xterm": {
+                  "class": "U2R",
+                  "support": 13,
+                  "detected": 11,
+                  "recall": 0.846154
+                }
+              }
+            }
+          },
+          "p97_5": {
+            "threshold": 0.210598,
+            "accuracy": 0.859963,
+            "precision": 0.969132,
+            "recall": 0.775053,
+            "f1": 0.861295,
+            "fpr": 0.031543,
+            "fnr": 0.224947,
+            "tn": 9303,
+            "fp": 303,
+            "fn": 2761,
+            "tp": 9513,
+            "confusion_matrix_labels": [
+              "Normal (0)",
+              "Attack (1)"
+            ],
+            "confusion_matrix": [
+              [
+                9303,
+                303
+              ],
+              [
+                2761,
+                9513
+              ]
+            ],
+            "per_attack_class_recall": {
+              "DoS": {
+                "support": 7060,
+                "detected": 6297,
+                "recall": 0.891926
+              },
+              "Probe": {
+                "support": 2291,
+                "detected": 1921,
+                "recall": 0.838498
+              },
+              "R2L": {
+                "support": 2856,
+                "detected": 1250,
+                "recall": 0.437675
+              },
+              "U2R": {
+                "support": 67,
+                "detected": 45,
+                "recall": 0.671642
+              }
+            },
+            "known_attack_subtypes": {
+              "support": 8559,
+              "detected": 6870,
+              "recall": 0.802664
+            },
+            "unseen_attack_subtypes": {
+              "support": 3715,
+              "detected": 2643,
+              "recall": 0.71144,
+              "by_subtype": {
+                "apache2": {
+                  "class": "DoS",
+                  "support": 737,
+                  "detected": 711,
+                  "recall": 0.964722
+                },
+                "httptunnel": {
+                  "class": "R2L",
+                  "support": 133,
+                  "detected": 40,
+                  "recall": 0.300752
+                },
+                "mailbomb": {
+                  "class": "DoS",
+                  "support": 293,
+                  "detected": 38,
+                  "recall": 0.129693
+                },
+                "mscan": {
+                  "class": "Probe",
+                  "support": 996,
+                  "detected": 922,
+                  "recall": 0.925703
+                },
+                "named": {
+                  "class": "R2L",
+                  "support": 17,
+                  "detected": 8,
+                  "recall": 0.470588
+                },
+                "processtable": {
+                  "class": "DoS",
+                  "support": 685,
+                  "detected": 679,
+                  "recall": 0.991241
+                },
+                "ps": {
+                  "class": "U2R",
+                  "support": 15,
+                  "detected": 7,
+                  "recall": 0.466667
+                },
+                "saint": {
+                  "class": "Probe",
+                  "support": 312,
+                  "detected": 205,
+                  "recall": 0.657051
+                },
+                "sendmail": {
+                  "class": "R2L",
+                  "support": 14,
+                  "detected": 10,
+                  "recall": 0.714286
+                },
+                "snmpgetattack": {
+                  "class": "R2L",
+                  "support": 150,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "snmpguess": {
+                  "class": "R2L",
+                  "support": 331,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "sqlattack": {
+                  "class": "U2R",
+                  "support": 2,
+                  "detected": 2,
+                  "recall": 1.0
+                },
+                "udpstorm": {
+                  "class": "DoS",
+                  "support": 2,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "worm": {
+                  "class": "DoS",
+                  "support": 2,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "xlock": {
+                  "class": "R2L",
+                  "support": 9,
+                  "detected": 8,
+                  "recall": 0.888889
+                },
+                "xsnoop": {
+                  "class": "R2L",
+                  "support": 4,
+                  "detected": 3,
+                  "recall": 0.75
+                },
+                "xterm": {
+                  "class": "U2R",
+                  "support": 13,
+                  "detected": 10,
+                  "recall": 0.769231
+                }
+              }
+            }
+          },
+          "p99": {
+            "threshold": 0.422883,
+            "accuracy": 0.750046,
+            "precision": 0.986002,
+            "recall": 0.562408,
+            "f1": 0.716265,
+            "fpr": 0.010202,
+            "fnr": 0.437592,
+            "tn": 9508,
+            "fp": 98,
+            "fn": 5371,
+            "tp": 6903,
+            "confusion_matrix_labels": [
+              "Normal (0)",
+              "Attack (1)"
+            ],
+            "confusion_matrix": [
+              [
+                9508,
+                98
+              ],
+              [
+                5371,
+                6903
+              ]
+            ],
+            "per_attack_class_recall": {
+              "DoS": {
+                "support": 7060,
+                "detected": 5425,
+                "recall": 0.768414
+              },
+              "Probe": {
+                "support": 2291,
+                "detected": 1070,
+                "recall": 0.467045
+              },
+              "R2L": {
+                "support": 2856,
+                "detected": 367,
+                "recall": 0.128501
+              },
+              "U2R": {
+                "support": 67,
+                "detected": 41,
+                "recall": 0.61194
+              }
+            },
+            "known_attack_subtypes": {
+              "support": 8559,
+              "detected": 5432,
+              "recall": 0.634654
+            },
+            "unseen_attack_subtypes": {
+              "support": 3715,
+              "detected": 1471,
+              "recall": 0.395962,
+              "by_subtype": {
+                "apache2": {
+                  "class": "DoS",
+                  "support": 737,
+                  "detected": 664,
+                  "recall": 0.90095
+                },
+                "httptunnel": {
+                  "class": "R2L",
+                  "support": 133,
+                  "detected": 1,
+                  "recall": 0.007519
+                },
+                "mailbomb": {
+                  "class": "DoS",
+                  "support": 293,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "mscan": {
+                  "class": "Probe",
+                  "support": 996,
+                  "detected": 334,
+                  "recall": 0.335341
+                },
+                "named": {
+                  "class": "R2L",
+                  "support": 17,
+                  "detected": 4,
+                  "recall": 0.235294
+                },
+                "processtable": {
+                  "class": "DoS",
+                  "support": 685,
+                  "detected": 256,
+                  "recall": 0.373723
+                },
+                "ps": {
+                  "class": "U2R",
+                  "support": 15,
+                  "detected": 6,
+                  "recall": 0.4
+                },
+                "saint": {
+                  "class": "Probe",
+                  "support": 312,
+                  "detected": 184,
+                  "recall": 0.589744
+                },
+                "sendmail": {
+                  "class": "R2L",
+                  "support": 14,
+                  "detected": 5,
+                  "recall": 0.357143
+                },
+                "snmpgetattack": {
+                  "class": "R2L",
+                  "support": 150,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "snmpguess": {
+                  "class": "R2L",
+                  "support": 331,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "sqlattack": {
+                  "class": "U2R",
+                  "support": 2,
+                  "detected": 2,
+                  "recall": 1.0
+                },
+                "udpstorm": {
+                  "class": "DoS",
+                  "support": 2,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "worm": {
+                  "class": "DoS",
+                  "support": 2,
+                  "detected": 0,
+                  "recall": 0.0
+                },
+                "xlock": {
+                  "class": "R2L",
+                  "support": 9,
+                  "detected": 3,
+                  "recall": 0.333333
+                },
+                "xsnoop": {
+                  "class": "R2L",
+                  "support": 4,
+                  "detected": 2,
+                  "recall": 0.5
+                },
+                "xterm": {
+                  "class": "U2R",
+                  "support": 13,
+                  "detected": 10,
+                  "recall": 0.769231
+                }
+              }
+            }
+          }
+        }
+      },
+      "hybrid": {
+        "thresholds": {
+          "p90": {
+            "threshold": 0.064866,
+            "auto_block_invariant_verified": true,
+            "outcome_by_source": {
+              "none": 10041,
+              "Autoencoder": 4480,
+              "Random Forest": 387,
+              "Both": 6972
+            },
+            "outcome_by_action": {
+              "allowed": 10041,
+              "logged": 693,
+              "flagged": 5741,
+              "blocked": 5405
+            },
+            "actionable_alert_metrics": {
+              "accuracy": 0.880439,
+              "precision": 0.93325,
+              "recall": 0.847482,
+              "f1": 0.888301,
+              "fpr": 0.077452,
+              "fnr": 0.152518,
+              "tn": 8862,
+              "fp": 744,
+              "fn": 1872,
+              "tp": 10402,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  8862,
+                  744
+                ],
+                [
+                  1872,
+                  10402
+                ]
+              ]
+            },
+            "automatic_block_metrics": {
+              "accuracy": 0.674634,
+              "precision": 0.976873,
+              "recall": 0.430178,
+              "f1": 0.597319,
+              "fpr": 0.013013,
+              "fnr": 0.569822,
+              "tn": 9481,
+              "fp": 125,
+              "fn": 6994,
+              "tp": 5280,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  9481,
+                  125
+                ],
+                [
+                  6994,
+                  5280
+                ]
+              ]
+            },
+            "raw_signal_union_metrics": {
+              "accuracy": 0.910283,
+              "precision": 0.935468,
+              "recall": 0.902314,
+              "f1": 0.918592,
+              "fpr": 0.079534,
+              "fnr": 0.097686,
+              "tn": 8842,
+              "fp": 764,
+              "fn": 1199,
+              "tp": 11075,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  8842,
+                  764
+                ],
+                [
+                  1199,
+                  11075
+                ]
+              ]
+            },
+            "delta_vs_rf_only_alerts": {
+              "rf_only_tp": 6437,
+              "hybrid_tp": 10402,
+              "incremental_attack_alerts_tp": 3965,
+              "rf_only_fp": 229,
+              "hybrid_fp": 744,
+              "incremental_false_alerts_fp": 515,
+              "rf_only_alert_recall": 0.524442,
+              "hybrid_alert_recall": 0.847482,
+              "rf_only_alert_fpr": 0.023839,
+              "hybrid_alert_fpr": 0.077452
+            },
+            "subtype_recall_actionable_alerts": {
+              "per_attack_class_recall": {
+                "DoS": {
+                  "support": 7060,
+                  "detected": 6483,
+                  "recall": 0.918272
+                },
+                "Probe": {
+                  "support": 2291,
+                  "detected": 2194,
+                  "recall": 0.95766
+                },
+                "R2L": {
+                  "support": 2856,
+                  "detected": 1678,
+                  "recall": 0.587535
+                },
+                "U2R": {
+                  "support": 67,
+                  "detected": 47,
+                  "recall": 0.701493
+                }
+              },
+              "known_attack_subtypes": {
+                "support": 8559,
+                "detected": 7491,
+                "recall": 0.875219
+              },
+              "unseen_attack_subtypes": {
+                "support": 3715,
+                "detected": 2911,
+                "recall": 0.78358,
+                "by_subtype": {
+                  "apache2": {
+                    "class": "DoS",
+                    "support": 737,
+                    "detected": 627,
+                    "recall": 0.850746
+                  },
+                  "httptunnel": {
+                    "class": "R2L",
+                    "support": 133,
+                    "detected": 125,
+                    "recall": 0.93985
+                  },
+                  "mailbomb": {
+                    "class": "DoS",
+                    "support": 293,
+                    "detected": 177,
+                    "recall": 0.604096
+                  },
+                  "mscan": {
+                    "class": "Probe",
+                    "support": 996,
+                    "detected": 911,
+                    "recall": 0.914659
+                  },
+                  "named": {
+                    "class": "R2L",
+                    "support": 17,
+                    "detected": 15,
+                    "recall": 0.882353
+                  },
+                  "processtable": {
+                    "class": "DoS",
+                    "support": 685,
+                    "detected": 675,
+                    "recall": 0.985401
+                  },
+                  "ps": {
+                    "class": "U2R",
+                    "support": 15,
+                    "detected": 10,
+                    "recall": 0.666667
+                  },
+                  "saint": {
+                    "class": "Probe",
+                    "support": 312,
+                    "detected": 309,
+                    "recall": 0.990385
+                  },
+                  "sendmail": {
+                    "class": "R2L",
+                    "support": 14,
+                    "detected": 12,
+                    "recall": 0.857143
+                  },
+                  "snmpgetattack": {
+                    "class": "R2L",
+                    "support": 150,
+                    "detected": 18,
+                    "recall": 0.12
+                  },
+                  "snmpguess": {
+                    "class": "R2L",
+                    "support": 331,
+                    "detected": 8,
+                    "recall": 0.024169
+                  },
+                  "sqlattack": {
+                    "class": "U2R",
+                    "support": 2,
+                    "detected": 2,
+                    "recall": 1.0
+                  },
+                  "udpstorm": {
+                    "class": "DoS",
+                    "support": 2,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "worm": {
+                    "class": "DoS",
+                    "support": 2,
+                    "detected": 1,
+                    "recall": 0.5
+                  },
+                  "xlock": {
+                    "class": "R2L",
+                    "support": 9,
+                    "detected": 9,
+                    "recall": 1.0
+                  },
+                  "xsnoop": {
+                    "class": "R2L",
+                    "support": 4,
+                    "detected": 4,
+                    "recall": 1.0
+                  },
+                  "xterm": {
+                    "class": "U2R",
+                    "support": 13,
+                    "detected": 8,
+                    "recall": 0.615385
+                  }
+                }
+              }
+            }
+          },
+          "p95": {
+            "threshold": 0.119902,
+            "auto_block_invariant_verified": true,
+            "outcome_by_source": {
+              "none": 10747,
+              "Autoencoder": 3774,
+              "Random Forest": 488,
+              "Both": 6871
+            },
+            "outcome_by_action": {
+              "allowed": 10747,
+              "logged": 693,
+              "flagged": 5035,
+              "blocked": 5405
+            },
+            "actionable_alert_metrics": {
+              "accuracy": 0.867824,
+              "precision": 0.94933,
+              "recall": 0.807479,
+              "f1": 0.872678,
+              "fpr": 0.05507,
+              "fnr": 0.192521,
+              "tn": 9077,
+              "fp": 529,
+              "fn": 2363,
+              "tp": 9911,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  9077,
+                  529
+                ],
+                [
+                  2363,
+                  9911
+                ]
+              ]
+            },
+            "automatic_block_metrics": {
+              "accuracy": 0.674634,
+              "precision": 0.976873,
+              "recall": 0.430178,
+              "f1": 0.597319,
+              "fpr": 0.013013,
+              "fnr": 0.569822,
+              "tn": 9481,
+              "fp": 125,
+              "fn": 6994,
+              "tp": 5280,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  9481,
+                  125
+                ],
+                [
+                  6994,
+                  5280
+                ]
+              ]
+            },
+            "raw_signal_union_metrics": {
+              "accuracy": 0.897669,
+              "precision": 0.950687,
+              "recall": 0.862311,
+              "f1": 0.904345,
+              "fpr": 0.057152,
+              "fnr": 0.137689,
+              "tn": 9057,
+              "fp": 549,
+              "fn": 1690,
+              "tp": 10584,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  9057,
+                  549
+                ],
+                [
+                  1690,
+                  10584
+                ]
+              ]
+            },
+            "delta_vs_rf_only_alerts": {
+              "rf_only_tp": 6437,
+              "hybrid_tp": 9911,
+              "incremental_attack_alerts_tp": 3474,
+              "rf_only_fp": 229,
+              "hybrid_fp": 529,
+              "incremental_false_alerts_fp": 300,
+              "rf_only_alert_recall": 0.524442,
+              "hybrid_alert_recall": 0.807479,
+              "rf_only_alert_fpr": 0.023839,
+              "hybrid_alert_fpr": 0.05507
+            },
+            "subtype_recall_actionable_alerts": {
+              "per_attack_class_recall": {
+                "DoS": {
+                  "support": 7060,
+                  "detected": 6408,
+                  "recall": 0.907649
+                },
+                "Probe": {
+                  "support": 2291,
+                  "detected": 2181,
+                  "recall": 0.951986
+                },
+                "R2L": {
+                  "support": 2856,
+                  "detected": 1280,
+                  "recall": 0.448179
+                },
+                "U2R": {
+                  "support": 67,
+                  "detected": 42,
+                  "recall": 0.626866
+                }
+              },
+              "known_attack_subtypes": {
+                "support": 8559,
+                "detected": 7137,
+                "recall": 0.833859
+              },
+              "unseen_attack_subtypes": {
+                "support": 3715,
+                "detected": 2774,
+                "recall": 0.746703,
+                "by_subtype": {
+                  "apache2": {
+                    "class": "DoS",
+                    "support": 737,
+                    "detected": 625,
+                    "recall": 0.848033
+                  },
+                  "httptunnel": {
+                    "class": "R2L",
+                    "support": 133,
+                    "detected": 102,
+                    "recall": 0.766917
+                  },
+                  "mailbomb": {
+                    "class": "DoS",
+                    "support": 293,
+                    "detected": 107,
+                    "recall": 0.365188
+                  },
+                  "mscan": {
+                    "class": "Probe",
+                    "support": 996,
+                    "detected": 901,
+                    "recall": 0.904618
+                  },
+                  "named": {
+                    "class": "R2L",
+                    "support": 17,
+                    "detected": 14,
+                    "recall": 0.823529
+                  },
+                  "processtable": {
+                    "class": "DoS",
+                    "support": 685,
+                    "detected": 675,
+                    "recall": 0.985401
+                  },
+                  "ps": {
+                    "class": "U2R",
+                    "support": 15,
+                    "detected": 9,
+                    "recall": 0.6
+                  },
+                  "saint": {
+                    "class": "Probe",
+                    "support": 312,
+                    "detected": 306,
+                    "recall": 0.980769
+                  },
+                  "sendmail": {
+                    "class": "R2L",
+                    "support": 14,
+                    "detected": 12,
+                    "recall": 0.857143
+                  },
+                  "snmpgetattack": {
+                    "class": "R2L",
+                    "support": 150,
+                    "detected": 3,
+                    "recall": 0.02
+                  },
+                  "snmpguess": {
+                    "class": "R2L",
+                    "support": 331,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "sqlattack": {
+                    "class": "U2R",
+                    "support": 2,
+                    "detected": 2,
+                    "recall": 1.0
+                  },
+                  "udpstorm": {
+                    "class": "DoS",
+                    "support": 2,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "worm": {
+                    "class": "DoS",
+                    "support": 2,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "xlock": {
+                    "class": "R2L",
+                    "support": 9,
+                    "detected": 9,
+                    "recall": 1.0
+                  },
+                  "xsnoop": {
+                    "class": "R2L",
+                    "support": 4,
+                    "detected": 3,
+                    "recall": 0.75
+                  },
+                  "xterm": {
+                    "class": "U2R",
+                    "support": 13,
+                    "detected": 6,
+                    "recall": 0.461538
+                  }
+                }
+              }
+            }
+          },
+          "p97_5": {
+            "threshold": 0.210598,
+            "auto_block_invariant_verified": true,
+            "outcome_by_source": {
+              "none": 11200,
+              "Autoencoder": 3321,
+              "Random Forest": 864,
+              "Both": 6495
+            },
+            "outcome_by_action": {
+              "allowed": 11200,
+              "logged": 693,
+              "flagged": 4582,
+              "blocked": 5405
+            },
+            "actionable_alert_metrics": {
+              "accuracy": 0.861746,
+              "precision": 0.963052,
+              "recall": 0.783608,
+              "f1": 0.864112,
+              "fpr": 0.038413,
+              "fnr": 0.216392,
+              "tn": 9237,
+              "fp": 369,
+              "fn": 2656,
+              "tp": 9618,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  9237,
+                  369
+                ],
+                [
+                  2656,
+                  9618
+                ]
+              ]
+            },
+            "automatic_block_metrics": {
+              "accuracy": 0.674634,
+              "precision": 0.976873,
+              "recall": 0.430178,
+              "f1": 0.597319,
+              "fpr": 0.013013,
+              "fnr": 0.569822,
+              "tn": 9481,
+              "fp": 125,
+              "fn": 6994,
+              "tp": 5280,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  9481,
+                  125
+                ],
+                [
+                  6994,
+                  5280
+                ]
+              ]
+            },
+            "raw_signal_union_metrics": {
+              "accuracy": 0.89159,
+              "precision": 0.963577,
+              "recall": 0.838439,
+              "f1": 0.896663,
+              "fpr": 0.040496,
+              "fnr": 0.161561,
+              "tn": 9217,
+              "fp": 389,
+              "fn": 1983,
+              "tp": 10291,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  9217,
+                  389
+                ],
+                [
+                  1983,
+                  10291
+                ]
+              ]
+            },
+            "delta_vs_rf_only_alerts": {
+              "rf_only_tp": 6437,
+              "hybrid_tp": 9618,
+              "incremental_attack_alerts_tp": 3181,
+              "rf_only_fp": 229,
+              "hybrid_fp": 369,
+              "incremental_false_alerts_fp": 140,
+              "rf_only_alert_recall": 0.524442,
+              "hybrid_alert_recall": 0.783608,
+              "rf_only_alert_fpr": 0.023839,
+              "hybrid_alert_fpr": 0.038413
+            },
+            "subtype_recall_actionable_alerts": {
+              "per_attack_class_recall": {
+                "DoS": {
+                  "support": 7060,
+                  "detected": 6309,
+                  "recall": 0.893626
+                },
+                "Probe": {
+                  "support": 2291,
+                  "detected": 2120,
+                  "recall": 0.92536
+                },
+                "R2L": {
+                  "support": 2856,
+                  "detected": 1153,
+                  "recall": 0.403711
+                },
+                "U2R": {
+                  "support": 67,
+                  "detected": 36,
+                  "recall": 0.537313
+                }
+              },
+              "known_attack_subtypes": {
+                "support": 8559,
+                "detected": 7085,
+                "recall": 0.827784
+              },
+              "unseen_attack_subtypes": {
+                "support": 3715,
+                "detected": 2533,
+                "recall": 0.68183,
+                "by_subtype": {
+                  "apache2": {
+                    "class": "DoS",
+                    "support": 737,
+                    "detected": 603,
+                    "recall": 0.818182
+                  },
+                  "httptunnel": {
+                    "class": "R2L",
+                    "support": 133,
+                    "detected": 35,
+                    "recall": 0.263158
+                  },
+                  "mailbomb": {
+                    "class": "DoS",
+                    "support": 293,
+                    "detected": 38,
+                    "recall": 0.129693
+                  },
+                  "mscan": {
+                    "class": "Probe",
+                    "support": 996,
+                    "detected": 840,
+                    "recall": 0.843373
+                  },
+                  "named": {
+                    "class": "R2L",
+                    "support": 17,
+                    "detected": 8,
+                    "recall": 0.470588
+                  },
+                  "processtable": {
+                    "class": "DoS",
+                    "support": 685,
+                    "detected": 669,
+                    "recall": 0.976642
+                  },
+                  "ps": {
+                    "class": "U2R",
+                    "support": 15,
+                    "detected": 6,
+                    "recall": 0.4
+                  },
+                  "saint": {
+                    "class": "Probe",
+                    "support": 312,
+                    "detected": 306,
+                    "recall": 0.980769
+                  },
+                  "sendmail": {
+                    "class": "R2L",
+                    "support": 14,
+                    "detected": 10,
+                    "recall": 0.714286
+                  },
+                  "snmpgetattack": {
+                    "class": "R2L",
+                    "support": 150,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "snmpguess": {
+                    "class": "R2L",
+                    "support": 331,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "sqlattack": {
+                    "class": "U2R",
+                    "support": 2,
+                    "detected": 2,
+                    "recall": 1.0
+                  },
+                  "udpstorm": {
+                    "class": "DoS",
+                    "support": 2,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "worm": {
+                    "class": "DoS",
+                    "support": 2,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "xlock": {
+                    "class": "R2L",
+                    "support": 9,
+                    "detected": 8,
+                    "recall": 0.888889
+                  },
+                  "xsnoop": {
+                    "class": "R2L",
+                    "support": 4,
+                    "detected": 3,
+                    "recall": 0.75
+                  },
+                  "xterm": {
+                    "class": "U2R",
+                    "support": 13,
+                    "detected": 5,
+                    "recall": 0.384615
+                  }
+                }
+              }
+            }
+          },
+          "p99": {
+            "threshold": 0.422883,
+            "auto_block_invariant_verified": true,
+            "outcome_by_source": {
+              "none": 13161,
+              "Autoencoder": 1360,
+              "Random Forest": 1718,
+              "Both": 5641
+            },
+            "outcome_by_action": {
+              "allowed": 13161,
+              "logged": 693,
+              "flagged": 2621,
+              "blocked": 5405
+            },
+            "actionable_alert_metrics": {
+              "accuracy": 0.780713,
+              "precision": 0.965736,
+              "recall": 0.631497,
+              "f1": 0.763645,
+              "fpr": 0.028628,
+              "fnr": 0.368503,
+              "tn": 9331,
+              "fp": 275,
+              "fn": 4523,
+              "tp": 7751,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  9331,
+                  275
+                ],
+                [
+                  4523,
+                  7751
+                ]
+              ]
+            },
+            "automatic_block_metrics": {
+              "accuracy": 0.674634,
+              "precision": 0.976873,
+              "recall": 0.430178,
+              "f1": 0.597319,
+              "fpr": 0.013013,
+              "fnr": 0.569822,
+              "tn": 9481,
+              "fp": 125,
+              "fn": 6994,
+              "tp": 5280,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  9481,
+                  125
+                ],
+                [
+                  6994,
+                  5280
+                ]
+              ]
+            },
+            "raw_signal_union_metrics": {
+              "accuracy": 0.810558,
+              "precision": 0.966166,
+              "recall": 0.686329,
+              "f1": 0.802553,
+              "fpr": 0.03071,
+              "fnr": 0.313671,
+              "tn": 9311,
+              "fp": 295,
+              "fn": 3850,
+              "tp": 8424,
+              "confusion_matrix_labels": [
+                "Normal (0)",
+                "Attack (1)"
+              ],
+              "confusion_matrix": [
+                [
+                  9311,
+                  295
+                ],
+                [
+                  3850,
+                  8424
+                ]
+              ]
+            },
+            "delta_vs_rf_only_alerts": {
+              "rf_only_tp": 6437,
+              "hybrid_tp": 7751,
+              "incremental_attack_alerts_tp": 1314,
+              "rf_only_fp": 229,
+              "hybrid_fp": 275,
+              "incremental_false_alerts_fp": 46,
+              "rf_only_alert_recall": 0.524442,
+              "hybrid_alert_recall": 0.631497,
+              "rf_only_alert_fpr": 0.023839,
+              "hybrid_alert_fpr": 0.028628
+            },
+            "subtype_recall_actionable_alerts": {
+              "per_attack_class_recall": {
+                "DoS": {
+                  "support": 7060,
+                  "detected": 5800,
+                  "recall": 0.82153
+                },
+                "Probe": {
+                  "support": 2291,
+                  "detected": 1576,
+                  "recall": 0.687909
+                },
+                "R2L": {
+                  "support": 2856,
+                  "detected": 342,
+                  "recall": 0.119748
+                },
+                "U2R": {
+                  "support": 67,
+                  "detected": 33,
+                  "recall": 0.492537
+                }
+              },
+              "known_attack_subtypes": {
+                "support": 8559,
+                "detected": 6318,
+                "recall": 0.73817
+              },
+              "unseen_attack_subtypes": {
+                "support": 3715,
+                "detected": 1433,
+                "recall": 0.385734,
+                "by_subtype": {
+                  "apache2": {
+                    "class": "DoS",
+                    "support": 737,
+                    "detected": 556,
+                    "recall": 0.75441
+                  },
+                  "httptunnel": {
+                    "class": "R2L",
+                    "support": 133,
+                    "detected": 1,
+                    "recall": 0.007519
+                  },
+                  "mailbomb": {
+                    "class": "DoS",
+                    "support": 293,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "mscan": {
+                    "class": "Probe",
+                    "support": 996,
+                    "detected": 296,
+                    "recall": 0.297189
+                  },
+                  "named": {
+                    "class": "R2L",
+                    "support": 17,
+                    "detected": 5,
+                    "recall": 0.294118
+                  },
+                  "processtable": {
+                    "class": "DoS",
+                    "support": 685,
+                    "detected": 246,
+                    "recall": 0.359124
+                  },
+                  "ps": {
+                    "class": "U2R",
+                    "support": 15,
+                    "detected": 6,
+                    "recall": 0.4
+                  },
+                  "saint": {
+                    "class": "Probe",
+                    "support": 312,
+                    "detected": 306,
+                    "recall": 0.980769
+                  },
+                  "sendmail": {
+                    "class": "R2L",
+                    "support": 14,
+                    "detected": 5,
+                    "recall": 0.357143
+                  },
+                  "snmpgetattack": {
+                    "class": "R2L",
+                    "support": 150,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "snmpguess": {
+                    "class": "R2L",
+                    "support": 331,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "sqlattack": {
+                    "class": "U2R",
+                    "support": 2,
+                    "detected": 2,
+                    "recall": 1.0
+                  },
+                  "udpstorm": {
+                    "class": "DoS",
+                    "support": 2,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "worm": {
+                    "class": "DoS",
+                    "support": 2,
+                    "detected": 0,
+                    "recall": 0.0
+                  },
+                  "xlock": {
+                    "class": "R2L",
+                    "support": 9,
+                    "detected": 3,
+                    "recall": 0.333333
+                  },
+                  "xsnoop": {
+                    "class": "R2L",
+                    "support": 4,
+                    "detected": 2,
+                    "recall": 0.5
+                  },
+                  "xterm": {
+                    "class": "U2R",
+                    "support": 13,
+                    "detected": 5,
+                    "recall": 0.384615
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

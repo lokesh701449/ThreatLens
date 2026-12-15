@@ -16,6 +16,7 @@ if str(ROOT_DIR) not in sys.path:
 
 from backend import db  # noqa: E402
 from backend.main import app, get_model_path  # noqa: E402
+from tests.auth_helpers import ensure_user_and_login  # noqa: E402
 
 SAMPLE_RECORDS_PATH = ROOT_DIR / "tests" / "sample_records.json"
 
@@ -35,6 +36,7 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("DB_PATH", str(temp_db))
 
     with TestClient(app) as test_client:
+        ensure_user_and_login(test_client)
         yield test_client
 
 
@@ -102,11 +104,16 @@ def test_allowlist_normal_and_overrides_automatic_ml_blocking(
     assert norm_pred["action"] == "allowed"
     assert norm_pred["detection_source"] == "Allowlist"
 
-    # Trigger an automatic ML block first on DoS IP.
+    # Trigger an ML block proposal on DoS IP and approve it first.
     dos_payload = json.loads(json.dumps(samples["dos"]))
     dos_ip = dos_payload["src_ip"]
     auto_pred = client.post("/predict", json=dos_payload).json()
     assert auto_pred["action"] == "blocked"
+    assert auto_pred["approval_request_id"] is not None
+    assert (
+        client.post(f"/approvals/{auto_pred['approval_request_id']}/approve").status_code
+        == 200
+    )
     assert len(client.get("/blocklist").json()) == 1
 
     # Adding an allowlist clears the automatic ML block and overrides ML blocking.

@@ -1,0 +1,503 @@
+{
+  "parity_check": {
+    "val_080": {
+      "support": {
+        "total": 4643,
+        "benign": 4629,
+        "malicious": 14
+      },
+      "confusion_matrix": {
+        "tn": 4629,
+        "fp": 0,
+        "fn": 5,
+        "tp": 9
+      },
+      "accuracy": 0.998923,
+      "precision": 1.0,
+      "recall": 0.642857,
+      "f1": 0.782609,
+      "fpr": 0.0,
+      "fnr": 0.357143,
+      "roc_auc": 0.987594,
+      "pr_auc": 0.668249
+    },
+    "test_080": {
+      "support": {
+        "total": 166635,
+        "benign": 6846,
+        "malicious": 159789
+      },
+      "confusion_matrix": {
+        "tn": 6846,
+        "fp": 0,
+        "fn": 6190,
+        "tp": 153599
+      },
+      "accuracy": 0.962853,
+      "precision": 1.0,
+      "recall": 0.961261,
+      "f1": 0.980248,
+      "fpr": 0.0,
+      "fnr": 0.038739,
+      "roc_auc": 0.989402,
+      "pr_auc": 0.999544
+    }
+  },
+  "scenarios": [
+    {
+      "scenario_id": "CTU-IoT-Malware-Capture-1-1",
+      "family": "Hide and Seek",
+      "threshold": 0.8,
+      "alignment_stats": {
+        "total_zeek_flows": 1008748,
+        "total_labeled_rows": 1008748,
+        "matched_exact_ts": 1005376,
+        "matched_within_tolerance": 0,
+        "unmatched_flows": 3372,
+        "ambiguous_label_conflicts": 0
+      },
+      "overall_metrics": {
+        "support": {
+          "total": 1005376,
+          "benign": 465903,
+          "malicious": 539473
+        },
+        "confusion_matrix": {
+          "tn": 422934,
+          "fp": 42969,
+          "fn": 13188,
+          "tp": 526285
+        },
+        "accuracy": 0.944143,
+        "precision": 0.924517,
+        "recall": 0.975554,
+        "f1": 0.94935,
+        "fpr": 0.092227,
+        "fnr": 0.024446,
+        "roc_auc": 0.949294,
+        "pr_auc": 0.922855
+      },
+      "benign_subtypes": {
+        "benign_s0_tcp": {
+          "support": 43005,
+          "tn": 36,
+          "fp": 42969,
+          "fpr": 0.999163
+        },
+        "benign_other": {
+          "support": 422898,
+          "tn": 422898,
+          "fp": 0,
+          "fpr": 0.0
+        }
+      },
+      "syn_vs_non_syn": {
+        "Benign (S0_tcp)": {
+          "support": 43005,
+          "tn": 36,
+          "fp": 42969,
+          "fpr": 0.999163
+        },
+        "Benign (non_S0_tcp)": {
+          "support": 422898,
+          "tn": 422898,
+          "fp": 0,
+          "fpr": 0.0
+        },
+        "Malicious Non-SYN": {
+          "support": 12873,
+          "tp": 0,
+          "fn": 12873,
+          "recall": 0.0,
+          "fnr": 1.0,
+          "precision_vs_scenario_benign": 0.0,
+          "scenario_benign_tn": 422934,
+          "scenario_benign_fp": 42969,
+          "scenario_benign_fpr": 0.092227
+        },
+        "Malicious SYN-scan (tcp+S0)": {
+          "support": 526600,
+          "tp": 526285,
+          "fn": 315,
+          "recall": 0.999402,
+          "fnr": 0.000598,
+          "precision_vs_scenario_benign": 0.924517,
+          "scenario_benign_tn": 422934,
+          "scenario_benign_fp": 42969,
+          "scenario_benign_fpr": 0.092227
+        }
+      },
+      "per_attack_summary": {
+        "Benign": {
+          "support": 465903,
+          "tn": 422934,
+          "fp": 42969,
+          "fpr": 0.092227
+        },
+        "C&C": {
+          "support_malicious": 8,
+          "tp": 0,
+          "fn": 8,
+          "recall": 0.0,
+          "fnr": 1.0,
+          "precision_vs_scenario_benign": 0.0,
+          "scenario_benign_tn": 422934,
+          "scenario_benign_fp": 42969,
+          "scenario_benign_fpr": 0.092227
+        },
+        "PartOfAHorizontalPortScan": {
+          "support_malicious": 539465,
+          "tp": 526285,
+          "fn": 13180,
+          "recall": 0.975568,
+          "fnr": 0.024432,
+          "precision_vs_scenario_benign": 0.924517,
+          "scenario_benign_tn": 422934,
+          "scenario_benign_fp": 42969,
+          "scenario_benign_fpr": 0.092227
+        }
+      },
+      "top_malicious_signatures": [
+        {
+          "signature": "PartOfAHorizontalPortScan | tcp | S0 | unknown",
+          "support": 526600,
+          "fn": 315,
+          "tp": 526285,
+          "recall": 0.999402
+        },
+        {
+          "signature": "PartOfAHorizontalPortScan | tcp | SF | unknown",
+          "support": 4782,
+          "fn": 4782,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "PartOfAHorizontalPortScan | tcp | REJ | unknown",
+          "support": 3918,
+          "fn": 3918,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "PartOfAHorizontalPortScan | tcp | SF | http",
+          "support": 2495,
+          "fn": 2495,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "PartOfAHorizontalPortScan | tcp | RSTR | unknown",
+          "support": 770,
+          "fn": 770,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "PartOfAHorizontalPortScan | tcp | RSTR | http",
+          "support": 689,
+          "fn": 689,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "PartOfAHorizontalPortScan | tcp | RSTO | http",
+          "support": 47,
+          "fn": 47,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "PartOfAHorizontalPortScan | tcp | RSTRH | unknown",
+          "support": 45,
+          "fn": 45,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "PartOfAHorizontalPortScan | tcp | S2 | unknown",
+          "support": 30,
+          "fn": 30,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "PartOfAHorizontalPortScan | udp | S0 | unknown",
+          "support": 26,
+          "fn": 26,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "PartOfAHorizontalPortScan | tcp | S1 | unknown",
+          "support": 25,
+          "fn": 25,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "PartOfAHorizontalPortScan | tcp | SH | unknown",
+          "support": 22,
+          "fn": 22,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "C&C | udp | S0 | unknown",
+          "support": 8,
+          "fn": 8,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "PartOfAHorizontalPortScan | tcp | S2 | http",
+          "support": 7,
+          "fn": 7,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "PartOfAHorizontalPortScan | tcp | RSTOS0 | unknown",
+          "support": 6,
+          "fn": 6,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "PartOfAHorizontalPortScan | tcp | OTH | unknown",
+          "support": 3,
+          "fn": 3,
+          "tp": 0,
+          "recall": 0.0
+        }
+      ]
+    },
+    {
+      "scenario_id": "CTU-IoT-Malware-Capture-48-1",
+      "family": "Mirai (Attack + C&C + PortScan)",
+      "threshold": 0.8,
+      "alignment_stats": {
+        "total_zeek_flows": 3393278,
+        "total_labeled_rows": 3394338,
+        "matched_exact_ts": 3392440,
+        "matched_within_tolerance": 0,
+        "unmatched_flows": 838,
+        "ambiguous_label_conflicts": 0
+      },
+      "overall_metrics": {
+        "support": {
+          "total": 3392440,
+          "benign": 2889,
+          "malicious": 3389551
+        },
+        "confusion_matrix": {
+          "tn": 2889,
+          "fp": 0,
+          "fn": 2190724,
+          "tp": 1198827
+        },
+        "accuracy": 0.354234,
+        "precision": 1.0,
+        "recall": 0.353683,
+        "f1": 0.522549,
+        "fpr": 0.0,
+        "fnr": 0.646317,
+        "roc_auc": 0.999453,
+        "pr_auc": 1.0
+      },
+      "benign_subtypes": {
+        "benign_s0_tcp": {
+          "support": 0,
+          "tn": 0,
+          "fp": 0,
+          "fpr": null
+        },
+        "benign_other": {
+          "support": 2889,
+          "tn": 2889,
+          "fp": 0,
+          "fpr": 0.0
+        }
+      },
+      "syn_vs_non_syn": {
+        "Benign (non_S0_tcp)": {
+          "support": 2889,
+          "tn": 2889,
+          "fp": 0,
+          "fpr": 0.0
+        },
+        "Malicious Non-SYN": {
+          "support": 3590,
+          "tp": 0,
+          "fn": 3590,
+          "recall": 0.0,
+          "fnr": 1.0,
+          "precision_vs_scenario_benign": null,
+          "scenario_benign_tn": 2889,
+          "scenario_benign_fp": 0,
+          "scenario_benign_fpr": 0.0
+        },
+        "Malicious SYN-scan (tcp+S0)": {
+          "support": 3385961,
+          "tp": 1198827,
+          "fn": 2187134,
+          "recall": 0.354058,
+          "fnr": 0.645942,
+          "precision_vs_scenario_benign": 1.0,
+          "scenario_benign_tn": 2889,
+          "scenario_benign_fp": 0,
+          "scenario_benign_fpr": 0.0
+        }
+      },
+      "per_attack_summary": {
+        "Attack": {
+          "support_malicious": 2745,
+          "tp": 0,
+          "fn": 2745,
+          "recall": 0.0,
+          "fnr": 1.0,
+          "precision_vs_scenario_benign": null,
+          "scenario_benign_tn": 2889,
+          "scenario_benign_fp": 0,
+          "scenario_benign_fpr": 0.0
+        },
+        "Benign": {
+          "support": 2889,
+          "tn": 2889,
+          "fp": 0,
+          "fpr": 0.0
+        },
+        "C&C-HeartBeat-Attack": {
+          "support_malicious": 834,
+          "tp": 0,
+          "fn": 834,
+          "recall": 0.0,
+          "fnr": 1.0,
+          "precision_vs_scenario_benign": null,
+          "scenario_benign_tn": 2889,
+          "scenario_benign_fp": 0,
+          "scenario_benign_fpr": 0.0
+        },
+        "C&C-HeartBeat-FileDownload": {
+          "support_malicious": 11,
+          "tp": 0,
+          "fn": 11,
+          "recall": 0.0,
+          "fnr": 1.0,
+          "precision_vs_scenario_benign": null,
+          "scenario_benign_tn": 2889,
+          "scenario_benign_fp": 0,
+          "scenario_benign_fpr": 0.0
+        },
+        "C&C-PartOfAHorizontalPortScan": {
+          "support_malicious": 887,
+          "tp": 242,
+          "fn": 645,
+          "recall": 0.27283,
+          "fnr": 0.72717,
+          "precision_vs_scenario_benign": 1.0,
+          "scenario_benign_tn": 2889,
+          "scenario_benign_fp": 0,
+          "scenario_benign_fpr": 0.0
+        },
+        "PartOfAHorizontalPortScan": {
+          "support_malicious": 3385074,
+          "tp": 1198585,
+          "fn": 2186489,
+          "recall": 0.354079,
+          "fnr": 0.645921,
+          "precision_vs_scenario_benign": 1.0,
+          "scenario_benign_tn": 2889,
+          "scenario_benign_fp": 0,
+          "scenario_benign_fpr": 0.0
+        }
+      },
+      "top_malicious_signatures": [
+        {
+          "signature": "PartOfAHorizontalPortScan | tcp | S0 | unknown",
+          "support": 3385074,
+          "fn": 2186489,
+          "tp": 1198585,
+          "recall": 0.354079
+        },
+        {
+          "signature": "Attack | tcp | REJ | unknown",
+          "support": 2509,
+          "fn": 2509,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "C&C-PartOfAHorizontalPortScan | tcp | S0 | unknown",
+          "support": 887,
+          "fn": 645,
+          "tp": 242,
+          "recall": 0.27283
+        },
+        {
+          "signature": "C&C-HeartBeat-Attack | tcp | REJ | unknown",
+          "support": 833,
+          "fn": 833,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "Attack | tcp | RSTO | unknown",
+          "support": 91,
+          "fn": 91,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "Attack | tcp | RSTR | unknown",
+          "support": 65,
+          "fn": 65,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "Attack | tcp | SF | unknown",
+          "support": 29,
+          "fn": 29,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "Attack | tcp | S1 | unknown",
+          "support": 23,
+          "fn": 23,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "Attack | tcp | S2 | unknown",
+          "support": 21,
+          "fn": 21,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "C&C-HeartBeat-FileDownload | tcp | SF | http",
+          "support": 11,
+          "fn": 11,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "Attack | tcp | RSTOS0 | unknown",
+          "support": 7,
+          "fn": 7,
+          "tp": 0,
+          "recall": 0.0
+        },
+        {
+          "signature": "C&C-HeartBeat-Attack | tcp | RSTR | unknown",
+          "support": 1,
+          "fn": 1,
+          "tp": 0,
+          "recall": 0.0
+        }
+      ]
+    }
+  ]
+}

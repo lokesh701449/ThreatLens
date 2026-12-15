@@ -1,0 +1,2054 @@
+{
+  "schema_version": "zeek_rf4_offline_v1",
+  "selected_rf4_model": "RF4_depth16_leaf8",
+  "selected_threshold": 0.5,
+  "excluded_unsupported_features": [
+    "quic_version",
+    "quic_alpn",
+    "tls_resumed",
+    "tls_sni_matches_cert",
+    "x509_is_expired",
+    "has_quic_enrichment",
+    "x509_key_length",
+    "win_other_proto_count",
+    "win_quic_flow_count",
+    "win_other_proto_ratio",
+    "win_tls_resumption_rate"
+  ],
+  "active_raw_feature_count": 102,
+  "transformed_feature_count": 175,
+  "training_weight_balance": {
+    "scenario_weight_shares": {
+      "CTU-Honeypot-Capture-4-1": 0.133547,
+      "CTU-IoT-Malware-Capture-1-1": 0.30048,
+      "CTU-IoT-Malware-Capture-20-1": 0.142236,
+      "CTU-IoT-Malware-Capture-34-1": 0.286931,
+      "CTU-IoT-Malware-Capture-42-1": 0.136805
+    },
+    "slice_weight_shares": {
+      "benign_other": 0.467414,
+      "benign_s0_tcp": 0.186771,
+      "malicious_non_syn": 0.171821,
+      "malicious_s0_tcp": 0.173994
+    }
+  },
+  "validation_candidates": [
+    {
+      "spec": {
+        "name": "RF4_depth16_leaf8",
+        "include_host_windows": true,
+        "n_estimators": 200,
+        "max_depth": 16,
+        "min_samples_leaf": 8,
+        "max_features": "sqrt",
+        "random_state": 42
+      },
+      "active_raw_feature_count": 102,
+      "excluded_unsupported_count": 11,
+      "transformed_feature_count": 175,
+      "threshold_selection": {
+        "threshold": 0.5,
+        "worst_scenario_benign_fpr": 0.01916,
+        "per_scenario_benign_fpr": {
+          "CTU-Honeypot-Capture-5-1": 0.01916,
+          "CTU-IoT-Malware-Capture-21-1": 0.0,
+          "CTU-IoT-Malware-Capture-48-1": 0.005098
+        },
+        "val_syn_recall": 0.99992,
+        "val_non_syn_recall": 0.997774,
+        "val_macro_syn_nonsyn_recall": 0.998847,
+        "val_f1": 0.999039,
+        "feasible_under_fpr_cap": true,
+        "max_worst_benign_fpr_cap": 0.02
+      },
+      "train_metrics": {
+        "support": {
+          "total": 122949,
+          "benign": 77991,
+          "malicious": 44958
+        },
+        "confusion_matrix": {
+          "tn": 48360,
+          "fp": 29631,
+          "fn": 3497,
+          "tp": 41461
+        },
+        "accuracy": 0.730555,
+        "precision": 0.583202,
+        "recall": 0.922216,
+        "f1": 0.714537,
+        "fpr": 0.379928,
+        "fnr": 0.077784,
+        "roc_auc": 0.898677,
+        "pr_auc": 0.862761
+      },
+      "train_slice_breakdown": {
+        "malicious_s0_tcp": {
+          "support": 30332,
+          "tp": 26871,
+          "fn": 3461,
+          "recall": 0.885896,
+          "fnr": 0.114104
+        },
+        "malicious_non_syn": {
+          "support": 14626,
+          "tp": 14590,
+          "fn": 36,
+          "recall": 0.997539,
+          "fnr": 0.002461
+        },
+        "benign_s0_tcp": {
+          "support": 44045,
+          "tn": 14436,
+          "fp": 29609,
+          "fpr": 0.672244
+        },
+        "benign_other": {
+          "support": 33946,
+          "tn": 33924,
+          "fp": 22,
+          "fpr": 0.000648
+        }
+      },
+      "val_metrics": {
+        "support": {
+          "total": 36960,
+          "benign": 8356,
+          "malicious": 28604
+        },
+        "confusion_matrix": {
+          "tn": 8311,
+          "fp": 45,
+          "fn": 10,
+          "tp": 28594
+        },
+        "accuracy": 0.998512,
+        "precision": 0.998429,
+        "recall": 0.99965,
+        "f1": 0.999039,
+        "fpr": 0.005385,
+        "fnr": 0.00035,
+        "roc_auc": 0.997861,
+        "pr_auc": 0.998576
+      },
+      "val_slice_breakdown": {
+        "malicious_s0_tcp": {
+          "support": 25010,
+          "tp": 25008,
+          "fn": 2,
+          "recall": 0.99992,
+          "fnr": 8e-05
+        },
+        "malicious_non_syn": {
+          "support": 3594,
+          "tp": 3586,
+          "fn": 8,
+          "recall": 0.997774,
+          "fnr": 0.002226
+        },
+        "benign_s0_tcp": {
+          "support": 0,
+          "positive_pred": 0,
+          "negative_pred": 0,
+          "rate": null
+        },
+        "benign_other": {
+          "support": 8356,
+          "tn": 8311,
+          "fp": 45,
+          "fpr": 0.005385
+        }
+      },
+      "val_per_scenario": {
+        "CTU-Honeypot-Capture-5-1": {
+          "support": {
+            "total": 1357,
+            "benign": 1357,
+            "malicious": 0
+          },
+          "confusion_matrix": {
+            "tn": 1331,
+            "fp": 26,
+            "fn": 0,
+            "tp": 0
+          },
+          "accuracy": 0.98084,
+          "precision": 0.0,
+          "recall": null,
+          "f1": null,
+          "fpr": 0.01916,
+          "fnr": null,
+          "roc_auc": null,
+          "pr_auc": null,
+          "slice_breakdown": {
+            "malicious_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "malicious_non_syn": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_other": {
+              "support": 1357,
+              "tn": 1331,
+              "fp": 26,
+              "fpr": 0.01916
+            }
+          }
+        },
+        "CTU-IoT-Malware-Capture-21-1": {
+          "support": {
+            "total": 3286,
+            "benign": 3272,
+            "malicious": 14
+          },
+          "confusion_matrix": {
+            "tn": 3272,
+            "fp": 0,
+            "fn": 2,
+            "tp": 12
+          },
+          "accuracy": 0.999391,
+          "precision": 1.0,
+          "recall": 0.857143,
+          "f1": 0.923077,
+          "fpr": 0.0,
+          "fnr": 0.142857,
+          "roc_auc": 0.999978,
+          "pr_auc": 0.995238,
+          "slice_breakdown": {
+            "malicious_s0_tcp": {
+              "support": 10,
+              "tp": 9,
+              "fn": 1,
+              "recall": 0.9,
+              "fnr": 0.1
+            },
+            "malicious_non_syn": {
+              "support": 4,
+              "tp": 3,
+              "fn": 1,
+              "recall": 0.75,
+              "fnr": 0.25
+            },
+            "benign_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_other": {
+              "support": 3272,
+              "tn": 3272,
+              "fp": 0,
+              "fpr": 0.0
+            }
+          }
+        },
+        "CTU-IoT-Malware-Capture-48-1": {
+          "support": {
+            "total": 32317,
+            "benign": 3727,
+            "malicious": 28590
+          },
+          "confusion_matrix": {
+            "tn": 3708,
+            "fp": 19,
+            "fn": 8,
+            "tp": 28582
+          },
+          "accuracy": 0.999165,
+          "precision": 0.999336,
+          "recall": 0.99972,
+          "f1": 0.999528,
+          "fpr": 0.005098,
+          "fnr": 0.00028,
+          "roc_auc": 0.995538,
+          "pr_auc": 0.998627,
+          "slice_breakdown": {
+            "malicious_s0_tcp": {
+              "support": 25000,
+              "tp": 24999,
+              "fn": 1,
+              "recall": 0.99996,
+              "fnr": 4e-05
+            },
+            "malicious_non_syn": {
+              "support": 3590,
+              "tp": 3583,
+              "fn": 7,
+              "recall": 0.99805,
+              "fnr": 0.00195
+            },
+            "benign_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_other": {
+              "support": 3727,
+              "tn": 3708,
+              "fp": 19,
+              "fpr": 0.005098
+            }
+          }
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "RF4_depth20_leaf4",
+        "include_host_windows": true,
+        "n_estimators": 200,
+        "max_depth": 20,
+        "min_samples_leaf": 4,
+        "max_features": "sqrt",
+        "random_state": 42
+      },
+      "active_raw_feature_count": 102,
+      "excluded_unsupported_count": 11,
+      "transformed_feature_count": 175,
+      "threshold_selection": {
+        "threshold": 0.6,
+        "worst_scenario_benign_fpr": 0.005098,
+        "per_scenario_benign_fpr": {
+          "CTU-Honeypot-Capture-5-1": 0.004422,
+          "CTU-IoT-Malware-Capture-21-1": 0.0,
+          "CTU-IoT-Malware-Capture-48-1": 0.005098
+        },
+        "val_syn_recall": 0.99992,
+        "val_non_syn_recall": 0.996383,
+        "val_macro_syn_nonsyn_recall": 0.998151,
+        "val_f1": 0.999301,
+        "feasible_under_fpr_cap": true,
+        "max_worst_benign_fpr_cap": 0.02
+      },
+      "train_metrics": {
+        "support": {
+          "total": 122949,
+          "benign": 77991,
+          "malicious": 44958
+        },
+        "confusion_matrix": {
+          "tn": 71152,
+          "fp": 6839,
+          "fn": 14804,
+          "tp": 30154
+        },
+        "accuracy": 0.823968,
+        "precision": 0.815127,
+        "recall": 0.670715,
+        "f1": 0.735903,
+        "fpr": 0.08769,
+        "fnr": 0.329285,
+        "roc_auc": 0.909529,
+        "pr_auc": 0.875546
+      },
+      "train_slice_breakdown": {
+        "malicious_s0_tcp": {
+          "support": 30332,
+          "tp": 15564,
+          "fn": 14768,
+          "recall": 0.513121,
+          "fnr": 0.486879
+        },
+        "malicious_non_syn": {
+          "support": 14626,
+          "tp": 14590,
+          "fn": 36,
+          "recall": 0.997539,
+          "fnr": 0.002461
+        },
+        "benign_s0_tcp": {
+          "support": 44045,
+          "tn": 37228,
+          "fp": 6817,
+          "fpr": 0.154774
+        },
+        "benign_other": {
+          "support": 33946,
+          "tn": 33924,
+          "fp": 22,
+          "fpr": 0.000648
+        }
+      },
+      "val_metrics": {
+        "support": {
+          "total": 36960,
+          "benign": 8356,
+          "malicious": 28604
+        },
+        "confusion_matrix": {
+          "tn": 8331,
+          "fp": 25,
+          "fn": 15,
+          "tp": 28589
+        },
+        "accuracy": 0.998918,
+        "precision": 0.999126,
+        "recall": 0.999476,
+        "f1": 0.999301,
+        "fpr": 0.002992,
+        "fnr": 0.000524,
+        "roc_auc": 0.998998,
+        "pr_auc": 0.99962
+      },
+      "val_slice_breakdown": {
+        "malicious_s0_tcp": {
+          "support": 25010,
+          "tp": 25008,
+          "fn": 2,
+          "recall": 0.99992,
+          "fnr": 8e-05
+        },
+        "malicious_non_syn": {
+          "support": 3594,
+          "tp": 3581,
+          "fn": 13,
+          "recall": 0.996383,
+          "fnr": 0.003617
+        },
+        "benign_s0_tcp": {
+          "support": 0,
+          "positive_pred": 0,
+          "negative_pred": 0,
+          "rate": null
+        },
+        "benign_other": {
+          "support": 8356,
+          "tn": 8331,
+          "fp": 25,
+          "fpr": 0.002992
+        }
+      },
+      "val_per_scenario": {
+        "CTU-Honeypot-Capture-5-1": {
+          "support": {
+            "total": 1357,
+            "benign": 1357,
+            "malicious": 0
+          },
+          "confusion_matrix": {
+            "tn": 1351,
+            "fp": 6,
+            "fn": 0,
+            "tp": 0
+          },
+          "accuracy": 0.995578,
+          "precision": 0.0,
+          "recall": null,
+          "f1": null,
+          "fpr": 0.004422,
+          "fnr": null,
+          "roc_auc": null,
+          "pr_auc": null,
+          "slice_breakdown": {
+            "malicious_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "malicious_non_syn": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_other": {
+              "support": 1357,
+              "tn": 1351,
+              "fp": 6,
+              "fpr": 0.004422
+            }
+          }
+        },
+        "CTU-IoT-Malware-Capture-21-1": {
+          "support": {
+            "total": 3286,
+            "benign": 3272,
+            "malicious": 14
+          },
+          "confusion_matrix": {
+            "tn": 3272,
+            "fp": 0,
+            "fn": 2,
+            "tp": 12
+          },
+          "accuracy": 0.999391,
+          "precision": 1.0,
+          "recall": 0.857143,
+          "f1": 0.923077,
+          "fpr": 0.0,
+          "fnr": 0.142857,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0,
+          "slice_breakdown": {
+            "malicious_s0_tcp": {
+              "support": 10,
+              "tp": 9,
+              "fn": 1,
+              "recall": 0.9,
+              "fnr": 0.1
+            },
+            "malicious_non_syn": {
+              "support": 4,
+              "tp": 3,
+              "fn": 1,
+              "recall": 0.75,
+              "fnr": 0.25
+            },
+            "benign_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_other": {
+              "support": 3272,
+              "tn": 3272,
+              "fp": 0,
+              "fpr": 0.0
+            }
+          }
+        },
+        "CTU-IoT-Malware-Capture-48-1": {
+          "support": {
+            "total": 32317,
+            "benign": 3727,
+            "malicious": 28590
+          },
+          "confusion_matrix": {
+            "tn": 3708,
+            "fp": 19,
+            "fn": 13,
+            "tp": 28577
+          },
+          "accuracy": 0.99901,
+          "precision": 0.999336,
+          "recall": 0.999545,
+          "f1": 0.99944,
+          "fpr": 0.005098,
+          "fnr": 0.000455,
+          "roc_auc": 0.997889,
+          "pr_auc": 0.999641,
+          "slice_breakdown": {
+            "malicious_s0_tcp": {
+              "support": 25000,
+              "tp": 24999,
+              "fn": 1,
+              "recall": 0.99996,
+              "fnr": 4e-05
+            },
+            "malicious_non_syn": {
+              "support": 3590,
+              "tp": 3578,
+              "fn": 12,
+              "recall": 0.996657,
+              "fnr": 0.003343
+            },
+            "benign_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_other": {
+              "support": 3727,
+              "tn": 3708,
+              "fp": 19,
+              "fpr": 0.005098
+            }
+          }
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "RF4_depth24_leaf3",
+        "include_host_windows": true,
+        "n_estimators": 200,
+        "max_depth": 24,
+        "min_samples_leaf": 3,
+        "max_features": "sqrt",
+        "random_state": 42
+      },
+      "active_raw_feature_count": 102,
+      "excluded_unsupported_count": 11,
+      "transformed_feature_count": 175,
+      "threshold_selection": {
+        "threshold": 0.575,
+        "worst_scenario_benign_fpr": 0.005098,
+        "per_scenario_benign_fpr": {
+          "CTU-Honeypot-Capture-5-1": 0.004422,
+          "CTU-IoT-Malware-Capture-21-1": 0.0,
+          "CTU-IoT-Malware-Capture-48-1": 0.005098
+        },
+        "val_syn_recall": 0.99992,
+        "val_non_syn_recall": 0.996383,
+        "val_macro_syn_nonsyn_recall": 0.998151,
+        "val_f1": 0.999301,
+        "feasible_under_fpr_cap": true,
+        "max_worst_benign_fpr_cap": 0.02
+      },
+      "train_metrics": {
+        "support": {
+          "total": 122949,
+          "benign": 77991,
+          "malicious": 44958
+        },
+        "confusion_matrix": {
+          "tn": 68328,
+          "fp": 9663,
+          "fn": 11282,
+          "tp": 33676
+        },
+        "accuracy": 0.829645,
+        "precision": 0.777037,
+        "recall": 0.749055,
+        "f1": 0.762789,
+        "fpr": 0.123899,
+        "fnr": 0.250945,
+        "roc_auc": 0.92158,
+        "pr_auc": 0.889686
+      },
+      "train_slice_breakdown": {
+        "malicious_s0_tcp": {
+          "support": 30332,
+          "tp": 19086,
+          "fn": 11246,
+          "recall": 0.629236,
+          "fnr": 0.370764
+        },
+        "malicious_non_syn": {
+          "support": 14626,
+          "tp": 14590,
+          "fn": 36,
+          "recall": 0.997539,
+          "fnr": 0.002461
+        },
+        "benign_s0_tcp": {
+          "support": 44045,
+          "tn": 34404,
+          "fp": 9641,
+          "fpr": 0.21889
+        },
+        "benign_other": {
+          "support": 33946,
+          "tn": 33924,
+          "fp": 22,
+          "fpr": 0.000648
+        }
+      },
+      "val_metrics": {
+        "support": {
+          "total": 36960,
+          "benign": 8356,
+          "malicious": 28604
+        },
+        "confusion_matrix": {
+          "tn": 8331,
+          "fp": 25,
+          "fn": 15,
+          "tp": 28589
+        },
+        "accuracy": 0.998918,
+        "precision": 0.999126,
+        "recall": 0.999476,
+        "f1": 0.999301,
+        "fpr": 0.002992,
+        "fnr": 0.000524,
+        "roc_auc": 0.998004,
+        "pr_auc": 0.998636
+      },
+      "val_slice_breakdown": {
+        "malicious_s0_tcp": {
+          "support": 25010,
+          "tp": 25008,
+          "fn": 2,
+          "recall": 0.99992,
+          "fnr": 8e-05
+        },
+        "malicious_non_syn": {
+          "support": 3594,
+          "tp": 3581,
+          "fn": 13,
+          "recall": 0.996383,
+          "fnr": 0.003617
+        },
+        "benign_s0_tcp": {
+          "support": 0,
+          "positive_pred": 0,
+          "negative_pred": 0,
+          "rate": null
+        },
+        "benign_other": {
+          "support": 8356,
+          "tn": 8331,
+          "fp": 25,
+          "fpr": 0.002992
+        }
+      },
+      "val_per_scenario": {
+        "CTU-Honeypot-Capture-5-1": {
+          "support": {
+            "total": 1357,
+            "benign": 1357,
+            "malicious": 0
+          },
+          "confusion_matrix": {
+            "tn": 1351,
+            "fp": 6,
+            "fn": 0,
+            "tp": 0
+          },
+          "accuracy": 0.995578,
+          "precision": 0.0,
+          "recall": null,
+          "f1": null,
+          "fpr": 0.004422,
+          "fnr": null,
+          "roc_auc": null,
+          "pr_auc": null,
+          "slice_breakdown": {
+            "malicious_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "malicious_non_syn": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_other": {
+              "support": 1357,
+              "tn": 1351,
+              "fp": 6,
+              "fpr": 0.004422
+            }
+          }
+        },
+        "CTU-IoT-Malware-Capture-21-1": {
+          "support": {
+            "total": 3286,
+            "benign": 3272,
+            "malicious": 14
+          },
+          "confusion_matrix": {
+            "tn": 3272,
+            "fp": 0,
+            "fn": 2,
+            "tp": 12
+          },
+          "accuracy": 0.999391,
+          "precision": 1.0,
+          "recall": 0.857143,
+          "f1": 0.923077,
+          "fpr": 0.0,
+          "fnr": 0.142857,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0,
+          "slice_breakdown": {
+            "malicious_s0_tcp": {
+              "support": 10,
+              "tp": 9,
+              "fn": 1,
+              "recall": 0.9,
+              "fnr": 0.1
+            },
+            "malicious_non_syn": {
+              "support": 4,
+              "tp": 3,
+              "fn": 1,
+              "recall": 0.75,
+              "fnr": 0.25
+            },
+            "benign_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_other": {
+              "support": 3272,
+              "tn": 3272,
+              "fp": 0,
+              "fpr": 0.0
+            }
+          }
+        },
+        "CTU-IoT-Malware-Capture-48-1": {
+          "support": {
+            "total": 32317,
+            "benign": 3727,
+            "malicious": 28590
+          },
+          "confusion_matrix": {
+            "tn": 3708,
+            "fp": 19,
+            "fn": 13,
+            "tp": 28577
+          },
+          "accuracy": 0.99901,
+          "precision": 0.999336,
+          "recall": 0.999545,
+          "f1": 0.99944,
+          "fpr": 0.005098,
+          "fnr": 0.000455,
+          "roc_auc": 0.995543,
+          "pr_auc": 0.998636,
+          "slice_breakdown": {
+            "malicious_s0_tcp": {
+              "support": 25000,
+              "tp": 24999,
+              "fn": 1,
+              "recall": 0.99996,
+              "fnr": 4e-05
+            },
+            "malicious_non_syn": {
+              "support": 3590,
+              "tp": 3578,
+              "fn": 12,
+              "recall": 0.996657,
+              "fnr": 0.003343
+            },
+            "benign_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_other": {
+              "support": 3727,
+              "tn": 3708,
+              "fp": 19,
+              "fpr": 0.005098
+            }
+          }
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "RF4_flow_only_ablation",
+        "include_host_windows": false,
+        "n_estimators": 200,
+        "max_depth": 20,
+        "min_samples_leaf": 4,
+        "max_features": "sqrt",
+        "random_state": 42
+      },
+      "active_raw_feature_count": 59,
+      "excluded_unsupported_count": 7,
+      "transformed_feature_count": 126,
+      "threshold_selection": {
+        "threshold": 0.7,
+        "worst_scenario_benign_fpr": 0.002211,
+        "per_scenario_benign_fpr": {
+          "CTU-Honeypot-Capture-5-1": 0.002211,
+          "CTU-IoT-Malware-Capture-21-1": 0.0,
+          "CTU-IoT-Malware-Capture-48-1": 0.0
+        },
+        "val_syn_recall": 0.0,
+        "val_non_syn_recall": 0.992766,
+        "val_macro_syn_nonsyn_recall": 0.496383,
+        "val_f1": 0.221787,
+        "feasible_under_fpr_cap": true,
+        "max_worst_benign_fpr_cap": 0.02
+      },
+      "train_metrics": {
+        "support": {
+          "total": 122949,
+          "benign": 77991,
+          "malicious": 44958
+        },
+        "confusion_matrix": {
+          "tn": 77965,
+          "fp": 26,
+          "fn": 30034,
+          "tp": 14924
+        },
+        "accuracy": 0.755508,
+        "precision": 0.998261,
+        "recall": 0.331954,
+        "f1": 0.498231,
+        "fpr": 0.000333,
+        "fnr": 0.668046,
+        "roc_auc": 0.813977,
+        "pr_auc": 0.734269
+      },
+      "train_slice_breakdown": {
+        "malicious_s0_tcp": {
+          "support": 30332,
+          "tp": 338,
+          "fn": 29994,
+          "recall": 0.011143,
+          "fnr": 0.988857
+        },
+        "malicious_non_syn": {
+          "support": 14626,
+          "tp": 14586,
+          "fn": 40,
+          "recall": 0.997265,
+          "fnr": 0.002735
+        },
+        "benign_s0_tcp": {
+          "support": 44045,
+          "tn": 44043,
+          "fp": 2,
+          "fpr": 4.5e-05
+        },
+        "benign_other": {
+          "support": 33946,
+          "tn": 33922,
+          "fp": 24,
+          "fpr": 0.000707
+        }
+      },
+      "val_metrics": {
+        "support": {
+          "total": 36960,
+          "benign": 8356,
+          "malicious": 28604
+        },
+        "confusion_matrix": {
+          "tn": 8353,
+          "fp": 3,
+          "fn": 25036,
+          "tp": 3568
+        },
+        "accuracy": 0.322538,
+        "precision": 0.99916,
+        "recall": 0.124738,
+        "f1": 0.221787,
+        "fpr": 0.000359,
+        "fnr": 0.875262,
+        "roc_auc": 0.965296,
+        "pr_auc": 0.984667
+      },
+      "val_slice_breakdown": {
+        "malicious_s0_tcp": {
+          "support": 25010,
+          "tp": 0,
+          "fn": 25010,
+          "recall": 0.0,
+          "fnr": 1.0
+        },
+        "malicious_non_syn": {
+          "support": 3594,
+          "tp": 3568,
+          "fn": 26,
+          "recall": 0.992766,
+          "fnr": 0.007234
+        },
+        "benign_s0_tcp": {
+          "support": 0,
+          "positive_pred": 0,
+          "negative_pred": 0,
+          "rate": null
+        },
+        "benign_other": {
+          "support": 8356,
+          "tn": 8353,
+          "fp": 3,
+          "fpr": 0.000359
+        }
+      },
+      "val_per_scenario": {
+        "CTU-Honeypot-Capture-5-1": {
+          "support": {
+            "total": 1357,
+            "benign": 1357,
+            "malicious": 0
+          },
+          "confusion_matrix": {
+            "tn": 1354,
+            "fp": 3,
+            "fn": 0,
+            "tp": 0
+          },
+          "accuracy": 0.997789,
+          "precision": 0.0,
+          "recall": null,
+          "f1": null,
+          "fpr": 0.002211,
+          "fnr": null,
+          "roc_auc": null,
+          "pr_auc": null,
+          "slice_breakdown": {
+            "malicious_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "malicious_non_syn": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_other": {
+              "support": 1357,
+              "tn": 1354,
+              "fp": 3,
+              "fpr": 0.002211
+            }
+          }
+        },
+        "CTU-IoT-Malware-Capture-21-1": {
+          "support": {
+            "total": 3286,
+            "benign": 3272,
+            "malicious": 14
+          },
+          "confusion_matrix": {
+            "tn": 3272,
+            "fp": 0,
+            "fn": 10,
+            "tp": 4
+          },
+          "accuracy": 0.996957,
+          "precision": 1.0,
+          "recall": 0.285714,
+          "f1": 0.444444,
+          "fpr": 0.0,
+          "fnr": 0.714286,
+          "roc_auc": 0.999978,
+          "pr_auc": 0.995238,
+          "slice_breakdown": {
+            "malicious_s0_tcp": {
+              "support": 10,
+              "tp": 0,
+              "fn": 10,
+              "recall": 0.0,
+              "fnr": 1.0
+            },
+            "malicious_non_syn": {
+              "support": 4,
+              "tp": 4,
+              "fn": 0,
+              "recall": 1.0,
+              "fnr": 0.0
+            },
+            "benign_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_other": {
+              "support": 3272,
+              "tn": 3272,
+              "fp": 0,
+              "fpr": 0.0
+            }
+          }
+        },
+        "CTU-IoT-Malware-Capture-48-1": {
+          "support": {
+            "total": 32317,
+            "benign": 3727,
+            "malicious": 28590
+          },
+          "confusion_matrix": {
+            "tn": 3727,
+            "fp": 0,
+            "fn": 25026,
+            "tp": 3564
+          },
+          "accuracy": 0.225609,
+          "precision": 1.0,
+          "recall": 0.124659,
+          "f1": 0.221683,
+          "fpr": 0.0,
+          "fnr": 0.875341,
+          "roc_auc": 0.978406,
+          "pr_auc": 0.996609,
+          "slice_breakdown": {
+            "malicious_s0_tcp": {
+              "support": 25000,
+              "tp": 0,
+              "fn": 25000,
+              "recall": 0.0,
+              "fnr": 1.0
+            },
+            "malicious_non_syn": {
+              "support": 3590,
+              "tp": 3564,
+              "fn": 26,
+              "recall": 0.992758,
+              "fnr": 0.007242
+            },
+            "benign_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_other": {
+              "support": 3727,
+              "tn": 3727,
+              "fp": 0,
+              "fpr": 0.0
+            }
+          }
+        }
+      }
+    }
+  ],
+  "selected_rf4_train_per_scenario": {
+    "CTU-Honeypot-Capture-4-1": {
+      "support": {
+        "total": 452,
+        "benign": 452,
+        "malicious": 0
+      },
+      "confusion_matrix": {
+        "tn": 452,
+        "fp": 0,
+        "fn": 0,
+        "tp": 0
+      },
+      "accuracy": 1.0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "fpr": 0.0,
+      "fnr": null,
+      "roc_auc": null,
+      "pr_auc": null,
+      "slice_breakdown": {
+        "malicious_s0_tcp": {
+          "support": 0,
+          "positive_pred": 0,
+          "negative_pred": 0,
+          "rate": null
+        },
+        "malicious_non_syn": {
+          "support": 0,
+          "positive_pred": 0,
+          "negative_pred": 0,
+          "rate": null
+        },
+        "benign_s0_tcp": {
+          "support": 0,
+          "positive_pred": 0,
+          "negative_pred": 0,
+          "rate": null
+        },
+        "benign_other": {
+          "support": 452,
+          "tn": 452,
+          "fp": 0,
+          "fpr": 0.0
+        }
+      }
+    },
+    "CTU-IoT-Malware-Capture-1-1": {
+      "support": {
+        "total": 105878,
+        "benign": 68005,
+        "malicious": 37873
+      },
+      "confusion_matrix": {
+        "tn": 38376,
+        "fp": 29629,
+        "fn": 3408,
+        "tp": 34465
+      },
+      "accuracy": 0.687971,
+      "precision": 0.537726,
+      "recall": 0.910015,
+      "f1": 0.676003,
+      "fpr": 0.435689,
+      "fnr": 0.089985,
+      "roc_auc": 0.863729,
+      "pr_auc": 0.812811,
+      "slice_breakdown": {
+        "malicious_s0_tcp": {
+          "support": 25000,
+          "tp": 21626,
+          "fn": 3374,
+          "recall": 0.86504,
+          "fnr": 0.13496
+        },
+        "malicious_non_syn": {
+          "support": 12873,
+          "tp": 12839,
+          "fn": 34,
+          "recall": 0.997359,
+          "fnr": 0.002641
+        },
+        "benign_s0_tcp": {
+          "support": 43005,
+          "tn": 13398,
+          "fp": 29607,
+          "fpr": 0.688455
+        },
+        "benign_other": {
+          "support": 25000,
+          "tn": 24978,
+          "fp": 22,
+          "fpr": 0.00088
+        }
+      }
+    },
+    "CTU-IoT-Malware-Capture-20-1": {
+      "support": {
+        "total": 3209,
+        "benign": 3193,
+        "malicious": 16
+      },
+      "confusion_matrix": {
+        "tn": 3193,
+        "fp": 0,
+        "fn": 0,
+        "tp": 16
+      },
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "fnr": 0.0,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "slice_breakdown": {
+        "malicious_s0_tcp": {
+          "support": 13,
+          "tp": 13,
+          "fn": 0,
+          "recall": 1.0,
+          "fnr": 0.0
+        },
+        "malicious_non_syn": {
+          "support": 3,
+          "tp": 3,
+          "fn": 0,
+          "recall": 1.0,
+          "fnr": 0.0
+        },
+        "benign_s0_tcp": {
+          "support": 0,
+          "positive_pred": 0,
+          "negative_pred": 0,
+          "rate": null
+        },
+        "benign_other": {
+          "support": 3193,
+          "tn": 3193,
+          "fp": 0,
+          "fpr": 0.0
+        }
+      }
+    },
+    "CTU-IoT-Malware-Capture-34-1": {
+      "support": {
+        "total": 8986,
+        "benign": 1923,
+        "malicious": 7063
+      },
+      "confusion_matrix": {
+        "tn": 1923,
+        "fp": 0,
+        "fn": 89,
+        "tp": 6974
+      },
+      "accuracy": 0.990096,
+      "precision": 1.0,
+      "recall": 0.987399,
+      "f1": 0.99366,
+      "fpr": 0.0,
+      "fnr": 0.012601,
+      "roc_auc": 0.999937,
+      "pr_auc": 0.999983,
+      "slice_breakdown": {
+        "malicious_s0_tcp": {
+          "support": 5319,
+          "tp": 5232,
+          "fn": 87,
+          "recall": 0.983644,
+          "fnr": 0.016356
+        },
+        "malicious_non_syn": {
+          "support": 1744,
+          "tp": 1742,
+          "fn": 2,
+          "recall": 0.998853,
+          "fnr": 0.001147
+        },
+        "benign_s0_tcp": {
+          "support": 98,
+          "tn": 98,
+          "fp": 0,
+          "fpr": 0.0
+        },
+        "benign_other": {
+          "support": 1825,
+          "tn": 1825,
+          "fp": 0,
+          "fpr": 0.0
+        }
+      }
+    },
+    "CTU-IoT-Malware-Capture-42-1": {
+      "support": {
+        "total": 4424,
+        "benign": 4418,
+        "malicious": 6
+      },
+      "confusion_matrix": {
+        "tn": 4416,
+        "fp": 2,
+        "fn": 0,
+        "tp": 6
+      },
+      "accuracy": 0.999548,
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1": 0.857143,
+      "fpr": 0.000453,
+      "fnr": 0.0,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "slice_breakdown": {
+        "malicious_s0_tcp": {
+          "support": 0,
+          "positive_pred": 0,
+          "negative_pred": 0,
+          "rate": null
+        },
+        "malicious_non_syn": {
+          "support": 6,
+          "tp": 6,
+          "fn": 0,
+          "recall": 1.0,
+          "fnr": 0.0
+        },
+        "benign_s0_tcp": {
+          "support": 942,
+          "tn": 940,
+          "fp": 2,
+          "fpr": 0.002123
+        },
+        "benign_other": {
+          "support": 3476,
+          "tn": 3476,
+          "fp": 0,
+          "fpr": 0.0
+        }
+      }
+    }
+  },
+  "selected_rf4_test_once": {
+    "overall": {
+      "support": {
+        "total": 166635,
+        "benign": 6846,
+        "malicious": 159789
+      },
+      "confusion_matrix": {
+        "tn": 4261,
+        "fp": 2585,
+        "fn": 4362,
+        "tp": 155427
+      },
+      "accuracy": 0.95831,
+      "precision": 0.98364,
+      "recall": 0.972702,
+      "f1": 0.97814,
+      "fpr": 0.377593,
+      "fnr": 0.027298,
+      "roc_auc": 0.648525,
+      "pr_auc": 0.959735
+    },
+    "slice_breakdown": {
+      "malicious_s0_tcp": {
+        "support": 153820,
+        "tp": 149459,
+        "fn": 4361,
+        "recall": 0.971649,
+        "fnr": 0.028351
+      },
+      "malicious_non_syn": {
+        "support": 5969,
+        "tp": 5968,
+        "fn": 1,
+        "recall": 0.999832,
+        "fnr": 0.000168
+      },
+      "benign_s0_tcp": {
+        "support": 0,
+        "positive_pred": 0,
+        "negative_pred": 0,
+        "rate": null
+      },
+      "benign_other": {
+        "support": 6846,
+        "tn": 4261,
+        "fp": 2585,
+        "fpr": 0.377593
+      }
+    },
+    "per_scenario": {
+      "CTU-Honeypot-Capture-7-1/Somfy-01": {
+        "support": {
+          "total": 129,
+          "benign": 129,
+          "malicious": 0
+        },
+        "confusion_matrix": {
+          "tn": 126,
+          "fp": 3,
+          "fn": 0,
+          "tp": 0
+        },
+        "accuracy": 0.976744,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "fpr": 0.023256,
+        "fnr": null,
+        "roc_auc": null,
+        "pr_auc": null,
+        "slice_breakdown": {
+          "malicious_s0_tcp": {
+            "support": 0,
+            "positive_pred": 0,
+            "negative_pred": 0,
+            "rate": null
+          },
+          "malicious_non_syn": {
+            "support": 0,
+            "positive_pred": 0,
+            "negative_pred": 0,
+            "rate": null
+          },
+          "benign_s0_tcp": {
+            "support": 0,
+            "positive_pred": 0,
+            "negative_pred": 0,
+            "rate": null
+          },
+          "benign_other": {
+            "support": 129,
+            "tn": 126,
+            "fp": 3,
+            "fpr": 0.023256
+          }
+        }
+      },
+      "CTU-IoT-Malware-Capture-3-1": {
+        "support": {
+          "total": 156103,
+          "benign": 4536,
+          "malicious": 151567
+        },
+        "confusion_matrix": {
+          "tn": 1954,
+          "fp": 2582,
+          "fn": 242,
+          "tp": 151325
+        },
+        "accuracy": 0.981909,
+        "precision": 0.983224,
+        "recall": 0.998403,
+        "f1": 0.990755,
+        "fpr": 0.569224,
+        "fnr": 0.001597,
+        "roc_auc": 0.471864,
+        "pr_auc": 0.958444,
+        "slice_breakdown": {
+          "malicious_s0_tcp": {
+            "support": 145598,
+            "tp": 145357,
+            "fn": 241,
+            "recall": 0.998345,
+            "fnr": 0.001655
+          },
+          "malicious_non_syn": {
+            "support": 5969,
+            "tp": 5968,
+            "fn": 1,
+            "recall": 0.999832,
+            "fnr": 0.000168
+          },
+          "benign_s0_tcp": {
+            "support": 0,
+            "positive_pred": 0,
+            "negative_pred": 0,
+            "rate": null
+          },
+          "benign_other": {
+            "support": 4536,
+            "tn": 1954,
+            "fp": 2582,
+            "fpr": 0.569224
+          }
+        }
+      },
+      "CTU-IoT-Malware-Capture-8-1": {
+        "support": {
+          "total": 10403,
+          "benign": 2181,
+          "malicious": 8222
+        },
+        "confusion_matrix": {
+          "tn": 2181,
+          "fp": 0,
+          "fn": 4120,
+          "tp": 4102
+        },
+        "accuracy": 0.60396,
+        "precision": 1.0,
+        "recall": 0.498905,
+        "f1": 0.665693,
+        "fpr": 0.0,
+        "fnr": 0.501095,
+        "roc_auc": 0.999722,
+        "pr_auc": 0.999915,
+        "slice_breakdown": {
+          "malicious_s0_tcp": {
+            "support": 8222,
+            "tp": 4102,
+            "fn": 4120,
+            "recall": 0.498905,
+            "fnr": 0.501095
+          },
+          "malicious_non_syn": {
+            "support": 0,
+            "positive_pred": 0,
+            "negative_pred": 0,
+            "rate": null
+          },
+          "benign_s0_tcp": {
+            "support": 0,
+            "positive_pred": 0,
+            "negative_pred": 0,
+            "rate": null
+          },
+          "benign_other": {
+            "support": 2181,
+            "tn": 2181,
+            "fp": 0,
+            "fpr": 0.0
+          }
+        }
+      }
+    }
+  },
+  "top_20_feature_importances": [
+    {
+      "feature": "categoricals__proto_tcp",
+      "importance": 0.064703
+    },
+    {
+      "feature": "categoricals__proto_udp",
+      "importance": 0.051009
+    },
+    {
+      "feature": "bounded_numerics__win_sf_rate",
+      "importance": 0.048802
+    },
+    {
+      "feature": "bounded_numerics__ip_proto",
+      "importance": 0.045577
+    },
+    {
+      "feature": "bounded_numerics__win_tcp_ratio",
+      "importance": 0.041885
+    },
+    {
+      "feature": "nullable_booleans__hist_has_syn_false",
+      "importance": 0.041334
+    },
+    {
+      "feature": "nullable_booleans__hist_has_syn_true",
+      "importance": 0.038993
+    },
+    {
+      "feature": "bounded_numerics__win_udp_ratio",
+      "importance": 0.030961
+    },
+    {
+      "feature": "bounded_numerics__win_failed_conn_rate",
+      "importance": 0.028397
+    },
+    {
+      "feature": "skewed_numerics__orig_bytes_per_pkt",
+      "importance": 0.021447
+    },
+    {
+      "feature": "bounded_numerics__win_unknown_service_ratio",
+      "importance": 0.020886
+    },
+    {
+      "feature": "bounded_numerics__win_payload_missing_ratio",
+      "importance": 0.020679
+    },
+    {
+      "feature": "bounded_numerics__win_duration_missing_ratio",
+      "importance": 0.020077
+    },
+    {
+      "feature": "bounded_numerics__win_s0_rate",
+      "importance": 0.019986
+    },
+    {
+      "feature": "bounded_numerics__win_max_same_dst_tuple_share",
+      "importance": 0.019123
+    },
+    {
+      "feature": "skewed_numerics__orig_ip_bytes",
+      "importance": 0.018683
+    },
+    {
+      "feature": "skewed_numerics__win_tcp_count",
+      "importance": 0.018277
+    },
+    {
+      "feature": "bounded_numerics__orig_payload_share",
+      "importance": 0.016453
+    },
+    {
+      "feature": "bounded_numerics__history_len",
+      "importance": 0.016432
+    },
+    {
+      "feature": "bounded_numerics__win_dns_per_flow_ratio",
+      "importance": 0.014065
+    }
+  ],
+  "heldout_test_comparison_rf3_rf7": {
+    "RF_3_flow_no_any_port_thr_080": {
+      "threshold": 0.8,
+      "overall": {
+        "support": {
+          "total": 166635,
+          "benign": 6846,
+          "malicious": 159789
+        },
+        "confusion_matrix": {
+          "tn": 6846,
+          "fp": 0,
+          "fn": 6190,
+          "tp": 153599
+        },
+        "accuracy": 0.962853,
+        "precision": 1.0,
+        "recall": 0.961261,
+        "f1": 0.980248,
+        "fpr": 0.0,
+        "fnr": 0.038739,
+        "roc_auc": 0.989402,
+        "pr_auc": 0.999544
+      },
+      "slice_breakdown": {
+        "malicious_s0_tcp": {
+          "support": 153820,
+          "tp": 153599,
+          "fn": 221,
+          "recall": 0.998563,
+          "fnr": 0.001437
+        },
+        "malicious_non_syn": {
+          "support": 5969,
+          "tp": 0,
+          "fn": 5969,
+          "recall": 0.0,
+          "fnr": 1.0
+        },
+        "benign_s0_tcp": {
+          "support": 0,
+          "positive_pred": 0,
+          "negative_pred": 0,
+          "rate": null
+        },
+        "benign_other": {
+          "support": 6846,
+          "tn": 6846,
+          "fp": 0,
+          "fpr": 0.0
+        }
+      },
+      "per_scenario": {
+        "CTU-Honeypot-Capture-7-1/Somfy-01": {
+          "support": {
+            "total": 129,
+            "benign": 129,
+            "malicious": 0
+          },
+          "confusion_matrix": {
+            "tn": 129,
+            "fp": 0,
+            "fn": 0,
+            "tp": 0
+          },
+          "accuracy": 1.0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "fpr": 0.0,
+          "fnr": null,
+          "roc_auc": null,
+          "pr_auc": null,
+          "slice_breakdown": {
+            "malicious_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "malicious_non_syn": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_other": {
+              "support": 129,
+              "tn": 129,
+              "fp": 0,
+              "fpr": 0.0
+            }
+          }
+        },
+        "CTU-IoT-Malware-Capture-3-1": {
+          "support": {
+            "total": 156103,
+            "benign": 4536,
+            "malicious": 151567
+          },
+          "confusion_matrix": {
+            "tn": 4536,
+            "fp": 0,
+            "fn": 6099,
+            "tp": 145468
+          },
+          "accuracy": 0.96093,
+          "precision": 1.0,
+          "recall": 0.95976,
+          "f1": 0.979467,
+          "fpr": 0.0,
+          "fnr": 0.04024,
+          "roc_auc": 0.98357,
+          "pr_auc": 0.999506,
+          "slice_breakdown": {
+            "malicious_s0_tcp": {
+              "support": 145598,
+              "tp": 145468,
+              "fn": 130,
+              "recall": 0.999107,
+              "fnr": 0.000893
+            },
+            "malicious_non_syn": {
+              "support": 5969,
+              "tp": 0,
+              "fn": 5969,
+              "recall": 0.0,
+              "fnr": 1.0
+            },
+            "benign_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_other": {
+              "support": 4536,
+              "tn": 4536,
+              "fp": 0,
+              "fpr": 0.0
+            }
+          }
+        },
+        "CTU-IoT-Malware-Capture-8-1": {
+          "support": {
+            "total": 10403,
+            "benign": 2181,
+            "malicious": 8222
+          },
+          "confusion_matrix": {
+            "tn": 2181,
+            "fp": 0,
+            "fn": 91,
+            "tp": 8131
+          },
+          "accuracy": 0.991253,
+          "precision": 1.0,
+          "recall": 0.988932,
+          "f1": 0.994435,
+          "fpr": 0.0,
+          "fnr": 0.011068,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0,
+          "slice_breakdown": {
+            "malicious_s0_tcp": {
+              "support": 8222,
+              "tp": 8131,
+              "fn": 91,
+              "recall": 0.988932,
+              "fnr": 0.011068
+            },
+            "malicious_non_syn": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_other": {
+              "support": 2181,
+              "tn": 2181,
+              "fp": 0,
+              "fpr": 0.0
+            }
+          }
+        }
+      }
+    },
+    "RF_7_flow_win_no_dst_port_scen_wt_thr_060": {
+      "threshold": 0.6,
+      "overall": {
+        "support": {
+          "total": 166635,
+          "benign": 6846,
+          "malicious": 159789
+        },
+        "confusion_matrix": {
+          "tn": 5551,
+          "fp": 1295,
+          "fn": 57566,
+          "tp": 102223
+        },
+        "accuracy": 0.646767,
+        "precision": 0.98749,
+        "recall": 0.639737,
+        "f1": 0.776455,
+        "fpr": 0.189162,
+        "fnr": 0.360263,
+        "roc_auc": 0.873991,
+        "pr_auc": 0.993225
+      },
+      "slice_breakdown": {
+        "malicious_s0_tcp": {
+          "support": 153820,
+          "tp": 102199,
+          "fn": 51621,
+          "recall": 0.664406,
+          "fnr": 0.335594
+        },
+        "malicious_non_syn": {
+          "support": 5969,
+          "tp": 24,
+          "fn": 5945,
+          "recall": 0.004021,
+          "fnr": 0.995979
+        },
+        "benign_s0_tcp": {
+          "support": 0,
+          "positive_pred": 0,
+          "negative_pred": 0,
+          "rate": null
+        },
+        "benign_other": {
+          "support": 6846,
+          "tn": 5551,
+          "fp": 1295,
+          "fpr": 0.189162
+        }
+      },
+      "per_scenario": {
+        "CTU-Honeypot-Capture-7-1/Somfy-01": {
+          "support": {
+            "total": 129,
+            "benign": 129,
+            "malicious": 0
+          },
+          "confusion_matrix": {
+            "tn": 128,
+            "fp": 1,
+            "fn": 0,
+            "tp": 0
+          },
+          "accuracy": 0.992248,
+          "precision": 0.0,
+          "recall": null,
+          "f1": null,
+          "fpr": 0.007752,
+          "fnr": null,
+          "roc_auc": null,
+          "pr_auc": null,
+          "slice_breakdown": {
+            "malicious_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "malicious_non_syn": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_other": {
+              "support": 129,
+              "tn": 128,
+              "fp": 1,
+              "fpr": 0.007752
+            }
+          }
+        },
+        "CTU-IoT-Malware-Capture-3-1": {
+          "support": {
+            "total": 156103,
+            "benign": 4536,
+            "malicious": 151567
+          },
+          "confusion_matrix": {
+            "tn": 3242,
+            "fp": 1294,
+            "fn": 49344,
+            "tp": 102223
+          },
+          "accuracy": 0.675612,
+          "precision": 0.9875,
+          "recall": 0.674441,
+          "f1": 0.801485,
+          "fpr": 0.285273,
+          "fnr": 0.325559,
+          "roc_auc": 0.834544,
+          "pr_auc": 0.993852,
+          "slice_breakdown": {
+            "malicious_s0_tcp": {
+              "support": 145598,
+              "tp": 102199,
+              "fn": 43399,
+              "recall": 0.701926,
+              "fnr": 0.298074
+            },
+            "malicious_non_syn": {
+              "support": 5969,
+              "tp": 24,
+              "fn": 5945,
+              "recall": 0.004021,
+              "fnr": 0.995979
+            },
+            "benign_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_other": {
+              "support": 4536,
+              "tn": 3242,
+              "fp": 1294,
+              "fpr": 0.285273
+            }
+          }
+        },
+        "CTU-IoT-Malware-Capture-8-1": {
+          "support": {
+            "total": 10403,
+            "benign": 2181,
+            "malicious": 8222
+          },
+          "confusion_matrix": {
+            "tn": 2181,
+            "fp": 0,
+            "fn": 8222,
+            "tp": 0
+          },
+          "accuracy": 0.209651,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "fpr": 0.0,
+          "fnr": 1.0,
+          "roc_auc": 0.99962,
+          "pr_auc": 0.999873,
+          "slice_breakdown": {
+            "malicious_s0_tcp": {
+              "support": 8222,
+              "tp": 0,
+              "fn": 8222,
+              "recall": 0.0,
+              "fnr": 1.0
+            },
+            "malicious_non_syn": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_s0_tcp": {
+              "support": 0,
+              "positive_pred": 0,
+              "negative_pred": 0,
+              "rate": null
+            },
+            "benign_other": {
+              "support": 2181,
+              "tn": 2181,
+              "fp": 0,
+              "fpr": 0.0
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -6,6 +6,7 @@ interface TrafficMonitorIPsProps {
   loading: boolean;
   error: string | null;
   searchQuery?: string;
+  canManagePolicies?: boolean;
   onSelectForControl: (ip: string) => void;
 }
 
@@ -31,6 +32,7 @@ export function TrafficMonitorIPs({
   loading,
   error,
   searchQuery = "",
+  canManagePolicies = true,
   onSelectForControl,
 }: TrafficMonitorIPsProps) {
   return (
@@ -79,7 +81,7 @@ export function TrafficMonitorIPs({
                 <th scope="col">AE Anom</th>
                 <th scope="col">Active Policies</th>
                 <th scope="col">Last Seen</th>
-                <th scope="col">Controls</th>
+                {canManagePolicies && <th scope="col">Controls</th>}
               </tr>
             </thead>
             <tbody>
@@ -104,16 +106,18 @@ export function TrafficMonitorIPs({
                     )}
                   </td>
                   <td className="mono-cell">{formatShortTime(entry.last_seen)}</td>
-                  <td>
-                    <button
-                      type="button"
-                      className="unblock-btn"
-                      onClick={() => onSelectForControl(entry.ip)}
-                    >
-                      <SlidersHorizontal size={12} />
-                      <span>Manage Policy</span>
-                    </button>
-                  </td>
+                  {canManagePolicies && (
+                    <td>
+                      <button
+                        type="button"
+                        className="unblock-btn"
+                        onClick={() => onSelectForControl(entry.ip)}
+                      >
+                        <SlidersHorizontal size={12} />
+                        <span>Manage Policy</span>
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

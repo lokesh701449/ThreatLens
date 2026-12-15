@@ -1,0 +1,100 @@
+{
+  "schema_version": "zeek_v1",
+  "total_zeek_flow_fields": 64,
+  "ml_feature_count": 63,
+  "diagnostic_excluded": [
+    "missed_bytes"
+  ],
+  "forbidden_identifiers_excluded": [
+    "binary_label",
+    "capture_session_id",
+    "detailed_label",
+    "device_or_family",
+    "dst_ip",
+    "flow_uid",
+    "scenario_id",
+    "split",
+    "src_ip",
+    "t_close_est_utc",
+    "t_ingest_utc",
+    "t_predict_utc",
+    "ts_utc",
+    "uid"
+  ],
+  "feature_groups": {
+    "categorical": [
+      "proto",
+      "dst_port_bucket",
+      "orig_port_bucket",
+      "service",
+      "conn_state",
+      "dns_uid_primary_qtype",
+      "tls_version",
+      "quic_version",
+      "quic_alpn",
+      "x509_key_type"
+    ],
+    "nullable_boolean_ternary": [
+      "hist_has_syn",
+      "hist_has_rst",
+      "hist_has_data",
+      "local_orig",
+      "local_resp",
+      "tls_established",
+      "tls_resumed",
+      "tls_has_sni",
+      "tls_sni_matches_cert",
+      "x509_is_expired"
+    ],
+    "boolean": [
+      "service_identified",
+      "has_history",
+      "duration_missing",
+      "conn_payload_telemetry_missing",
+      "has_dns_enrichment",
+      "dns_uid_ttl_missing",
+      "dns_uid_rtt_missing",
+      "has_ssl_enrichment",
+      "tls_cert_visible",
+      "tls_sni_check_missing",
+      "has_quic_enrichment",
+      "x509_enriched"
+    ],
+    "skewed_numeric_log1p": [
+      "duration_sec",
+      "orig_payload_bytes",
+      "resp_payload_bytes",
+      "orig_ip_bytes",
+      "resp_ip_bytes",
+      "orig_pkts",
+      "resp_pkts",
+      "orig_bytes_per_pkt",
+      "resp_to_orig_pkt_ratio",
+      "resp_to_orig_ip_byte_ratio",
+      "dns_uid_query_count",
+      "dns_uid_min_ttl",
+      "dns_uid_mean_rtt_sec",
+      "x509_valid_days",
+      "x509_san_count"
+    ],
+    "bounded_numeric": [
+      "ip_proto",
+      "dst_port",
+      "history_len",
+      "dns_uid_distinct_qtypes",
+      "dns_uid_unanswered_count",
+      "dns_uid_unanswered_rate",
+      "dns_uid_nxdomain_count",
+      "dns_uid_nxdomain_rate",
+      "dns_uid_noerror_count",
+      "dns_uid_answered_query_count",
+      "dns_uid_mean_answer_count",
+      "dns_uid_max_answer_count",
+      "dns_uid_mean_query_len",
+      "dns_uid_mean_query_entropy",
+      "dns_uid_max_query_entropy",
+      "x509_key_length"
+    ]
+  },
+  "host_window_schema_status": "reserved_unavailable_on_historical_captures"
+}

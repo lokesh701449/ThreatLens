@@ -23,6 +23,7 @@ interface TrafficControlsProps {
   data: TrafficControlsResponse | null;
   loading: boolean;
   error: string | null;
+  canManagePolicies?: boolean;
   prefillIp: string | null;
   onClearPrefillIp: () => void;
   globalSearchQuery?: string;
@@ -75,6 +76,7 @@ export function TrafficControls({
   data,
   loading,
   error,
+  canManagePolicies = true,
   prefillIp,
   onClearPrefillIp,
   globalSearchQuery = "",
@@ -332,7 +334,8 @@ export function TrafficControls({
         </div>
       )}
 
-      {/* Manual IP Policy Form */}
+      {/* Manual IP Policy Form (ADMIN only) */}
+      {canManagePolicies ? (
       <section className="panel" aria-labelledby="policy-form-heading">
         <div className="panel-header">
           <div>
@@ -473,6 +476,11 @@ export function TrafficControls({
           </div>
         )}
       </section>
+      ) : (
+        <div className="readonly-role-banner" role="note">
+          Read-only Traffic Controls view. Analysts can review active policies and audit history, while Administrator (ADMIN) privileges are required to modify policies.
+        </div>
+      )}
 
       {/* Active Policies Table */}
       <section className="panel" aria-labelledby="active-policies-heading">
@@ -536,7 +544,7 @@ export function TrafficControls({
                   <th scope="col">Reason</th>
                   <th scope="col">Expiry</th>
                   <th scope="col">Conflict</th>
-                  <th scope="col">Actions</th>
+                  {canManagePolicies && <th scope="col">Actions</th>}
                 </tr>
               </thead>
               <tbody>
@@ -569,30 +577,32 @@ export function TrafficControls({
                         <span className="status-badge">Clear</span>
                       )}
                     </td>
-                    <td>
-                      <div className="table-action-pair">
-                        <button
-                          type="button"
-                          className="unblock-btn"
-                          disabled={saving}
-                          onClick={() => startEdit(item)}
-                          title="Edit policy reason or duration"
-                        >
-                          <Edit3 size={12} />
-                          <span>Edit</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="block-action-btn"
-                          disabled={saving}
-                          onClick={() => requestRemove(item)}
-                          title="Remove active policy"
-                        >
-                          <Trash2 size={12} />
-                          <span>Remove</span>
-                        </button>
-                      </div>
-                    </td>
+                    {canManagePolicies && (
+                      <td>
+                        <div className="table-action-pair">
+                          <button
+                            type="button"
+                            className="unblock-btn"
+                            disabled={saving}
+                            onClick={() => startEdit(item)}
+                            title="Edit policy reason or duration"
+                          >
+                            <Edit3 size={12} />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="block-action-btn"
+                            disabled={saving}
+                            onClick={() => requestRemove(item)}
+                            title="Remove active policy"
+                          >
+                            <Trash2 size={12} />
+                            <span>Remove</span>
+                          </button>
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

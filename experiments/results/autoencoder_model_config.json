@@ -1,0 +1,108 @@
+{
+  "architecture": {
+    "type": "Symmetric MLP Autoencoder (PyTorch)",
+    "input_dim_by_track": {
+      "iid_stratified": 76,
+      "subtype_option_a": 77,
+      "subtype_option_b": 77
+    },
+    "encoder": [
+      "Linear(D, 64)",
+      "ReLU",
+      "Dropout(0.1)",
+      "Linear(64, 32)",
+      "ReLU",
+      "Dropout(0.1)",
+      "Linear(32, 12)",
+      "ReLU"
+    ],
+    "decoder": [
+      "Linear(12, 32)",
+      "ReLU",
+      "Linear(32, 64)",
+      "ReLU",
+      "Linear(64, D)"
+    ]
+  },
+  "preprocessing": {
+    "categorical": [
+      "protocol_type",
+      "service",
+      "flag"
+    ],
+    "categorical_encoder": "OneHotEncoder(handle_unknown='ignore', sparse_output=False)",
+    "log1p_numeric": [
+      "duration",
+      "src_bytes",
+      "dst_bytes",
+      "wrong_fragment",
+      "urgent",
+      "hot",
+      "num_failed_logins",
+      "num_compromised",
+      "num_root",
+      "num_file_creations",
+      "num_shells",
+      "num_access_files",
+      "count",
+      "srv_count",
+      "dst_host_count",
+      "dst_host_srv_count"
+    ],
+    "linear_numeric": [
+      "land",
+      "logged_in",
+      "root_shell",
+      "su_attempted",
+      "num_outbound_cmds",
+      "is_host_login",
+      "is_guest_login",
+      "serror_rate",
+      "srv_serror_rate",
+      "rerror_rate",
+      "srv_rerror_rate",
+      "same_srv_rate",
+      "diff_srv_rate",
+      "srv_diff_host_rate",
+      "dst_host_same_srv_rate",
+      "dst_host_diff_srv_rate",
+      "dst_host_same_src_port_rate",
+      "dst_host_srv_diff_host_rate",
+      "dst_host_serror_rate",
+      "dst_host_srv_serror_rate",
+      "dst_host_rerror_rate",
+      "dst_host_srv_rerror_rate"
+    ],
+    "numeric_scaler": "StandardScaler()",
+    "fitted_on": "80% Normal-only training subset (X_ae_fit) per track"
+  },
+  "hyperparameters": {
+    "random_state": 42,
+    "device": "cpu",
+    "hidden_dims": [
+      64,
+      32
+    ],
+    "latent_dim": 12,
+    "activation": "ReLU",
+    "dropout": 0.1,
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "weight_decay": 1e-05,
+    "batch_size": 256,
+    "max_epochs": 60,
+    "early_stopping_patience": 8,
+    "early_stopping_min_delta": 1e-05,
+    "loss_function": "MSELoss",
+    "normal_split_ratios": {
+      "fit": 0.8,
+      "early_stopping": 0.1,
+      "threshold_calibration": 0.1
+    },
+    "threshold_percentiles": [
+      95.0,
+      97.5,
+      99.0
+    ]
+  }
+}

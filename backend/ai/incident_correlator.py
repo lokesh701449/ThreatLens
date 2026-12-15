@@ -1,10 +1,16 @@
-"""Deterministic incident correlation grouping SQLite alerts without LLM guesses."""
+"""Deterministic incident correlation grouping SQLite alerts without LLM guesses.
+
+Uses single-worker deployment assumption (`_SYNC_LOCK` serializes correlation in
+process) backed by persistent SQLite `ai_sync_state` trigger revisions so
+INSERT, UPDATE, and DELETE mutations on `alerts` are detected reliably.
+"""
 
 from __future__ import annotations
 
 from datetime import timedelta
 import hashlib
 import json
+import threading
 from typing import Any
 
 from backend import db
@@ -12,6 +18,9 @@ from backend.ai.context_builder import sanitize_untrusted_text, summarize_policy
 from backend.ai.schemas import IncidentInvestigationReport, IncidentSummaryItem
 
 CORRELATION_GAP = timedelta(minutes=30)
+
+# Single-worker deployment lock serializing correlation sync checks in-process.
+_SYNC_LOCK = threading.Lock()
 
 _SEVERITY_RANK = {
     "critical": 4,
@@ -106,12 +115,32 @@ def _cluster_alerts(alerts: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return clusters
 
 
-def sync_and_list_incidents(limit: int = 50) -> list[IncidentSummaryItem]:
-    """Run deterministic alert correlation, persist into SQLite, and return summaries."""
-    raw_alerts = db.get_alerts_with_flow_context(limit=500)
-    clusters = _cluster_alerts(raw_alerts)
-    for cluster in clusters:
-        db.upsert_ai_incident(cluster)
+def sync_and_list_incidents(
+    limit: int = 50, force: bool = False
+) -> list[IncidentSummaryItem]:
+    """Synchronize correlated incidents when persistent SQLite alert revision changes."""
+    with _SYNC_LOCK:
+        state = db.get_ai_sync_state()
+        rev_before = state["alert_revision"]
+        needs_sync = (
+            force
+            or state["alert_revision"] != state["synced_revision"]
+            or (state["alert_count"] > 0 and state["incident_count"] == 0)
+            or (state["alert_count"] == 0 and state["incident_count"] > 0)
+        )
+
+        if needs_sync:
+            if state["alert_count"] == 0:
+                db.prune_stale_ai_incidents([])
+            else:
+                raw_alerts = db.get_alerts_with_flow_context(limit=500)
+                clusters = _cluster_alerts(raw_alerts)
+                active_keys: list[str] = []
+                for cluster in clusters:
+                    db.upsert_ai_incident(cluster)
+                    active_keys.append(cluster["correlation_key"])
+                db.prune_stale_ai_incidents(active_keys)
+            db.mark_ai_sync_revision(rev_before)
 
     rows = db.list_ai_incident_rows(limit=limit)
     results: list[IncidentSummaryItem] = []

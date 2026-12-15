@@ -1,0 +1,219 @@
+{
+  "dataset": "NF-UNSW-NB15-v2",
+  "feature_config": "config_b_no_ip_no_ttl",
+  "raw_feature_count": 39,
+  "features": [
+    "L4_SRC_PORT",
+    "L4_DST_PORT",
+    "PROTOCOL",
+    "L7_PROTO",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "TCP_FLAGS",
+    "CLIENT_TCP_FLAGS",
+    "SERVER_TCP_FLAGS",
+    "FLOW_DURATION_MILLISECONDS",
+    "DURATION_IN",
+    "DURATION_OUT",
+    "LONGEST_FLOW_PKT",
+    "SHORTEST_FLOW_PKT",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "SRC_TO_DST_SECOND_BYTES",
+    "DST_TO_SRC_SECOND_BYTES",
+    "RETRANSMITTED_IN_BYTES",
+    "RETRANSMITTED_IN_PKTS",
+    "RETRANSMITTED_OUT_BYTES",
+    "RETRANSMITTED_OUT_PKTS",
+    "SRC_TO_DST_AVG_THROUGHPUT",
+    "DST_TO_SRC_AVG_THROUGHPUT",
+    "NUM_PKTS_UP_TO_128_BYTES",
+    "NUM_PKTS_128_TO_256_BYTES",
+    "NUM_PKTS_256_TO_512_BYTES",
+    "NUM_PKTS_512_TO_1024_BYTES",
+    "NUM_PKTS_1024_TO_1514_BYTES",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "ICMP_TYPE",
+    "ICMP_IPV4_TYPE",
+    "DNS_QUERY_ID",
+    "DNS_QUERY_TYPE",
+    "DNS_TTL_ANSWER",
+    "FTP_COMMAND_RET_CODE"
+  ],
+  "model": {
+    "type": "RandomForestClassifier",
+    "params": {
+      "n_estimators": 100,
+      "max_depth": 24,
+      "min_samples_leaf": 4,
+      "class_weight": "balanced",
+      "n_jobs": 2,
+      "random_state": 42
+    }
+  },
+  "deduplication": {
+    "total_raw_rows": 2390275,
+    "unique_config_b_hashes": 1983483,
+    "removed_binary_conflict_groups": 2,
+    "removed_attack_conflict_groups": 828,
+    "clean_deduplicated_rows": 1982655,
+    "clean_family_counts": {
+      "Benign": 1911664,
+      "Fuzzers": 20055,
+      "Reconnaissance": 10572,
+      "Exploits": 29167,
+      "DoS": 3549,
+      "Generic": 5365,
+      "Backdoor": 335,
+      "Shellcode": 1427,
+      "Worms": 154,
+      "Analysis": 367
+    },
+    "shared_benign_train_pool": 1529331,
+    "shared_benign_test": 382333,
+    "index_seconds": 8.63
+  },
+  "experiments": {
+    "experiment_a_holdout_backdoor_worms_shellcode": {
+      "held_out_families": [
+        "Backdoor",
+        "Worms",
+        "Shellcode"
+      ],
+      "encoded_feature_dim": 58,
+      "split_counts": {
+        "train_pool_total": 1598406,
+        "train_sample_total": 250000,
+        "train_benign": 239196,
+        "train_attack": 10804,
+        "train_by_attack": {
+          "Benign": 239196,
+          "Fuzzers": 3137,
+          "Exploits": 4562,
+          "DoS": 555,
+          "Generic": 839,
+          "Reconnaissance": 1654,
+          "Analysis": 57
+        },
+        "test_total": 384249,
+        "test_benign": 382333,
+        "test_attack": 1916,
+        "test_by_attack": {
+          "Benign": 382333,
+          "Backdoor": 335,
+          "Shellcode": 1427,
+          "Worms": 154
+        }
+      },
+      "metrics": {
+        "accuracy": 0.994912,
+        "precision": 0.494963,
+        "recall": 1.0,
+        "f1": 0.662174,
+        "roc_auc": 0.998326,
+        "pr_auc": 0.697244,
+        "fpr": 0.005113,
+        "confusion_matrix": {
+          "tn": 380378,
+          "fp": 1955,
+          "fn": 0,
+          "tp": 1916
+        }
+      },
+      "held_out_family_recall": {
+        "Backdoor": {
+          "support": 335,
+          "detected": 335,
+          "recall": 1.0,
+          "mean_attack_prob": 0.972102,
+          "median_attack_prob": 0.992065
+        },
+        "Worms": {
+          "support": 154,
+          "detected": 154,
+          "recall": 1.0,
+          "mean_attack_prob": 0.996091,
+          "median_attack_prob": 0.997977
+        },
+        "Shellcode": {
+          "support": 1427,
+          "detected": 1427,
+          "recall": 1.0,
+          "mean_attack_prob": 0.900937,
+          "median_attack_prob": 0.976575
+        }
+      },
+      "timings": {
+        "train_seconds": 7.72,
+        "inference_batch_seconds": 0.597,
+        "inference_batch_per_row_ms": 0.00155,
+        "inference_single_row_njobs2_ms": 12.8191,
+        "inference_single_row_njobs1_ms": 4.9484
+      }
+    },
+    "experiment_b_holdout_exploits": {
+      "held_out_families": [
+        "Exploits"
+      ],
+      "encoded_feature_dim": 57,
+      "split_counts": {
+        "train_pool_total": 1571155,
+        "train_sample_total": 250000,
+        "train_benign": 243345,
+        "train_attack": 6655,
+        "train_by_attack": {
+          "Benign": 243345,
+          "Fuzzers": 3191,
+          "DoS": 565,
+          "Generic": 854,
+          "Reconnaissance": 1682,
+          "Shellcode": 227,
+          "Worms": 25,
+          "Backdoor": 53,
+          "Analysis": 58
+        },
+        "test_total": 411500,
+        "test_benign": 382333,
+        "test_attack": 29167,
+        "test_by_attack": {
+          "Benign": 382333,
+          "Exploits": 29167
+        }
+      },
+      "metrics": {
+        "accuracy": 0.995021,
+        "precision": 0.938661,
+        "recall": 0.994754,
+        "f1": 0.965894,
+        "roc_auc": 0.998265,
+        "pr_auc": 0.964801,
+        "fpr": 0.004959,
+        "confusion_matrix": {
+          "tn": 380437,
+          "fp": 1896,
+          "fn": 153,
+          "tp": 29014
+        }
+      },
+      "held_out_family_recall": {
+        "Exploits": {
+          "support": 29167,
+          "detected": 29014,
+          "recall": 0.994754,
+          "mean_attack_prob": 0.928438,
+          "median_attack_prob": 0.966603
+        }
+      },
+      "timings": {
+        "train_seconds": 6.5,
+        "inference_batch_seconds": 0.666,
+        "inference_batch_per_row_ms": 0.00162,
+        "inference_single_row_njobs2_ms": 13.1228,
+        "inference_single_row_njobs1_ms": 4.9338
+      }
+    }
+  }
+}

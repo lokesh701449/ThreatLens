@@ -1,0 +1,817 @@
+{
+  "schema_version": "zeek_v1",
+  "dataset_summary": {
+    "train": {
+      "total_rows": 17071,
+      "unique_feature_vectors": 9897,
+      "within_split_duplicates": 7174,
+      "within_split_duplicate_rate": 0.420245,
+      "benign_count": 9986,
+      "malicious_count": 7085
+    },
+    "val": {
+      "total_rows": 4643,
+      "unique_feature_vectors": 2311,
+      "within_split_duplicates": 2332,
+      "within_split_duplicate_rate": 0.502261,
+      "benign_count": 4629,
+      "malicious_count": 14
+    },
+    "test": {
+      "total_rows": 166635,
+      "unique_feature_vectors": 46843,
+      "within_split_duplicates": 119792,
+      "within_split_duplicate_rate": 0.718889,
+      "benign_count": 6846,
+      "malicious_count": 159789
+    }
+  },
+  "random_forest": {
+    "model_type": "RandomForestClassifier",
+    "schema_version": "zeek_v1",
+    "config": {
+      "n_estimators": 150,
+      "max_depth": 24,
+      "min_samples_leaf": 3,
+      "class_weight": "balanced_subsample",
+      "random_state": 42,
+      "n_jobs": -1
+    },
+    "raw_feature_count": 63,
+    "transformed_feature_count": 128,
+    "transformed_feature_names": [
+      "categoricals__proto_tcp",
+      "categoricals__proto_udp",
+      "categoricals__dst_port_bucket_dynamic",
+      "categoricals__dst_port_bucket_registered",
+      "categoricals__dst_port_bucket_well_known",
+      "categoricals__orig_port_bucket_ephemeral",
+      "categoricals__orig_port_bucket_privileged",
+      "categoricals__orig_port_bucket_registered",
+      "categoricals__service_dhcp",
+      "categoricals__service_dns",
+      "categoricals__service_http",
+      "categoricals__service_irc",
+      "categoricals__service_ntp",
+      "categoricals__service_ssl",
+      "categoricals__service_unknown",
+      "categoricals__conn_state_OTH",
+      "categoricals__conn_state_RSTO",
+      "categoricals__conn_state_RSTR",
+      "categoricals__conn_state_S0",
+      "categoricals__conn_state_S1",
+      "categoricals__conn_state_S3",
+      "categoricals__conn_state_SF",
+      "categoricals__dns_uid_primary_qtype_A",
+      "categoricals__dns_uid_primary_qtype_AAAA",
+      "categoricals__dns_uid_primary_qtype_mixed",
+      "categoricals__dns_uid_primary_qtype_none",
+      "categoricals__dns_uid_primary_qtype_unknown",
+      "categoricals__tls_version_TLSv12",
+      "categoricals__tls_version_none",
+      "categoricals__quic_version_none",
+      "categoricals__quic_alpn_none",
+      "categoricals__x509_key_type_none",
+      "categoricals__x509_key_type_rsa",
+      "nullable_booleans__hist_has_syn_true",
+      "nullable_booleans__hist_has_syn_false",
+      "nullable_booleans__hist_has_syn_missing",
+      "nullable_booleans__hist_has_rst_true",
+      "nullable_booleans__hist_has_rst_false",
+      "nullable_booleans__hist_has_rst_missing",
+      "nullable_booleans__hist_has_data_true",
+      "nullable_booleans__hist_has_data_false",
+      "nullable_booleans__hist_has_data_missing",
+      "nullable_booleans__local_orig_true",
+      "nullable_booleans__local_orig_false",
+      "nullable_booleans__local_orig_missing",
+      "nullable_booleans__local_resp_true",
+      "nullable_booleans__local_resp_false",
+      "nullable_booleans__local_resp_missing",
+      "nullable_booleans__tls_established_true",
+      "nullable_booleans__tls_established_false",
+      "nullable_booleans__tls_established_missing",
+      "nullable_booleans__tls_resumed_true",
+      "nullable_booleans__tls_resumed_false",
+      "nullable_booleans__tls_resumed_missing",
+      "nullable_booleans__tls_has_sni_true",
+      "nullable_booleans__tls_has_sni_false",
+      "nullable_booleans__tls_has_sni_missing",
+      "nullable_booleans__tls_sni_matches_cert_true",
+      "nullable_booleans__tls_sni_matches_cert_false",
+      "nullable_booleans__tls_sni_matches_cert_missing",
+      "nullable_booleans__x509_is_expired_true",
+      "nullable_booleans__x509_is_expired_false",
+      "nullable_booleans__x509_is_expired_missing",
+      "booleans__service_identified",
+      "booleans__has_history",
+      "booleans__duration_missing",
+      "booleans__conn_payload_telemetry_missing",
+      "booleans__has_dns_enrichment",
+      "booleans__dns_uid_ttl_missing",
+      "booleans__dns_uid_rtt_missing",
+      "booleans__has_ssl_enrichment",
+      "booleans__tls_cert_visible",
+      "booleans__tls_sni_check_missing",
+      "booleans__has_quic_enrichment",
+      "booleans__x509_enriched",
+      "skewed_numerics__duration_sec",
+      "skewed_numerics__orig_payload_bytes",
+      "skewed_numerics__resp_payload_bytes",
+      "skewed_numerics__orig_ip_bytes",
+      "skewed_numerics__resp_ip_bytes",
+      "skewed_numerics__orig_pkts",
+      "skewed_numerics__resp_pkts",
+      "skewed_numerics__orig_bytes_per_pkt",
+      "skewed_numerics__resp_to_orig_pkt_ratio",
+      "skewed_numerics__resp_to_orig_ip_byte_ratio",
+      "skewed_numerics__dns_uid_query_count",
+      "skewed_numerics__dns_uid_min_ttl",
+      "skewed_numerics__dns_uid_mean_rtt_sec",
+      "skewed_numerics__x509_valid_days",
+      "skewed_numerics__x509_san_count",
+      "skewed_numerics__missingindicator_duration_sec",
+      "skewed_numerics__missingindicator_orig_payload_bytes",
+      "skewed_numerics__missingindicator_resp_payload_bytes",
+      "skewed_numerics__missingindicator_orig_bytes_per_pkt",
+      "skewed_numerics__missingindicator_resp_to_orig_pkt_ratio",
+      "skewed_numerics__missingindicator_resp_to_orig_ip_byte_ratio",
+      "skewed_numerics__missingindicator_dns_uid_min_ttl",
+      "skewed_numerics__missingindicator_dns_uid_mean_rtt_sec",
+      "skewed_numerics__missingindicator_x509_valid_days",
+      "skewed_numerics__missingindicator_x509_san_count",
+      "bounded_numerics__ip_proto",
+      "bounded_numerics__dst_port",
+      "bounded_numerics__history_len",
+      "bounded_numerics__dns_uid_distinct_qtypes",
+      "bounded_numerics__dns_uid_unanswered_count",
+      "bounded_numerics__dns_uid_unanswered_rate",
+      "bounded_numerics__dns_uid_nxdomain_count",
+      "bounded_numerics__dns_uid_nxdomain_rate",
+      "bounded_numerics__dns_uid_noerror_count",
+      "bounded_numerics__dns_uid_answered_query_count",
+      "bounded_numerics__dns_uid_mean_answer_count",
+      "bounded_numerics__dns_uid_max_answer_count",
+      "bounded_numerics__dns_uid_mean_query_len",
+      "bounded_numerics__dns_uid_mean_query_entropy",
+      "bounded_numerics__dns_uid_max_query_entropy",
+      "bounded_numerics__x509_key_length",
+      "bounded_numerics__missingindicator_dns_uid_unanswered_count",
+      "bounded_numerics__missingindicator_dns_uid_unanswered_rate",
+      "bounded_numerics__missingindicator_dns_uid_nxdomain_count",
+      "bounded_numerics__missingindicator_dns_uid_nxdomain_rate",
+      "bounded_numerics__missingindicator_dns_uid_noerror_count",
+      "bounded_numerics__missingindicator_dns_uid_answered_query_count",
+      "bounded_numerics__missingindicator_dns_uid_mean_answer_count",
+      "bounded_numerics__missingindicator_dns_uid_max_answer_count",
+      "bounded_numerics__missingindicator_dns_uid_mean_query_len",
+      "bounded_numerics__missingindicator_dns_uid_mean_query_entropy",
+      "bounded_numerics__missingindicator_dns_uid_max_query_entropy",
+      "bounded_numerics__missingindicator_x509_key_length"
+    ],
+    "train_metrics": {
+      "support": {
+        "total": 17071,
+        "benign": 9986,
+        "malicious": 7085
+      },
+      "confusion_matrix": {
+        "tn": 9983,
+        "fp": 3,
+        "fn": 3,
+        "tp": 7082
+      },
+      "accuracy": 0.999649,
+      "precision": 0.999577,
+      "recall": 0.999577,
+      "f1": 0.999577,
+      "fpr": 0.0003,
+      "fnr": 0.000423,
+      "roc_auc": 0.999999,
+      "pr_auc": 0.999999
+    },
+    "val_metrics": {
+      "support": {
+        "total": 4643,
+        "benign": 4629,
+        "malicious": 14
+      },
+      "confusion_matrix": {
+        "tn": 4525,
+        "fp": 104,
+        "fn": 3,
+        "tp": 11
+      },
+      "accuracy": 0.976955,
+      "precision": 0.095652,
+      "recall": 0.785714,
+      "f1": 0.170543,
+      "fpr": 0.022467,
+      "fnr": 0.214286,
+      "roc_auc": 0.986251,
+      "pr_auc": 0.478009
+    },
+    "test_metrics": {
+      "support": {
+        "total": 166635,
+        "benign": 6846,
+        "malicious": 159789
+      },
+      "confusion_matrix": {
+        "tn": 6846,
+        "fp": 0,
+        "fn": 136489,
+        "tp": 23300
+      },
+      "accuracy": 0.18091,
+      "precision": 1.0,
+      "recall": 0.145817,
+      "f1": 0.254521,
+      "fpr": 0.0,
+      "fnr": 0.854183,
+      "roc_auc": 0.715863,
+      "pr_auc": 0.982258
+    },
+    "test_non_overlapping_sensitivity": {
+      "support": {
+        "total": 166635,
+        "benign": 6846,
+        "malicious": 159789
+      },
+      "confusion_matrix": {
+        "tn": 6846,
+        "fp": 0,
+        "fn": 136489,
+        "tp": 23300
+      },
+      "accuracy": 0.18091,
+      "precision": 1.0,
+      "recall": 0.145817,
+      "f1": 0.254521,
+      "fpr": 0.0,
+      "fnr": 0.854183,
+      "roc_auc": 0.715863,
+      "pr_auc": 0.982258
+    },
+    "val_per_scenario": {
+      "CTU-Honeypot-Capture-5-1": {
+        "support": {
+          "total": 1357,
+          "benign": 1357,
+          "malicious": 0
+        },
+        "confusion_matrix": {
+          "tn": 1253,
+          "fp": 104,
+          "fn": 0,
+          "tp": 0
+        },
+        "accuracy": 0.92336,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "fpr": 0.07664,
+        "fnr": null,
+        "roc_auc": null,
+        "pr_auc": null
+      },
+      "CTU-IoT-Malware-Capture-21-1": {
+        "support": {
+          "total": 3286,
+          "benign": 3272,
+          "malicious": 14
+        },
+        "confusion_matrix": {
+          "tn": 3272,
+          "fp": 0,
+          "fn": 3,
+          "tp": 11
+        },
+        "accuracy": 0.999087,
+        "precision": 1.0,
+        "recall": 0.785714,
+        "f1": 0.88,
+        "fpr": 0.0,
+        "fnr": 0.214286,
+        "roc_auc": 0.999978,
+        "pr_auc": 0.995238
+      }
+    },
+    "test_per_scenario": {
+      "CTU-Honeypot-Capture-7-1/Somfy-01": {
+        "support": {
+          "total": 129,
+          "benign": 129,
+          "malicious": 0
+        },
+        "confusion_matrix": {
+          "tn": 129,
+          "fp": 0,
+          "fn": 0,
+          "tp": 0
+        },
+        "accuracy": 1.0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "fpr": 0.0,
+        "fnr": null,
+        "roc_auc": null,
+        "pr_auc": null
+      },
+      "CTU-IoT-Malware-Capture-3-1": {
+        "support": {
+          "total": 156103,
+          "benign": 4536,
+          "malicious": 151567
+        },
+        "confusion_matrix": {
+          "tn": 4536,
+          "fp": 0,
+          "fn": 128267,
+          "tp": 23300
+        },
+        "accuracy": 0.178318,
+        "precision": 1.0,
+        "recall": 0.153727,
+        "f1": 0.266488,
+        "fpr": 0.0,
+        "fnr": 0.846273,
+        "roc_auc": 0.601279,
+        "pr_auc": 0.982854
+      },
+      "CTU-IoT-Malware-Capture-8-1": {
+        "support": {
+          "total": 10403,
+          "benign": 2181,
+          "malicious": 8222
+        },
+        "confusion_matrix": {
+          "tn": 2181,
+          "fp": 0,
+          "fn": 8222,
+          "tp": 0
+        },
+        "accuracy": 0.209651,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "fpr": 0.0,
+        "fnr": 1.0,
+        "roc_auc": 0.999083,
+        "pr_auc": 0.998836
+      }
+    },
+    "top_feature_importances": [
+      {
+        "feature": "bounded_numerics__dst_port",
+        "importance": 0.256069
+      },
+      {
+        "feature": "categoricals__proto_tcp",
+        "importance": 0.073323
+      },
+      {
+        "feature": "categoricals__proto_udp",
+        "importance": 0.06082
+      },
+      {
+        "feature": "bounded_numerics__ip_proto",
+        "importance": 0.059072
+      },
+      {
+        "feature": "nullable_booleans__hist_has_syn_false",
+        "importance": 0.059017
+      },
+      {
+        "feature": "categoricals__dst_port_bucket_registered",
+        "importance": 0.051032
+      },
+      {
+        "feature": "categoricals__dst_port_bucket_well_known",
+        "importance": 0.042467
+      },
+      {
+        "feature": "skewed_numerics__orig_bytes_per_pkt",
+        "importance": 0.040169
+      },
+      {
+        "feature": "categoricals__orig_port_bucket_ephemeral",
+        "importance": 0.024703
+      },
+      {
+        "feature": "nullable_booleans__hist_has_data_false",
+        "importance": 0.023756
+      },
+      {
+        "feature": "nullable_booleans__hist_has_data_true",
+        "importance": 0.023662
+      },
+      {
+        "feature": "booleans__service_identified",
+        "importance": 0.022495
+      },
+      {
+        "feature": "skewed_numerics__resp_to_orig_pkt_ratio",
+        "importance": 0.021237
+      },
+      {
+        "feature": "nullable_booleans__hist_has_syn_true",
+        "importance": 0.020096
+      },
+      {
+        "feature": "categoricals__service_ntp",
+        "importance": 0.019643
+      },
+      {
+        "feature": "categoricals__service_irc",
+        "importance": 0.018715
+      },
+      {
+        "feature": "categoricals__conn_state_SF",
+        "importance": 0.018146
+      },
+      {
+        "feature": "categoricals__service_unknown",
+        "importance": 0.016693
+      },
+      {
+        "feature": "skewed_numerics__resp_payload_bytes",
+        "importance": 0.015209
+      },
+      {
+        "feature": "skewed_numerics__resp_ip_bytes",
+        "importance": 0.013899
+      },
+      {
+        "feature": "skewed_numerics__orig_ip_bytes",
+        "importance": 0.012666
+      },
+      {
+        "feature": "categoricals__orig_port_bucket_privileged",
+        "importance": 0.012334
+      },
+      {
+        "feature": "skewed_numerics__resp_pkts",
+        "importance": 0.01161
+      },
+      {
+        "feature": "skewed_numerics__duration_sec",
+        "importance": 0.00941
+      },
+      {
+        "feature": "skewed_numerics__orig_pkts",
+        "importance": 0.007923
+      }
+    ],
+    "artifacts": {
+      "model_path": "ml/zeek/artifacts/zeek_rf_model.joblib",
+      "preprocessor_path": "ml/zeek/artifacts/zeek_rf_preprocessor.joblib",
+      "meta_path": "ml/zeek/artifacts/zeek_rf_meta.json"
+    }
+  },
+  "autoencoder": {
+    "model_type": "PyTorchAutoencoder",
+    "schema_version": "zeek_v1",
+    "config": {
+      "batch_size": 256,
+      "max_epochs": 40,
+      "learning_rate": 0.001,
+      "weight_decay": 1e-05,
+      "early_stopping_patience": 5,
+      "early_stopping_fraction": 0.15,
+      "dropout": 0.1,
+      "calibration_quantiles": [
+        0.9,
+        0.95,
+        0.975,
+        0.99
+      ],
+      "primary_quantile": 0.95,
+      "random_state": 42
+    },
+    "architecture": {
+      "input_dim": 125,
+      "hidden_dim": 62,
+      "latent_dim": 31
+    },
+    "training_summary": {
+      "benign_train_fit_rows": 8488,
+      "benign_train_early_stop_rows": 1498,
+      "benign_val_calibration_rows": 4629,
+      "epochs_ran": 40,
+      "best_early_stop_mse": 0.004866
+    },
+    "benign_val_mse_summary": {
+      "min": 4.7e-05,
+      "median": 0.008466,
+      "mean": 0.154407,
+      "p95": 0.578594,
+      "p99": 1.987855,
+      "max": 50.325447
+    },
+    "primary_threshold_name": "p95",
+    "primary_threshold": 0.578594,
+    "calibrated_thresholds": {
+      "p90": 0.200415,
+      "p95": 0.578594,
+      "p97.5": 1.232615,
+      "p99": 1.987855
+    },
+    "test_metrics_at_primary": {
+      "support": {
+        "total": 166635,
+        "benign": 6846,
+        "malicious": 159789
+      },
+      "confusion_matrix": {
+        "tn": 6728,
+        "fp": 118,
+        "fn": 136494,
+        "tp": 23295
+      },
+      "accuracy": 0.180172,
+      "precision": 0.99496,
+      "recall": 0.145786,
+      "f1": 0.254309,
+      "fpr": 0.017236,
+      "fnr": 0.854214,
+      "roc_auc": 0.508887,
+      "pr_auc": 0.956635
+    },
+    "test_non_overlapping_sensitivity": {
+      "support": {
+        "total": 166635,
+        "benign": 6846,
+        "malicious": 159789
+      },
+      "confusion_matrix": {
+        "tn": 6728,
+        "fp": 118,
+        "fn": 136494,
+        "tp": 23295
+      },
+      "accuracy": 0.180172,
+      "precision": 0.99496,
+      "recall": 0.145786,
+      "f1": 0.254309,
+      "fpr": 0.017236,
+      "fnr": 0.854214,
+      "roc_auc": 0.508887,
+      "pr_auc": 0.956635
+    },
+    "threshold_sweep": {
+      "p90": {
+        "threshold": 0.200415,
+        "val_metrics": {
+          "support": {
+            "total": 4643,
+            "benign": 4629,
+            "malicious": 14
+          },
+          "confusion_matrix": {
+            "tn": 4166,
+            "fp": 463,
+            "fn": 11,
+            "tp": 3
+          },
+          "accuracy": 0.897911,
+          "precision": 0.006438,
+          "recall": 0.214286,
+          "f1": 0.0125,
+          "fpr": 0.100022,
+          "fnr": 0.785714,
+          "roc_auc": 0.746135,
+          "pr_auc": 0.007159
+        },
+        "test_metrics": {
+          "support": {
+            "total": 166635,
+            "benign": 6846,
+            "malicious": 159789
+          },
+          "confusion_matrix": {
+            "tn": 6449,
+            "fp": 397,
+            "fn": 136488,
+            "tp": 23301
+          },
+          "accuracy": 0.178534,
+          "precision": 0.983248,
+          "recall": 0.145824,
+          "f1": 0.25398,
+          "fpr": 0.05799,
+          "fnr": 0.854176,
+          "roc_auc": 0.508887,
+          "pr_auc": 0.956635
+        }
+      },
+      "p95": {
+        "threshold": 0.578594,
+        "val_metrics": {
+          "support": {
+            "total": 4643,
+            "benign": 4629,
+            "malicious": 14
+          },
+          "confusion_matrix": {
+            "tn": 4397,
+            "fp": 232,
+            "fn": 14,
+            "tp": 0
+          },
+          "accuracy": 0.947017,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.050119,
+          "fnr": 1.0,
+          "roc_auc": 0.746135,
+          "pr_auc": 0.007159
+        },
+        "test_metrics": {
+          "support": {
+            "total": 166635,
+            "benign": 6846,
+            "malicious": 159789
+          },
+          "confusion_matrix": {
+            "tn": 6728,
+            "fp": 118,
+            "fn": 136494,
+            "tp": 23295
+          },
+          "accuracy": 0.180172,
+          "precision": 0.99496,
+          "recall": 0.145786,
+          "f1": 0.254309,
+          "fpr": 0.017236,
+          "fnr": 0.854214,
+          "roc_auc": 0.508887,
+          "pr_auc": 0.956635
+        }
+      },
+      "p97.5": {
+        "threshold": 1.232615,
+        "val_metrics": {
+          "support": {
+            "total": 4643,
+            "benign": 4629,
+            "malicious": 14
+          },
+          "confusion_matrix": {
+            "tn": 4513,
+            "fp": 116,
+            "fn": 14,
+            "tp": 0
+          },
+          "accuracy": 0.972001,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.025059,
+          "fnr": 1.0,
+          "roc_auc": 0.746135,
+          "pr_auc": 0.007159
+        },
+        "test_metrics": {
+          "support": {
+            "total": 166635,
+            "benign": 6846,
+            "malicious": 159789
+          },
+          "confusion_matrix": {
+            "tn": 6777,
+            "fp": 69,
+            "fn": 136494,
+            "tp": 23295
+          },
+          "accuracy": 0.180466,
+          "precision": 0.997047,
+          "recall": 0.145786,
+          "f1": 0.254377,
+          "fpr": 0.010079,
+          "fnr": 0.854214,
+          "roc_auc": 0.508887,
+          "pr_auc": 0.956635
+        }
+      },
+      "p99": {
+        "threshold": 1.987855,
+        "val_metrics": {
+          "support": {
+            "total": 4643,
+            "benign": 4629,
+            "malicious": 14
+          },
+          "confusion_matrix": {
+            "tn": 4581,
+            "fp": 48,
+            "fn": 14,
+            "tp": 0
+          },
+          "accuracy": 0.986647,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.010369,
+          "fnr": 1.0,
+          "roc_auc": 0.746135,
+          "pr_auc": 0.007159
+        },
+        "test_metrics": {
+          "support": {
+            "total": 166635,
+            "benign": 6846,
+            "malicious": 159789
+          },
+          "confusion_matrix": {
+            "tn": 6820,
+            "fp": 26,
+            "fn": 136494,
+            "tp": 23295
+          },
+          "accuracy": 0.180724,
+          "precision": 0.998885,
+          "recall": 0.145786,
+          "f1": 0.254437,
+          "fpr": 0.003798,
+          "fnr": 0.854214,
+          "roc_auc": 0.508887,
+          "pr_auc": 0.956635
+        }
+      }
+    },
+    "test_per_scenario_at_primary": {
+      "CTU-Honeypot-Capture-7-1/Somfy-01": {
+        "support": {
+          "total": 129,
+          "benign": 129,
+          "malicious": 0
+        },
+        "confusion_matrix": {
+          "tn": 16,
+          "fp": 113,
+          "fn": 0,
+          "tp": 0
+        },
+        "accuracy": 0.124031,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "fpr": 0.875969,
+        "fnr": null,
+        "roc_auc": null,
+        "pr_auc": null
+      },
+      "CTU-IoT-Malware-Capture-3-1": {
+        "support": {
+          "total": 156103,
+          "benign": 4536,
+          "malicious": 151567
+        },
+        "confusion_matrix": {
+          "tn": 4533,
+          "fp": 3,
+          "fn": 128272,
+          "tp": 23295
+        },
+        "accuracy": 0.178267,
+        "precision": 0.999871,
+        "recall": 0.153694,
+        "f1": 0.266434,
+        "fpr": 0.000661,
+        "fnr": 0.846306,
+        "roc_auc": 0.290543,
+        "pr_auc": 0.957555
+      },
+      "CTU-IoT-Malware-Capture-8-1": {
+        "support": {
+          "total": 10403,
+          "benign": 2181,
+          "malicious": 8222
+        },
+        "confusion_matrix": {
+          "tn": 2179,
+          "fp": 2,
+          "fn": 8222,
+          "tp": 0
+        },
+        "accuracy": 0.209459,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "fpr": 0.000917,
+        "fnr": 1.0,
+        "roc_auc": 0.999083,
+        "pr_auc": 0.998208
+      }
+    },
+    "transformed_feature_count": 125,
+    "artifacts": {
+      "weights_path": "ml/zeek/artifacts/zeek_autoencoder.pt",
+      "preprocessor_path": "ml/zeek/artifacts/zeek_autoencoder_preprocessor.joblib",
+      "meta_path": "ml/zeek/artifacts/zeek_autoencoder_meta.json"
+    }
+  }
+}

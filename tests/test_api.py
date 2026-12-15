@@ -15,6 +15,7 @@ if str(ROOT_DIR) not in sys.path:
 
 from backend import db  # noqa: E402
 from backend.main import app, get_model_path  # noqa: E402
+from tests.auth_helpers import ensure_user_and_login  # noqa: E402
 
 SAMPLE_RECORDS_PATH = ROOT_DIR / "tests" / "sample_records.json"
 
@@ -38,6 +39,7 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("DB_PATH", str(temp_db))
 
     with TestClient(app) as test_client:
+        ensure_user_and_login(test_client)
         yield test_client
 
 
@@ -86,7 +88,7 @@ def test_predict_normal_allowed_without_alert(
 def test_auto_block_and_skip_model_on_subsequent_drop(
     client: TestClient, samples: dict, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """High-confidence DoS creates an alert + block; next request skips the model."""
+    """High-confidence DoS creates an alert + pending HITL proposal; approving drops subsequent flows."""
     first = client.post("/predict", json=samples["dos"])
     assert first.status_code == 200
     first_body = first.json()
@@ -94,6 +96,8 @@ def test_auto_block_and_skip_model_on_subsequent_drop(
     assert first_body["is_attack"] is True
     assert first_body["confidence"] >= 0.95
     assert first_body["action"] == "blocked"
+    assert first_body["approval_request_id"] is not None
+    assert first_body["approval_status"] == "PENDING"
 
     alerts = client.get("/alerts").json()
     assert len(alerts) == 1
@@ -101,12 +105,22 @@ def test_auto_block_and_skip_model_on_subsequent_drop(
     assert alerts[0]["severity"] == "high"
     assert alerts[0]["src_ip"] == samples["dos"]["src_ip"]
 
+    # HITL: Blocklist stays empty until human review approves the proposal.
+    assert client.get("/blocklist").json() == []
+
+    approve = client.post(
+        f"/approvals/{first_body['approval_request_id']}/approve",
+        json={"reviewer_note": "Approved DoS mitigation"},
+    )
+    assert approve.status_code == 200
+    assert approve.json()["execution_status"] == "EXECUTED"
+
     blocks = client.get("/blocklist").json()
     assert len(blocks) == 1
     assert blocks[0]["ip"] == samples["dos"]["src_ip"]
-    assert blocks[0]["blocked_by"] == "auto"
+    assert blocks[0]["blocked_by"] == "ml_approved"
 
-    # Replace predict_proba to prove model inference is skipped for blocked IPs.
+    # Replace predict_proba to prove model inference is skipped for approved blocked IPs.
     def fail_if_called(*args, **kwargs):
         raise AssertionError("Model inference should be skipped for blocked IP")
 
@@ -126,8 +140,9 @@ def test_alerts_filtering_and_stats_structure(
 ) -> None:
     """Verify GET /alerts filters and GET /stats Section 6.4 schema."""
     client.post("/predict", json=samples["normal"])
-    client.post("/predict", json=samples["dos"])
-    client.post("/predict", json=samples["dos"])  # dropped by blocklist
+    dos_res = client.post("/predict", json=samples["dos"]).json()
+    assert client.post(f"/approvals/{dos_res['approval_request_id']}/approve").status_code == 200
+    client.post("/predict", json=samples["dos"])  # dropped by approved blocklist entry
 
     assert len(client.get("/alerts?limit=50&attack_type=DoS").json()) == 1
     assert client.get("/alerts?limit=50&attack_type=Probe").json() == []
@@ -214,3 +229,74 @@ def test_block_expiry_is_respected(client: TestClient, samples: dict) -> None:
     resp = client.post("/predict", json=samples["normal"])
     assert resp.status_code == 200
     assert resp.json()["action"] == "allowed"
+
+
+def test_predict_rejects_invalid_ips_and_accepts_ipv6(
+    client: TestClient, samples: dict
+) -> None:
+    """PredictRequest enforces valid IPv4/IPv6 src_ip and dst_ip addresses."""
+    for bad_src, bad_dst in [
+        ("not-an-ip", "10.0.1.10"),
+        ("10.0.0.999", "10.0.1.10"),
+        ("10.0.0.10", "bad host"),
+        ("   ", "10.0.1.10"),
+    ]:
+        bad_payload = json.loads(json.dumps(samples["normal"]))
+        bad_payload["src_ip"] = bad_src
+        bad_payload["dst_ip"] = bad_dst
+        assert client.post("/predict", json=bad_payload).status_code == 422
+
+    ipv6_payload = json.loads(json.dumps(samples["normal"]))
+    ipv6_payload["src_ip"] = "2001:0db8::1"
+    ipv6_payload["dst_ip"] = "fd00::10"
+    ok_resp = client.post("/predict", json=ipv6_payload)
+    assert ok_resp.status_code == 200
+
+
+def test_predict_rejects_nan_and_infinite_feature_values(
+    client: TestClient, samples: dict
+) -> None:
+    """FlowFeatures rejects NaN, Infinity, and -Infinity numeric payloads with HTTP 422."""
+    for token in ("NaN", "Infinity", "-Infinity"):
+        payload = json.loads(json.dumps(samples["normal"]))
+        raw = json.dumps(payload).replace('"duration": 2', f'"duration": {token}', 1)
+        resp = client.post(
+            "/predict", content=raw, headers={"Content-Type": "application/json"}
+        )
+        assert resp.status_code == 422
+
+    from pydantic import ValidationError
+    from backend.schemas import FlowFeatures
+
+    with pytest.raises(ValidationError):
+        FlowFeatures(**{**samples["normal"]["features"], "src_bytes": float("nan")})
+    with pytest.raises(ValidationError):
+        FlowFeatures(**{**samples["normal"]["features"], "dst_bytes": float("inf")})
+
+
+def test_validation_422_response_does_not_echo_submitted_inputs(
+    client: TestClient, samples: dict
+) -> None:
+    """HTTP 422 errors keep type/loc/msg without leaking submitted input payloads."""
+    sentinel_ip = "secret_token_do_not_echo_123"
+    bad_ip_payload = json.loads(json.dumps(samples["normal"]))
+    bad_ip_payload["src_ip"] = sentinel_ip
+    resp1 = client.post("/predict", json=bad_ip_payload)
+    assert resp1.status_code == 422
+    assert sentinel_ip not in resp1.text
+    detail1 = resp1.json()["detail"]
+    assert len(detail1) == 1
+    assert detail1[0]["loc"] == ["body", "src_ip"]
+    assert "input" not in detail1[0]
+    assert "ctx" not in detail1[0]
+    assert "msg" in detail1[0] and "type" in detail1[0]
+
+    sentinel_num = "secret_num_do_not_echo_456"
+    bad_num_payload = json.loads(json.dumps(samples["normal"]))
+    bad_num_payload["features"]["duration"] = sentinel_num
+    resp2 = client.post("/predict", json=bad_num_payload)
+    assert resp2.status_code == 422
+    assert sentinel_num not in resp2.text
+    detail2 = resp2.json()["detail"]
+    assert detail2[0]["loc"] == ["body", "features", "duration"]
+    assert "input" not in detail2[0]

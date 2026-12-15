@@ -6,39 +6,61 @@ import {
 } from "lucide-react";
 import {
   blockIp,
+  createApprovalRequest,
   explainAlert,
   getAIIncidents,
   getAIStatus,
   getAlerts,
+  getApprovals,
   getBlocklist,
+  getBootstrapStatus,
+  getCurrentSession,
+  getFirewallOverview,
   getHealth,
   getHybridStatus,
+  getNotifications,
   getStats,
   getTrafficControls,
+  getUsers,
+  logout,
+  markAllNotificationsRead,
+  markNotificationRead,
   removeTrafficPolicy,
   resetDemoData,
   saveTrafficPolicy,
+  setUnauthorizedHandler,
   unblockIp,
 } from "./api/client";
 import type {
   AIStatusResponse,
   AlertExplanationResponse,
   AlertItem,
+  ApprovalListResponse,
+  ApprovalStatus,
+  AuthSessionResponse,
   BlocklistItem,
+  BootstrapStatusResponse,
+  FirewallOverviewResponse,
   HybridStatusResponse,
   IncidentListResponse,
+  NotificationItem,
+  NotificationListResponse,
   StatsResponse,
   TrafficControlsResponse,
   TrafficPolicyRequestPayload,
   TrafficPolicyType,
+  UserPublic,
 } from "./api/types";
 import { AISecurityAnalyst } from "./components/AISecurityAnalyst";
 import { AlertExplanationModal } from "./components/AlertExplanationModal";
 import { AlertsTable } from "./components/AlertsTable";
+import { ApprovalsPanel } from "./components/ApprovalsPanel";
 import { AttackChart } from "./components/AttackChart";
 import { Blocklist, type ActionFeedback } from "./components/Blocklist";
+import { FirewallEnforcementPanel } from "./components/FirewallEnforcementPanel";
 import { Header } from "./components/Header";
 import { KPICards } from "./components/KPICards";
+import { LoginPage } from "./components/LoginPage";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { NAV_ITEMS, Sidebar, type NavSectionId } from "./components/Sidebar";
 import { SystemStatusPanel } from "./components/SystemStatusPanel";
@@ -46,6 +68,7 @@ import { TopSuspiciousIPs } from "./components/TopSuspiciousIPs";
 import { TrafficChart } from "./components/TrafficChart";
 import { TrafficControls } from "./components/TrafficControls";
 import { TrafficMonitorIPs } from "./components/TrafficMonitorIPs";
+import { UserManagementPanel } from "./components/UserManagementPanel";
 
 const POLL_INTERVAL_MS = 2000;
 
@@ -56,6 +79,10 @@ const SECTION_DESCRIPTIONS: Record<NavSectionId, string> = {
     "Minute-by-minute normal vs. malicious flow telemetry and observed host policies.",
   controls:
     "Administrator manual block, allowlist, and monitor-only IP policies with audit log.",
+  approvals:
+    "Human-in-the-loop response approval queue, alert context, and immutable audit trail.",
+  firewall:
+    "Controlled firewall enforcement monitor, simulated rules, dry-run validation, and rollback trace.",
   alerts:
     "Newest security detections flagged or auto-blocked by the Random Forest policy.",
   ai:
@@ -64,11 +91,25 @@ const SECTION_DESCRIPTIONS: Record<NavSectionId, string> = {
     "Attack category breakdown, source host rankings, and detection telemetry.",
   blocklist:
     "Actively blocked source IPs with simulated enforcement expiry and manual unblock.",
+  users:
+    "Administrator-only operator provisioning, RBAC role assignments, and session revocation.",
   settings:
     "Backend API bindings, polling status, enforcement scope, and demo data reset.",
 };
 
 function App() {
+  const [authChecking, setAuthChecking] = useState<boolean>(true);
+  const [currentUser, setCurrentUser] = useState<UserPublic | null>(null);
+  const [bootstrapStatus, setBootstrapStatus] =
+    useState<BootstrapStatusResponse | null>(null);
+  const [sessionExpiredNotice, setSessionExpiredNotice] = useState<string | null>(
+    null
+  );
+  const [loggingOut, setLoggingOut] = useState<boolean>(false);
+  const [usersList, setUsersList] = useState<UserPublic[]>([]);
+  const [usersLoading, setUsersLoading] = useState<boolean>(false);
+  const [usersError, setUsersError] = useState<string | null>(null);
+
   const [activeSection, setActiveSection] = useState<NavSectionId>("overview");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [stats, setStats] = useState<StatsResponse | null>(null);
@@ -101,7 +142,28 @@ function App() {
   const [aiStatus, setAiStatus] = useState<AIStatusResponse | null>(null);
   const [aiIncidents, setAiIncidents] = useState<IncidentListResponse | null>(null);
   const [aiError, setAiError] = useState<string | null>(null);
+  const [approvalsData, setApprovalsData] = useState<ApprovalListResponse | null>(null);
+  const [approvalsError, setApprovalsError] = useState<string | null>(null);
+  const [firewallData, setFirewallData] = useState<FirewallOverviewResponse | null>(null);
+  const [firewallError, setFirewallError] = useState<string | null>(null);
+  const [approvalStatusFilter, setApprovalStatusFilter] = useState<
+    "ALL" | ApprovalStatus
+  >("ALL");
+  const approvalStatusFilterRef = useRef<"ALL" | ApprovalStatus>("ALL");
+  approvalStatusFilterRef.current = approvalStatusFilter;
+  const [focusApprovalId, setFocusApprovalId] = useState<number | null>(null);
+  const [notificationsData, setNotificationsData] =
+    useState<NotificationListResponse | null>(null);
+  const [notificationsError, setNotificationsError] = useState<string | null>(null);
+  const [notificationsMutating, setNotificationsMutating] =
+    useState<boolean>(false);
   const [explainingAlert, setExplainingAlert] = useState<AlertItem | null>(null);
+  const [proposingAlertId, setProposingAlertId] = useState<number | null>(null);
+  const [approvalFeedback, setApprovalFeedback] = useState<{
+    type: "success" | "error";
+    message: string;
+    approvalId?: number;
+  } | null>(null);
   const [explainModalOpen, setExplainModalOpen] = useState<boolean>(false);
   const [explainLoading, setExplainLoading] = useState<boolean>(false);
   const [explainError, setExplainError] = useState<string | null>(null);
@@ -112,8 +174,155 @@ function App() {
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
 
   const isMountedRef = useRef<boolean>(true);
+  const currentUserRef = useRef<UserPublic | null>(null);
+  currentUserRef.current = currentUser;
+
+  const clearOperationalState = useCallback(() => {
+    setStats(null);
+    setAlerts([]);
+    setBlocklist([]);
+    setHybridStatus(null);
+    setTrafficControls(null);
+    setAiStatus(null);
+    setAiIncidents(null);
+    setApprovalsData(null);
+    setFirewallData(null);
+    setNotificationsData(null);
+    setUsersList([]);
+    setSearchQuery("");
+    setExplainModalOpen(false);
+    setResetConfirmOpen(false);
+    setActiveSection("overview");
+  }, []);
+
+  const refreshBootstrapStatus = useCallback(async () => {
+    try {
+      const boot = await getBootstrapStatus();
+      if (isMountedRef.current) {
+        setBootstrapStatus(boot);
+      }
+    } catch {
+      // Login page remains usable even if bootstrap status fetch temporarily fails
+    }
+  }, []);
+
+  const refreshUsers = useCallback(async () => {
+    if (currentUserRef.current?.role !== "ADMIN") {
+      return;
+    }
+    setUsersLoading(true);
+    try {
+      const res = await getUsers();
+      if (isMountedRef.current) {
+        setUsersList(res.users);
+        setUsersError(null);
+      }
+    } catch (err) {
+      if (isMountedRef.current) {
+        setUsersError(
+          err instanceof Error ? err.message : "Failed to load user accounts"
+        );
+      }
+    } finally {
+      if (isMountedRef.current) {
+        setUsersLoading(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      if (!isMountedRef.current) {
+        return;
+      }
+      if (currentUserRef.current !== null) {
+        setSessionExpiredNotice(
+          "Your session expired or was revoked. Please sign in again."
+        );
+      }
+      setCurrentUser(null);
+      clearOperationalState();
+      void refreshBootstrapStatus();
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [clearOperationalState, refreshBootstrapStatus]);
+
+  useEffect(() => {
+    let active = true;
+    const initAuth = async () => {
+      try {
+        const [sessionRes, bootRes] = await Promise.allSettled([
+          getCurrentSession(),
+          getBootstrapStatus(),
+        ]);
+        if (!active) {
+          return;
+        }
+        if (bootRes.status === "fulfilled") {
+          setBootstrapStatus(bootRes.value);
+        }
+        if (sessionRes.status === "fulfilled") {
+          setCurrentUser(sessionRes.value.user);
+          setSessionExpiredNotice(null);
+        } else {
+          setCurrentUser(null);
+        }
+      } finally {
+        if (active) {
+          setAuthChecking(false);
+        }
+      }
+    };
+    void initAuth();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleAuthenticated = useCallback(
+    (session: AuthSessionResponse) => {
+      setCurrentUser(session.user);
+      setSessionExpiredNotice(null);
+      setActiveSection("overview");
+      setLoading(true);
+      if (session.user.role === "ADMIN") {
+        void (async () => {
+          try {
+            const res = await getUsers();
+            if (isMountedRef.current) {
+              setUsersList(res.users);
+              setUsersError(null);
+            }
+          } catch {
+            // Will retry cleanly via UserManagementPanel refresh or polling
+          }
+        })();
+      }
+    },
+    []
+  );
+
+  const handleLogout = useCallback(async () => {
+    setLoggingOut(true);
+    try {
+      await logout();
+    } catch {
+      // Cookies/local state are cleared client-side even if session already expired
+    } finally {
+      if (isMountedRef.current) {
+        setCurrentUser(null);
+        setSessionExpiredNotice(null);
+        clearOperationalState();
+        setLoggingOut(false);
+        void refreshBootstrapStatus();
+      }
+    }
+  }, [clearOperationalState, refreshBootstrapStatus]);
 
   const fetchTelemetry = useCallback(async () => {
+    if (!currentUserRef.current) {
+      return;
+    }
     const [
       healthResult,
       statsResult,
@@ -123,6 +332,9 @@ function App() {
       controlsResult,
       aiStatusResult,
       aiIncidentsResult,
+      approvalsResult,
+      notificationsResult,
+      firewallResult,
     ] = await Promise.allSettled([
       getHealth(),
       getStats(),
@@ -132,6 +344,13 @@ function App() {
       getTrafficControls(),
       getAIStatus(),
       getAIIncidents(),
+      getApprovals(
+        approvalStatusFilterRef.current === "ALL"
+          ? undefined
+          : { status: approvalStatusFilterRef.current }
+      ),
+      getNotifications({ limit: 50 }),
+      getFirewallOverview(100),
     ]);
 
     if (!isMountedRef.current) {
@@ -226,13 +445,159 @@ function App() {
       setAiIncidents(aiIncidentsResult.value);
     }
 
+    if (approvalsResult.status === "fulfilled") {
+      setApprovalsData(approvalsResult.value);
+      setApprovalsError(null);
+    } else {
+      const msg =
+        approvalsResult.reason instanceof Error
+          ? approvalsResult.reason.message
+          : "Failed to load approval requests";
+      setApprovalsError(msg);
+    }
+
+    if (notificationsResult.status === "fulfilled") {
+      setNotificationsData(notificationsResult.value);
+      setNotificationsError(null);
+    } else {
+      const msg =
+        notificationsResult.reason instanceof Error
+          ? notificationsResult.reason.message
+          : "Failed to load notifications";
+      setNotificationsError(msg);
+    }
+
+    if (firewallResult.status === "fulfilled") {
+      setFirewallData(firewallResult.value);
+      setFirewallError(null);
+    } else {
+      const msg =
+        firewallResult.reason instanceof Error
+          ? firewallResult.reason.message
+          : "Failed to load firewall monitoring state";
+      setFirewallError(msg);
+    }
+
     setErrorMessage(errors.length > 0 ? errors[0] : null);
     setLoading(false);
   }, []);
 
+  const refreshNotifications = useCallback(async () => {
+    try {
+      const res = await getNotifications({ limit: 50 });
+      if (!isMountedRef.current) {
+        return;
+      }
+      setNotificationsData(res);
+      setNotificationsError(null);
+    } catch (err) {
+      if (!isMountedRef.current) {
+        return;
+      }
+      setNotificationsError(
+        err instanceof Error ? err.message : "Failed to load notifications"
+      );
+    }
+  }, []);
+
+  const handleMarkNotificationRead = useCallback(
+    async (notificationId: number) => {
+      setNotificationsMutating(true);
+      try {
+        await markNotificationRead(notificationId);
+        await refreshNotifications();
+      } catch (err) {
+        if (isMountedRef.current) {
+          setNotificationsError(
+            err instanceof Error
+              ? err.message
+              : `Failed to mark notification #${notificationId} as read`
+          );
+        }
+      } finally {
+        if (isMountedRef.current) {
+          setNotificationsMutating(false);
+        }
+      }
+    },
+    [refreshNotifications]
+  );
+
+  const handleMarkAllNotificationsRead = useCallback(async () => {
+    setNotificationsMutating(true);
+    try {
+      await markAllNotificationsRead();
+      await refreshNotifications();
+    } catch (err) {
+      if (isMountedRef.current) {
+        setNotificationsError(
+          err instanceof Error
+            ? err.message
+            : "Failed to mark all notifications as read"
+        );
+      }
+    } finally {
+      if (isMountedRef.current) {
+        setNotificationsMutating(false);
+      }
+    }
+  }, [refreshNotifications]);
+
+  const handleOpenNotificationApproval = useCallback(
+    async (item: NotificationItem) => {
+      if (!item.is_read) {
+        void handleMarkNotificationRead(item.id);
+      }
+      if (item.related_approval_id !== null) {
+        setApprovalStatusFilter("ALL");
+        setFocusApprovalId(item.related_approval_id);
+        setActiveSection("approvals");
+        try {
+          const refreshed = await getApprovals();
+          if (isMountedRef.current) {
+            setApprovalsData(refreshed);
+            setApprovalsError(null);
+          }
+        } catch {
+          // Existing approvals error handling displays fetch failure if backend is offline
+        }
+      }
+    },
+    [handleMarkNotificationRead]
+  );
+
+  const refreshApprovals = useCallback(async (status?: ApprovalStatus) => {
+    try {
+      const res = await getApprovals(status ? { status } : undefined);
+      if (!isMountedRef.current) {
+        return;
+      }
+      setApprovalsData(res);
+      setApprovalsError(null);
+    } catch (err) {
+      if (!isMountedRef.current) {
+        return;
+      }
+      setApprovalsError(
+        err instanceof Error
+          ? err.message
+          : "Failed to load approval requests"
+      );
+    }
+  }, []);
+
   useEffect(() => {
     isMountedRef.current = true;
+    if (!currentUser) {
+      return () => {
+        isMountedRef.current = false;
+      };
+    }
+
     void fetchTelemetry();
+    if (currentUser.role === "ADMIN") {
+      void refreshUsers();
+    }
 
     const intervalId = window.setInterval(() => {
       void fetchTelemetry();
@@ -242,7 +607,7 @@ function App() {
       isMountedRef.current = false;
       window.clearInterval(intervalId);
     };
-  }, [fetchTelemetry]);
+  }, [currentUser, fetchTelemetry, refreshUsers]);
 
   const handleBlock = useCallback(
     async (ip: string, reason = "Manual admin block", minutes = 15) => {
@@ -412,6 +777,55 @@ function App() {
     [fetchTelemetry]
   );
 
+  const handleOpenApprovalById = useCallback((approvalId: number) => {
+    setApprovalStatusFilter("ALL");
+    setFocusApprovalId(approvalId);
+    setActiveSection("approvals");
+  }, []);
+
+  const handleProposeBlockFromAlert = useCallback(
+    async (alert: AlertItem) => {
+      setProposingAlertId(alert.id);
+      setApprovalFeedback(null);
+      try {
+        const res = await createApprovalRequest({
+          alert_id: alert.id,
+          source_ip: alert.src_ip,
+          proposed_action: "BLOCK",
+          block_duration_minutes: 15,
+          note:
+            alert.detection_reason ??
+            `Proposed BLOCK from Alert #${alert.id} (${alert.attack_type})`,
+        });
+        if (!isMountedRef.current) {
+          return;
+        }
+        setApprovalFeedback({
+          type: "success",
+          approvalId: res.id,
+          message: res.already_exists
+            ? `An approval request already exists for ${res.source_ip} (Approval #${res.id}, ${res.status}).`
+            : `Submitted Approval #${res.id} (BLOCK ${res.source_ip}, Alert #${alert.id}) to Approvals queue without blocking immediately.`,
+        });
+        await fetchTelemetry();
+      } catch (err) {
+        if (!isMountedRef.current) {
+          return;
+        }
+        const message =
+          err instanceof Error
+            ? err.message
+            : `Failed to propose BLOCK for Alert #${alert.id}`;
+        setApprovalFeedback({ type: "error", message });
+      } finally {
+        if (isMountedRef.current) {
+          setProposingAlertId(null);
+        }
+      }
+    },
+    [fetchTelemetry]
+  );
+
   const handleConfirmReset = useCallback(async () => {
     if (resetting) {
       return;
@@ -503,6 +917,20 @@ function App() {
     [blocklist]
   );
 
+  const pendingApprovalByIp = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const item of approvalsData?.approvals ?? []) {
+      if (
+        item.status === "PENDING" &&
+        item.proposed_action === "BLOCK" &&
+        !map.has(item.source_ip)
+      ) {
+        map.set(item.source_ip, item.id);
+      }
+    }
+    return map;
+  }, [approvalsData?.approvals]);
+
   const busyBlockIp = blockingIp ?? unblockingIp;
 
   const newAlertCount =
@@ -510,17 +938,49 @@ function App() {
       ? alerts.filter((item) => item.status.trim().toLowerCase() === "new").length
       : null;
 
+  const isAdmin = currentUser?.role === "ADMIN";
+  const effectiveSection: NavSectionId =
+    activeSection === "users" && !isAdmin ? "overview" : activeSection;
+
   const currentItem =
-    NAV_ITEMS.find((item) => item.id === activeSection) ?? NAV_ITEMS[0];
+    NAV_ITEMS.find((item) => item.id === effectiveSection) ?? NAV_ITEMS[0];
+
+  if (authChecking) {
+    return (
+      <div className="login-shell">
+        <div className="login-card login-loading-card" role="status">
+          Verifying ThreatLens session...
+        </div>
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return (
+      <LoginPage
+        bootstrapStatus={bootstrapStatus}
+        sessionExpiredNotice={sessionExpiredNotice}
+        onAuthenticated={handleAuthenticated}
+        onRefreshBootstrapStatus={refreshBootstrapStatus}
+      />
+    );
+  }
 
   return (
     <div className="app-shell">
       <Sidebar
-        activeSection={activeSection}
+        activeSection={effectiveSection}
         onSelectSection={setActiveSection}
+        userRole={currentUser.role}
         alertCount={newAlertCount ?? undefined}
         blockCount={blocklistError === null ? blocklist.length : undefined}
         policyCount={trafficControls?.active_policies.length}
+        pendingApprovalCount={
+          approvalsError === null ? approvalsData?.pending_count : undefined
+        }
+        firewallAlertCount={
+          firewallError === null ? firewallData?.metrics.failed_executions : undefined
+        }
         aiIncidentCount={aiStatus?.awaiting_review_incidents}
         resetting={resetting}
         onRequestReset={() => {
@@ -532,13 +992,28 @@ function App() {
       <div className="workspace">
         <Header
           sectionTitle={currentItem.label}
-          sectionDescription={SECTION_DESCRIPTIONS[activeSection]}
+          sectionDescription={SECTION_DESCRIPTIONS[effectiveSection]}
           apiConnected={apiConnected}
           modelLoaded={modelLoaded}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           alertCount={newAlertCount}
           onOpenAlerts={() => setActiveSection("alerts")}
+          notifications={notificationsData?.notifications ?? []}
+          unreadNotificationCount={
+            notificationsError === null && notificationsData !== null
+              ? notificationsData.unread_count
+              : null
+          }
+          notificationsLoading={loading}
+          notificationsError={notificationsError}
+          notificationsMutating={notificationsMutating}
+          onMarkNotificationRead={handleMarkNotificationRead}
+          onMarkAllNotificationsRead={handleMarkAllNotificationsRead}
+          onOpenNotificationApproval={handleOpenNotificationApproval}
+          currentUser={currentUser}
+          loggingOut={loggingOut}
+          onLogout={handleLogout}
         />
 
         <main className="main-content">
@@ -565,7 +1040,7 @@ function App() {
             </div>
           )}
 
-          {activeSection !== "blocklist" && blockFeedback && (
+          {effectiveSection !== "blocklist" && blockFeedback && (
             <div
               className={`action-feedback is-${blockFeedback.type}`}
               role="status"
@@ -579,7 +1054,32 @@ function App() {
             </div>
           )}
 
-          {activeSection === "overview" && (
+          {approvalFeedback && (
+            <div
+              className={`action-feedback is-${approvalFeedback.type} is-with-action`}
+              role="status"
+            >
+              <div className="action-feedback-main">
+                {approvalFeedback.type === "success" ? (
+                  <CheckCircle2 size={16} />
+                ) : (
+                  <AlertCircle size={16} />
+                )}
+                <span>{approvalFeedback.message}</span>
+              </div>
+              {approvalFeedback.approvalId !== undefined && (
+                <button
+                  type="button"
+                  className="approval-link-btn is-compact"
+                  onClick={() => handleOpenApprovalById(approvalFeedback.approvalId!)}
+                >
+                  <span>View Approval #{approvalFeedback.approvalId}</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          {effectiveSection === "overview" && (
             <>
               <KPICards
                 stats={stats}
@@ -611,11 +1111,17 @@ function App() {
                   searchQuery={searchQuery}
                   limitHint={8}
                   blockedIps={blockedIpSet}
+                  pendingApprovalByIp={pendingApprovalByIp}
                   busyIp={busyBlockIp}
                   explainingAlertId={explainLoading && explainingAlert ? explainingAlert.id : null}
+                  proposingAlertId={proposingAlertId}
                   onExplain={(alert) => void handleExplainAlert(alert, false)}
-                  onBlock={(ip, reason) => handleBlock(ip, reason, 15)}
-                  onUnblock={handleUnblock}
+                  onProposeBlock={handleProposeBlockFromAlert}
+                  onOpenApproval={handleOpenApprovalById}
+                  onBlock={
+                    isAdmin ? (ip, reason) => handleBlock(ip, reason, 15) : undefined
+                  }
+                  onUnblock={isAdmin ? handleUnblock : undefined}
                 />
                 <div className="operations-side">
                   <SystemStatusPanel
@@ -636,15 +1142,17 @@ function App() {
                     searchQuery={searchQuery}
                     blockedIps={blockedIpSet}
                     busyIp={busyBlockIp}
-                    onBlock={(ip, reason) => handleBlock(ip, reason, 15)}
-                    onUnblock={handleUnblock}
+                    onBlock={
+                      isAdmin ? (ip, reason) => handleBlock(ip, reason, 15) : undefined
+                    }
+                    onUnblock={isAdmin ? handleUnblock : undefined}
                   />
                 </div>
               </div>
             </>
           )}
 
-          {activeSection === "traffic" && (
+          {effectiveSection === "traffic" && (
             <>
               <TrafficChart
                 data={stats?.flows_per_minute ?? []}
@@ -657,6 +1165,7 @@ function App() {
                 loading={loading}
                 error={controlsError}
                 searchQuery={searchQuery}
+                canManagePolicies={isAdmin}
                 onSelectForControl={handleSelectIpFromMonitor}
               />
               <TopSuspiciousIPs
@@ -666,17 +1175,20 @@ function App() {
                 searchQuery={searchQuery}
                 blockedIps={blockedIpSet}
                 busyIp={busyBlockIp}
-                onBlock={(ip, reason) => handleBlock(ip, reason, 15)}
-                onUnblock={handleUnblock}
+                onBlock={
+                  isAdmin ? (ip, reason) => handleBlock(ip, reason, 15) : undefined
+                }
+                onUnblock={isAdmin ? handleUnblock : undefined}
               />
             </>
           )}
 
-          {activeSection === "controls" && (
+          {effectiveSection === "controls" && (
             <TrafficControls
               data={trafficControls}
               loading={loading}
               error={controlsError}
+              canManagePolicies={isAdmin}
               prefillIp={prefillControlIp}
               onClearPrefillIp={() => setPrefillControlIp(null)}
               globalSearchQuery={searchQuery}
@@ -687,22 +1199,65 @@ function App() {
             />
           )}
 
-          {activeSection === "alerts" && (
+          {effectiveSection === "approvals" && (
+            <ApprovalsPanel
+              listData={approvalsData}
+              alerts={alerts}
+              currentUser={currentUser}
+              loading={loading}
+              error={approvalsError}
+              statusFilter={approvalStatusFilter}
+              onStatusFilterChange={setApprovalStatusFilter}
+              focusApprovalId={focusApprovalId}
+              onClearFocusApproval={() => setFocusApprovalId(null)}
+              globalSearchQuery={searchQuery}
+              onRefreshApprovals={refreshApprovals}
+              onReviewCompleted={fetchTelemetry}
+              onOpenRelatedAlert={(ip) => {
+                setSearchQuery(ip);
+                setActiveSection("alerts");
+              }}
+              onOpenRelatedBlocklist={(ip) => {
+                setSearchQuery(ip);
+                setActiveSection("blocklist");
+              }}
+            />
+          )}
+
+          {effectiveSection === "firewall" && (
+            <FirewallEnforcementPanel
+              data={firewallData}
+              currentUser={currentUser}
+              loading={loading}
+              error={firewallError}
+              globalSearchQuery={searchQuery}
+              onRefresh={fetchTelemetry}
+              onOpenApproval={handleOpenApprovalById}
+            />
+          )}
+
+          {effectiveSection === "alerts" && (
             <AlertsTable
               alerts={filteredAlerts}
               loading={loading}
               error={alertsError}
               searchQuery={searchQuery}
               blockedIps={blockedIpSet}
+              pendingApprovalByIp={pendingApprovalByIp}
               busyIp={busyBlockIp}
               explainingAlertId={explainLoading && explainingAlert ? explainingAlert.id : null}
+              proposingAlertId={proposingAlertId}
               onExplain={(alert) => void handleExplainAlert(alert, false)}
-              onBlock={(ip, reason) => handleBlock(ip, reason, 15)}
-              onUnblock={handleUnblock}
+              onProposeBlock={handleProposeBlockFromAlert}
+              onOpenApproval={handleOpenApprovalById}
+              onBlock={
+                isAdmin ? (ip, reason) => handleBlock(ip, reason, 15) : undefined
+              }
+              onUnblock={isAdmin ? handleUnblock : undefined}
             />
           )}
 
-          {activeSection === "ai" && (
+          {effectiveSection === "ai" && (
             <AISecurityAnalyst
               aiStatus={aiStatus}
               incidentsData={aiIncidents}
@@ -713,7 +1268,7 @@ function App() {
             />
           )}
 
-          {activeSection === "analysis" && (
+          {effectiveSection === "analysis" && (
             <>
               <div className="analytics-grid">
                 <AttackChart
@@ -728,8 +1283,10 @@ function App() {
                   searchQuery={searchQuery}
                   blockedIps={blockedIpSet}
                   busyIp={busyBlockIp}
-                  onBlock={(ip, reason) => handleBlock(ip, reason, 15)}
-                  onUnblock={handleUnblock}
+                  onBlock={
+                    isAdmin ? (ip, reason) => handleBlock(ip, reason, 15) : undefined
+                  }
+                  onUnblock={isAdmin ? handleUnblock : undefined}
                 />
               </div>
               <SystemStatusPanel
@@ -746,12 +1303,13 @@ function App() {
             </>
           )}
 
-          {activeSection === "blocklist" && (
+          {effectiveSection === "blocklist" && (
             <Blocklist
               items={filteredBlocklist}
               loading={loading}
               error={blocklistError}
               searchQuery={searchQuery}
+              canManagePolicies={isAdmin}
               unblockingIp={unblockingIp}
               blockingIp={blockingIp}
               actionFeedback={blockFeedback}
@@ -760,7 +1318,17 @@ function App() {
             />
           )}
 
-          {activeSection === "settings" && (
+          {effectiveSection === "users" && isAdmin && (
+            <UserManagementPanel
+              users={usersList}
+              currentUser={currentUser}
+              loading={usersLoading}
+              error={usersError}
+              onRefreshUsers={refreshUsers}
+            />
+          )}
+
+          {effectiveSection === "settings" && (
             <>
               <SystemStatusPanel
                 apiConnected={apiConnected}
@@ -777,6 +1345,7 @@ function App() {
                 apiConnected={apiConnected}
                 modelLoaded={modelLoaded}
                 lastUpdated={lastUpdated}
+                isAdmin={isAdmin}
                 resetting={resetting}
                 onRequestReset={() => {
                   setResetFeedback(null);

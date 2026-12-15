@@ -1,0 +1,2091 @@
+{
+  "random_state": 42,
+  "thresholds": {
+    "block": 0.95,
+    "flag": 0.7
+  },
+  "library_versions": {
+    "python": "3.14.5",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5"
+  },
+  "tracks": {
+    "iid_stratified": {
+      "description": "90/10 stratified random split on KDDTrain+ (IID baseline)",
+      "held_out_subtypes": {},
+      "val_subtype_counts": {
+        "normal": 6735,
+        "neptune": 4125,
+        "satan": 386,
+        "ipsweep": 361,
+        "smurf": 274,
+        "portsweep": 270,
+        "nmap": 149,
+        "teardrop": 89,
+        "back": 88,
+        "warezclient": 87,
+        "pod": 15,
+        "guess_passwd": 5,
+        "warezmaster": 4,
+        "buffer_overflow": 4,
+        "land": 2,
+        "phf": 2,
+        "loadmodule": 1,
+        "multihop": 1
+      },
+      "coverage": {
+        "train_total": 113375,
+        "val_total": 12598,
+        "train_counts": {
+          "Normal": 60608,
+          "DoS": 41334,
+          "Probe": 10490,
+          "R2L": 896,
+          "U2R": 47
+        },
+        "val_counts": {
+          "Normal": 6735,
+          "DoS": 4593,
+          "Probe": 1166,
+          "R2L": 99,
+          "U2R": 5
+        },
+        "missing_in_train": [],
+        "missing_in_val": []
+      },
+      "models": {
+        "baseline_rf": {
+          "fit_seconds": 6.56,
+          "predict_seconds": 0.1174,
+          "accuracy_5class": 0.999365,
+          "binary": {
+            "accuracy": 0.999365,
+            "precision": 0.999318,
+            "recall": 0.999318,
+            "f1": 0.999318,
+            "false_positive_rate": 0.000594,
+            "tn": 6731,
+            "fp": 4,
+            "fn": 4,
+            "tp": 5859
+          },
+          "per_class": {
+            "Normal": {
+              "precision": 0.999406,
+              "recall": 0.999406,
+              "f1": 0.999406,
+              "support": 6735
+            },
+            "DoS": {
+              "precision": 0.999565,
+              "recall": 0.999782,
+              "f1": 0.999673,
+              "support": 4593
+            },
+            "Probe": {
+              "precision": 1.0,
+              "recall": 0.998285,
+              "f1": 0.999142,
+              "support": 1166
+            },
+            "R2L": {
+              "precision": 0.989899,
+              "recall": 0.989899,
+              "f1": 0.989899,
+              "support": 99
+            },
+            "U2R": {
+              "precision": 0.833333,
+              "recall": 1.0,
+              "f1": 0.909091,
+              "support": 5
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Normal",
+              "DoS",
+              "Probe",
+              "R2L",
+              "U2R"
+            ],
+            "matrix": [
+              [
+                6731,
+                2,
+                0,
+                1,
+                1
+              ],
+              [
+                1,
+                4592,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                1164,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                98,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                5
+              ]
+            ]
+          },
+          "probability_quality": {
+            "multiclass_brier": 0.001625,
+            "binary_brier": 0.000815,
+            "multiclass_log_loss": 0.005327,
+            "binary_log_loss": 0.004842
+          },
+          "confidence_distribution": {
+            "all_predictions": {
+              "count": 12598,
+              "mean": 0.995501,
+              "median": 1.0,
+              "p10": 1.0,
+              "p25": 1.0,
+              "p75": 1.0,
+              "p90": 1.0,
+              "min": 0.473333,
+              "max": 1.0
+            },
+            "misclassified": {
+              "count": 8,
+              "mean": 0.547917,
+              "median": 0.53,
+              "p10": 0.507333,
+              "p25": 0.520833,
+              "p75": 0.546667,
+              "p90": 0.602667,
+              "min": 0.493333,
+              "max": 0.686667
+            },
+            "normal_false_positives": {
+              "count": 4,
+              "mean": 0.5275,
+              "median": 0.528333,
+              "p10": 0.516333,
+              "p25": 0.520833,
+              "p75": 0.535,
+              "p90": 0.538,
+              "min": 0.513333,
+              "max": 0.54
+            },
+            "true_attack_detections": {
+              "count": 5859,
+              "mean": 0.997218,
+              "median": 1.0,
+              "p10": 1.0,
+              "p25": 1.0,
+              "p75": 1.0,
+              "p90": 1.0,
+              "min": 0.473333,
+              "max": 1.0
+            }
+          },
+          "policy_impact": {
+            "normal_total": 6735,
+            "normal_allowed": 6731,
+            "normal_fp_logged": 4,
+            "normal_fp_flagged_070_095": 0,
+            "normal_fp_blocked_095_plus": 0,
+            "normal_fp_block_rate": 0.0,
+            "attack_total": 5863,
+            "attack_missed_allowed": 4,
+            "attack_logged": 11,
+            "attack_flagged_070_095": 68,
+            "attack_blocked_095_plus": 5780
+          },
+          "label": "Baseline Random Forest"
+        },
+        "regularized_rf": {
+          "fit_seconds": 4.88,
+          "predict_seconds": 0.0779,
+          "accuracy_5class": 0.996507,
+          "binary": {
+            "accuracy": 0.996587,
+            "precision": 0.993388,
+            "recall": 0.999318,
+            "f1": 0.996344,
+            "false_positive_rate": 0.005791,
+            "tn": 6696,
+            "fp": 39,
+            "fn": 4,
+            "tp": 5859
+          },
+          "per_class": {
+            "Normal": {
+              "precision": 0.999403,
+              "recall": 0.994209,
+              "f1": 0.996799,
+              "support": 6735
+            },
+            "DoS": {
+              "precision": 0.999565,
+              "recall": 1.0,
+              "f1": 0.999782,
+              "support": 4593
+            },
+            "Probe": {
+              "precision": 0.995719,
+              "recall": 0.997427,
+              "f1": 0.996572,
+              "support": 1166
+            },
+            "R2L": {
+              "precision": 0.82906,
+              "recall": 0.979798,
+              "f1": 0.898148,
+              "support": 99
+            },
+            "U2R": {
+              "precision": 0.277778,
+              "recall": 1.0,
+              "f1": 0.434783,
+              "support": 5
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Normal",
+              "DoS",
+              "Probe",
+              "R2L",
+              "U2R"
+            ],
+            "matrix": [
+              [
+                6696,
+                2,
+                5,
+                20,
+                12
+              ],
+              [
+                0,
+                4593,
+                0,
+                0,
+                0
+              ],
+              [
+                3,
+                0,
+                1163,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                97,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                5
+              ]
+            ]
+          },
+          "probability_quality": {
+            "multiclass_brier": 0.012543,
+            "binary_brier": 0.006935,
+            "multiclass_log_loss": 0.039386,
+            "binary_log_loss": 0.034841
+          },
+          "confidence_distribution": {
+            "all_predictions": {
+              "count": 12598,
+              "mean": 0.966963,
+              "median": 0.996131,
+              "p10": 0.903554,
+              "p25": 0.976465,
+              "p75": 0.999142,
+              "p90": 1.0,
+              "min": 0.306594,
+              "max": 1.0
+            },
+            "misclassified": {
+              "count": 44,
+              "mean": 0.535246,
+              "median": 0.526858,
+              "p10": 0.445013,
+              "p25": 0.477461,
+              "p75": 0.591377,
+              "p90": 0.653594,
+              "min": 0.306594,
+              "max": 0.719772
+            },
+            "normal_false_positives": {
+              "count": 39,
+              "mean": 0.539322,
+              "median": 0.528883,
+              "p10": 0.45761,
+              "p25": 0.478986,
+              "p75": 0.600523,
+              "p90": 0.662332,
+              "min": 0.306594,
+              "max": 0.719772
+            },
+            "true_attack_detections": {
+              "count": 5859,
+              "mean": 0.984584,
+              "median": 0.999426,
+              "p10": 0.954407,
+              "p25": 0.990982,
+              "p75": 1.0,
+              "p90": 1.0,
+              "min": 0.352146,
+              "max": 1.0
+            }
+          },
+          "policy_impact": {
+            "normal_total": 6735,
+            "normal_allowed": 6696,
+            "normal_fp_logged": 37,
+            "normal_fp_flagged_070_095": 2,
+            "normal_fp_blocked_095_plus": 0,
+            "normal_fp_block_rate": 0.0,
+            "attack_total": 5863,
+            "attack_missed_allowed": 4,
+            "attack_logged": 33,
+            "attack_flagged_070_095": 513,
+            "attack_blocked_095_plus": 5313
+          },
+          "label": "Regularized Random Forest (max_depth=20, min_samples_leaf=5)"
+        },
+        "extra_trees": {
+          "fit_seconds": 15.72,
+          "predict_seconds": 0.1108,
+          "accuracy_5class": 0.998889,
+          "binary": {
+            "accuracy": 0.998889,
+            "precision": 0.999488,
+            "recall": 0.998124,
+            "f1": 0.998805,
+            "false_positive_rate": 0.000445,
+            "tn": 6732,
+            "fp": 3,
+            "fn": 11,
+            "tp": 5852
+          },
+          "per_class": {
+            "Normal": {
+              "precision": 0.998369,
+              "recall": 0.999555,
+              "f1": 0.998961,
+              "support": 6735
+            },
+            "DoS": {
+              "precision": 0.999782,
+              "recall": 0.999782,
+              "f1": 0.999782,
+              "support": 4593
+            },
+            "Probe": {
+              "precision": 1.0,
+              "recall": 0.994854,
+              "f1": 0.99742,
+              "support": 1166
+            },
+            "R2L": {
+              "precision": 0.989583,
+              "recall": 0.959596,
+              "f1": 0.974359,
+              "support": 99
+            },
+            "U2R": {
+              "precision": 0.833333,
+              "recall": 1.0,
+              "f1": 0.909091,
+              "support": 5
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Normal",
+              "DoS",
+              "Probe",
+              "R2L",
+              "U2R"
+            ],
+            "matrix": [
+              [
+                6732,
+                1,
+                0,
+                1,
+                1
+              ],
+              [
+                1,
+                4592,
+                0,
+                0,
+                0
+              ],
+              [
+                6,
+                0,
+                1160,
+                0,
+                0
+              ],
+              [
+                4,
+                0,
+                0,
+                95,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                5
+              ]
+            ]
+          },
+          "probability_quality": {
+            "multiclass_brier": 0.001972,
+            "binary_brier": 0.000979,
+            "multiclass_log_loss": 0.00684,
+            "binary_log_loss": 0.006505
+          },
+          "confidence_distribution": {
+            "all_predictions": {
+              "count": 12598,
+              "mean": 0.997351,
+              "median": 1.0,
+              "p10": 1.0,
+              "p25": 1.0,
+              "p75": 1.0,
+              "p90": 1.0,
+              "min": 0.48,
+              "max": 1.0
+            },
+            "misclassified": {
+              "count": 14,
+              "mean": 0.675714,
+              "median": 0.663333,
+              "p10": 0.514667,
+              "p25": 0.553333,
+              "p75": 0.731667,
+              "p90": 0.846,
+              "min": 0.5,
+              "max": 1.0
+            },
+            "normal_false_positives": {
+              "count": 3,
+              "mean": 0.728889,
+              "median": 0.666667,
+              "p10": 0.661333,
+              "p25": 0.663333,
+              "p75": 0.763333,
+              "p90": 0.821333,
+              "min": 0.66,
+              "max": 0.86
+            },
+            "true_attack_detections": {
+              "count": 5852,
+              "mean": 0.99742,
+              "median": 1.0,
+              "p10": 1.0,
+              "p25": 1.0,
+              "p75": 1.0,
+              "p90": 1.0,
+              "min": 0.48,
+              "max": 1.0
+            }
+          },
+          "policy_impact": {
+            "normal_total": 6735,
+            "normal_allowed": 6732,
+            "normal_fp_logged": 2,
+            "normal_fp_flagged_070_095": 1,
+            "normal_fp_blocked_095_plus": 0,
+            "normal_fp_block_rate": 0.0,
+            "attack_total": 5863,
+            "attack_missed_allowed": 11,
+            "attack_logged": 13,
+            "attack_flagged_070_095": 51,
+            "attack_blocked_095_plus": 5788
+          },
+          "label": "ExtraTreesClassifier"
+        },
+        "calibrated_rf": {
+          "fit_seconds": 15.81,
+          "predict_seconds": 0.2919,
+          "accuracy_5class": 0.999206,
+          "binary": {
+            "accuracy": 0.999206,
+            "precision": 0.999318,
+            "recall": 0.998977,
+            "f1": 0.999147,
+            "false_positive_rate": 0.000594,
+            "tn": 6731,
+            "fp": 4,
+            "fn": 6,
+            "tp": 5857
+          },
+          "per_class": {
+            "Normal": {
+              "precision": 0.999109,
+              "recall": 0.999406,
+              "f1": 0.999258,
+              "support": 6735
+            },
+            "DoS": {
+              "precision": 0.999565,
+              "recall": 1.0,
+              "f1": 0.999782,
+              "support": 4593
+            },
+            "Probe": {
+              "precision": 1.0,
+              "recall": 0.996569,
+              "f1": 0.998282,
+              "support": 1166
+            },
+            "R2L": {
+              "precision": 0.989796,
+              "recall": 0.979798,
+              "f1": 0.984772,
+              "support": 99
+            },
+            "U2R": {
+              "precision": 0.833333,
+              "recall": 1.0,
+              "f1": 0.909091,
+              "support": 5
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Normal",
+              "DoS",
+              "Probe",
+              "R2L",
+              "U2R"
+            ],
+            "matrix": [
+              [
+                6731,
+                2,
+                0,
+                1,
+                1
+              ],
+              [
+                0,
+                4593,
+                0,
+                0,
+                0
+              ],
+              [
+                4,
+                0,
+                1162,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                97,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                5
+              ]
+            ]
+          },
+          "probability_quality": {
+            "multiclass_brier": 0.001076,
+            "binary_brier": 0.000535,
+            "multiclass_log_loss": 0.002888,
+            "binary_log_loss": 0.002263
+          },
+          "confidence_distribution": {
+            "all_predictions": {
+              "count": 12598,
+              "mean": 0.998563,
+              "median": 0.999226,
+              "p10": 0.999047,
+              "p25": 0.999047,
+              "p75": 0.999317,
+              "p90": 0.999317,
+              "min": 0.501048,
+              "max": 0.999317
+            },
+            "misclassified": {
+              "count": 10,
+              "mean": 0.722517,
+              "median": 0.683674,
+              "p10": 0.505589,
+              "p25": 0.616077,
+              "p75": 0.882409,
+              "p90": 0.938398,
+              "min": 0.501048,
+              "max": 0.949754
+            },
+            "normal_false_positives": {
+              "count": 4,
+              "mean": 0.717994,
+              "median": 0.732849,
+              "p10": 0.546258,
+              "p25": 0.614074,
+              "p75": 0.836768,
+              "p90": 0.877845,
+              "min": 0.501048,
+              "max": 0.905229
+            },
+            "true_attack_detections": {
+              "count": 5857,
+              "mean": 0.998428,
+              "median": 0.999047,
+              "p10": 0.999047,
+              "p25": 0.999047,
+              "p75": 0.999047,
+              "p90": 0.99908,
+              "min": 0.532854,
+              "max": 0.999146
+            }
+          },
+          "policy_impact": {
+            "normal_total": 6735,
+            "normal_allowed": 6731,
+            "normal_fp_logged": 2,
+            "normal_fp_flagged_070_095": 2,
+            "normal_fp_blocked_095_plus": 0,
+            "normal_fp_block_rate": 0.0,
+            "attack_total": 5863,
+            "attack_missed_allowed": 6,
+            "attack_logged": 4,
+            "attack_flagged_070_095": 12,
+            "attack_blocked_095_plus": 5841
+          },
+          "label": "Sigmoid-Calibrated Random Forest (cv=3)"
+        }
+      }
+    },
+    "subtype_option_a": {
+      "description": "Primary subtype-generalization track (holds out unseen DoS/Probe/R2L/U2R subtypes; keeps warezclient in training)",
+      "held_out_subtypes": {
+        "DoS": [
+          "back",
+          "teardrop",
+          "pod"
+        ],
+        "Probe": [
+          "nmap"
+        ],
+        "R2L": [
+          "guess_passwd",
+          "warezmaster",
+          "imap",
+          "multihop"
+        ],
+        "U2R": [
+          "rootkit",
+          "perl"
+        ]
+      },
+      "val_subtype_counts": {
+        "normal": 6735,
+        "nmap": 1493,
+        "back": 956,
+        "teardrop": 892,
+        "pod": 201,
+        "guess_passwd": 53,
+        "warezmaster": 20,
+        "imap": 11,
+        "rootkit": 10,
+        "multihop": 7,
+        "perl": 3
+      },
+      "coverage": {
+        "train_total": 115592,
+        "val_total": 10381,
+        "train_counts": {
+          "Normal": 60608,
+          "DoS": 43878,
+          "Probe": 10163,
+          "R2L": 904,
+          "U2R": 39
+        },
+        "val_counts": {
+          "Normal": 6735,
+          "DoS": 2049,
+          "Probe": 1493,
+          "R2L": 91,
+          "U2R": 13
+        },
+        "missing_in_train": [],
+        "missing_in_val": []
+      },
+      "models": {
+        "baseline_rf": {
+          "fit_seconds": 5.18,
+          "predict_seconds": 0.0758,
+          "accuracy_5class": 0.750891,
+          "binary": {
+            "accuracy": 0.771987,
+            "precision": 0.998441,
+            "recall": 0.351344,
+            "f1": 0.519781,
+            "false_positive_rate": 0.000297,
+            "tn": 6733,
+            "fp": 2,
+            "fn": 2365,
+            "tp": 1281
+          },
+          "per_class": {
+            "Normal": {
+              "precision": 0.740053,
+              "recall": 0.999703,
+              "f1": 0.850502,
+              "support": 6735
+            },
+            "DoS": {
+              "precision": 0.596899,
+              "recall": 0.037579,
+              "f1": 0.070707,
+              "support": 2049
+            },
+            "Probe": {
+              "precision": 0.856522,
+              "recall": 0.659745,
+              "f1": 0.745365,
+              "support": 1493
+            },
+            "R2L": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 91
+            },
+            "U2R": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 13
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Normal",
+              "DoS",
+              "Probe",
+              "R2L",
+              "U2R"
+            ],
+            "matrix": [
+              [
+                6733,
+                0,
+                0,
+                2,
+                0
+              ],
+              [
+                1807,
+                77,
+                165,
+                0,
+                0
+              ],
+              [
+                457,
+                51,
+                985,
+                0,
+                0
+              ],
+              [
+                88,
+                1,
+                0,
+                0,
+                2
+              ],
+              [
+                13,
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "probability_quality": {
+            "multiclass_brier": 0.391228,
+            "binary_brier": 0.14966,
+            "multiclass_log_loss": 3.696813,
+            "binary_log_loss": 0.55075
+          },
+          "confidence_distribution": {
+            "all_predictions": {
+              "count": 10381,
+              "mean": 0.929999,
+              "median": 1.0,
+              "p10": 0.633333,
+              "p25": 0.973333,
+              "p75": 1.0,
+              "p90": 1.0,
+              "min": 0.353333,
+              "max": 1.0
+            },
+            "misclassified": {
+              "count": 2586,
+              "mean": 0.745436,
+              "median": 0.693333,
+              "p10": 0.433333,
+              "p25": 0.546667,
+              "p75": 0.966667,
+              "p90": 0.986667,
+              "min": 0.353333,
+              "max": 1.0
+            },
+            "normal_false_positives": {
+              "count": 2,
+              "mean": 0.546667,
+              "median": 0.546667,
+              "p10": 0.52,
+              "p25": 0.53,
+              "p75": 0.563333,
+              "p90": 0.573333,
+              "min": 0.513333,
+              "max": 0.58
+            },
+            "true_attack_detections": {
+              "count": 1281,
+              "mean": 0.883812,
+              "median": 0.98,
+              "p10": 0.506667,
+              "p25": 0.973333,
+              "p75": 0.98,
+              "p90": 0.986667,
+              "min": 0.353333,
+              "max": 1.0
+            }
+          },
+          "policy_impact": {
+            "normal_total": 6735,
+            "normal_allowed": 6733,
+            "normal_fp_logged": 2,
+            "normal_fp_flagged_070_095": 0,
+            "normal_fp_blocked_095_plus": 0,
+            "normal_fp_block_rate": 0.0,
+            "attack_total": 3646,
+            "attack_missed_allowed": 2365,
+            "attack_logged": 236,
+            "attack_flagged_070_095": 53,
+            "attack_blocked_095_plus": 992
+          },
+          "label": "Baseline Random Forest"
+        },
+        "regularized_rf": {
+          "fit_seconds": 6.56,
+          "predict_seconds": 0.074,
+          "accuracy_5class": 0.747134,
+          "binary": {
+            "accuracy": 0.786051,
+            "precision": 0.975952,
+            "recall": 0.400713,
+            "f1": 0.568151,
+            "false_positive_rate": 0.005345,
+            "tn": 6699,
+            "fp": 36,
+            "fn": 2185,
+            "tp": 1461
+          },
+          "per_class": {
+            "Normal": {
+              "precision": 0.754052,
+              "recall": 0.994655,
+              "f1": 0.857801,
+              "support": 6735
+            },
+            "DoS": {
+              "precision": 0.206587,
+              "recall": 0.033675,
+              "f1": 0.05791,
+              "support": 2049
+            },
+            "Probe": {
+              "precision": 0.879464,
+              "recall": 0.659745,
+              "f1": 0.753923,
+              "support": 1493
+            },
+            "R2L": {
+              "precision": 0.095238,
+              "recall": 0.021978,
+              "f1": 0.035714,
+              "support": 91
+            },
+            "U2R": {
+              "precision": 0.045455,
+              "recall": 0.076923,
+              "f1": 0.057143,
+              "support": 13
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Normal",
+              "DoS",
+              "Probe",
+              "R2L",
+              "U2R"
+            ],
+            "matrix": [
+              [
+                6699,
+                0,
+                7,
+                19,
+                10
+              ],
+              [
+                1854,
+                69,
+                126,
+                0,
+                0
+              ],
+              [
+                247,
+                261,
+                985,
+                0,
+                0
+              ],
+              [
+                74,
+                4,
+                0,
+                2,
+                11
+              ],
+              [
+                10,
+                0,
+                2,
+                0,
+                1
+              ]
+            ]
+          },
+          "probability_quality": {
+            "multiclass_brier": 0.364517,
+            "binary_brier": 0.128576,
+            "multiclass_log_loss": 0.883811,
+            "binary_log_loss": 0.377174
+          },
+          "confidence_distribution": {
+            "all_predictions": {
+              "count": 10381,
+              "mean": 0.88721,
+              "median": 0.976459,
+              "p10": 0.567048,
+              "p25": 0.875406,
+              "p75": 0.991483,
+              "p90": 0.995515,
+              "min": 0.315834,
+              "max": 0.99913
+            },
+            "misclassified": {
+              "count": 2625,
+              "mean": 0.683741,
+              "median": 0.635281,
+              "p10": 0.44326,
+              "p25": 0.504658,
+              "p75": 0.884716,
+              "p90": 0.908449,
+              "min": 0.315834,
+              "max": 0.970153
+            },
+            "normal_false_positives": {
+              "count": 36,
+              "mean": 0.606652,
+              "median": 0.567098,
+              "p10": 0.474421,
+              "p25": 0.509051,
+              "p75": 0.67094,
+              "p90": 0.799128,
+              "min": 0.428948,
+              "max": 0.913771
+            },
+            "true_attack_detections": {
+              "count": 1461,
+              "mean": 0.815571,
+              "median": 0.975642,
+              "p10": 0.44195,
+              "p25": 0.4992,
+              "p75": 0.980585,
+              "p90": 0.983116,
+              "min": 0.353771,
+              "max": 0.986724
+            }
+          },
+          "policy_impact": {
+            "normal_total": 6735,
+            "normal_allowed": 6699,
+            "normal_fp_logged": 27,
+            "normal_fp_flagged_070_095": 9,
+            "normal_fp_blocked_095_plus": 0,
+            "normal_fp_block_rate": 0.0,
+            "attack_total": 3646,
+            "attack_missed_allowed": 2185,
+            "attack_logged": 444,
+            "attack_flagged_070_095": 56,
+            "attack_blocked_095_plus": 961
+          },
+          "label": "Regularized Random Forest (max_depth=20, min_samples_leaf=5)"
+        },
+        "extra_trees": {
+          "fit_seconds": 11.09,
+          "predict_seconds": 0.0995,
+          "accuracy_5class": 0.753203,
+          "binary": {
+            "accuracy": 0.838166,
+            "precision": 0.999492,
+            "recall": 0.539495,
+            "f1": 0.700748,
+            "false_positive_rate": 0.000148,
+            "tn": 6734,
+            "fp": 1,
+            "fn": 1679,
+            "tp": 1967
+          },
+          "per_class": {
+            "Normal": {
+              "precision": 0.800428,
+              "recall": 0.999852,
+              "f1": 0.889094,
+              "support": 6735
+            },
+            "DoS": {
+              "precision": 1.0,
+              "recall": 0.04978,
+              "f1": 0.09484,
+              "support": 2049
+            },
+            "Probe": {
+              "precision": 0.527644,
+              "recall": 0.658406,
+              "f1": 0.585816,
+              "support": 1493
+            },
+            "R2L": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 91
+            },
+            "U2R": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 13
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Normal",
+              "DoS",
+              "Probe",
+              "R2L",
+              "U2R"
+            ],
+            "matrix": [
+              [
+                6734,
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                1067,
+                102,
+                880,
+                0,
+                0
+              ],
+              [
+                510,
+                0,
+                983,
+                0,
+                0
+              ],
+              [
+                89,
+                0,
+                0,
+                0,
+                2
+              ],
+              [
+                13,
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "probability_quality": {
+            "multiclass_brier": 0.4025,
+            "binary_brier": 0.134379,
+            "multiclass_log_loss": 4.726604,
+            "binary_log_loss": 1.32453
+          },
+          "confidence_distribution": {
+            "all_predictions": {
+              "count": 10381,
+              "mean": 0.944941,
+              "median": 1.0,
+              "p10": 0.713333,
+              "p25": 0.993333,
+              "p75": 1.0,
+              "p90": 1.0,
+              "min": 0.346667,
+              "max": 1.0
+            },
+            "misclassified": {
+              "count": 2562,
+              "mean": 0.793481,
+              "median": 0.826667,
+              "p10": 0.5,
+              "p25": 0.62,
+              "p75": 0.986667,
+              "p90": 0.999333,
+              "min": 0.346667,
+              "max": 1.0
+            },
+            "normal_false_positives": {
+              "count": 1,
+              "mean": 0.52,
+              "median": 0.52,
+              "p10": 0.52,
+              "p25": 0.52,
+              "p75": 0.52,
+              "p90": 0.52,
+              "min": 0.52,
+              "max": 0.52
+            },
+            "true_attack_detections": {
+              "count": 1967,
+              "mean": 0.841305,
+              "median": 0.993333,
+              "p10": 0.606667,
+              "p25": 0.66,
+              "p75": 1.0,
+              "p90": 1.0,
+              "min": 0.353333,
+              "max": 1.0
+            }
+          },
+          "policy_impact": {
+            "normal_total": 6735,
+            "normal_allowed": 6734,
+            "normal_fp_logged": 1,
+            "normal_fp_flagged_070_095": 0,
+            "normal_fp_blocked_095_plus": 0,
+            "normal_fp_block_rate": 0.0,
+            "attack_total": 3646,
+            "attack_missed_allowed": 1679,
+            "attack_logged": 613,
+            "attack_flagged_070_095": 348,
+            "attack_blocked_095_plus": 1006
+          },
+          "label": "ExtraTreesClassifier"
+        },
+        "calibrated_rf": {
+          "fit_seconds": 16.1,
+          "predict_seconds": 0.1752,
+          "accuracy_5class": 0.75012,
+          "binary": {
+            "accuracy": 0.792795,
+            "precision": 0.996678,
+            "recall": 0.41141,
+            "f1": 0.582411,
+            "false_positive_rate": 0.000742,
+            "tn": 6730,
+            "fp": 5,
+            "fn": 2146,
+            "tp": 1500
+          },
+          "per_class": {
+            "Normal": {
+              "precision": 0.758224,
+              "recall": 0.999258,
+              "f1": 0.862213,
+              "support": 6735
+            },
+            "DoS": {
+              "precision": 0.225519,
+              "recall": 0.037091,
+              "f1": 0.063705,
+              "support": 2049
+            },
+            "Probe": {
+              "precision": 0.844234,
+              "recall": 0.657066,
+              "f1": 0.738983,
+              "support": 1493
+            },
+            "R2L": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 91
+            },
+            "U2R": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 13
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Normal",
+              "DoS",
+              "Probe",
+              "R2L",
+              "U2R"
+            ],
+            "matrix": [
+              [
+                6730,
+                0,
+                1,
+                4,
+                0
+              ],
+              [
+                1793,
+                76,
+                180,
+                0,
+                0
+              ],
+              [
+                251,
+                261,
+                981,
+                0,
+                0
+              ],
+              [
+                89,
+                0,
+                0,
+                0,
+                2
+              ],
+              [
+                13,
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "probability_quality": {
+            "multiclass_brier": 0.464749,
+            "binary_brier": 0.188768,
+            "multiclass_log_loss": 1.944697,
+            "binary_log_loss": 1.129793
+          },
+          "confidence_distribution": {
+            "all_predictions": {
+              "count": 10381,
+              "mean": 0.977189,
+              "median": 0.999577,
+              "p10": 0.952012,
+              "p25": 0.999367,
+              "p75": 0.999577,
+              "p90": 0.999577,
+              "min": 0.408938,
+              "max": 0.999577
+            },
+            "misclassified": {
+              "count": 2594,
+              "mean": 0.913252,
+              "median": 0.988663,
+              "p10": 0.719537,
+              "p25": 0.867799,
+              "p75": 0.99946,
+              "p90": 0.999498,
+              "min": 0.431454,
+              "max": 0.999577
+            },
+            "normal_false_positives": {
+              "count": 5,
+              "mean": 0.751219,
+              "median": 0.732428,
+              "p10": 0.60951,
+              "p25": 0.730073,
+              "p75": 0.847961,
+              "p90": 0.889082,
+              "min": 0.529135,
+              "max": 0.916495
+            },
+            "true_attack_detections": {
+              "count": 1500,
+              "mean": 0.929848,
+              "median": 0.999318,
+              "p10": 0.768066,
+              "p25": 0.878158,
+              "p75": 0.999358,
+              "p90": 0.999381,
+              "min": 0.408938,
+              "max": 0.999449
+            }
+          },
+          "policy_impact": {
+            "normal_total": 6735,
+            "normal_allowed": 6730,
+            "normal_fp_logged": 1,
+            "normal_fp_flagged_070_095": 4,
+            "normal_fp_blocked_095_plus": 0,
+            "normal_fp_block_rate": 0.0,
+            "attack_total": 3646,
+            "attack_missed_allowed": 2146,
+            "attack_logged": 116,
+            "attack_flagged_070_095": 355,
+            "attack_blocked_095_plus": 1029
+          },
+          "label": "Sigmoid-Calibrated Random Forest (cv=3)"
+        }
+      }
+    },
+    "subtype_option_b": {
+      "description": "Severe R2L distribution-shift stress test (holds out warezclient=890 from R2L training)",
+      "held_out_subtypes": {
+        "DoS": [
+          "back",
+          "teardrop",
+          "pod"
+        ],
+        "Probe": [
+          "nmap"
+        ],
+        "R2L": [
+          "warezclient"
+        ],
+        "U2R": [
+          "rootkit",
+          "perl"
+        ]
+      },
+      "val_subtype_counts": {
+        "normal": 6735,
+        "nmap": 1493,
+        "back": 956,
+        "teardrop": 892,
+        "warezclient": 890,
+        "pod": 201,
+        "rootkit": 10,
+        "perl": 3
+      },
+      "coverage": {
+        "train_total": 114793,
+        "val_total": 11180,
+        "train_counts": {
+          "Normal": 60608,
+          "DoS": 43878,
+          "Probe": 10163,
+          "R2L": 105,
+          "U2R": 39
+        },
+        "val_counts": {
+          "Normal": 6735,
+          "DoS": 2049,
+          "Probe": 1493,
+          "R2L": 890,
+          "U2R": 13
+        },
+        "missing_in_train": [],
+        "missing_in_val": []
+      },
+      "models": {
+        "baseline_rf": {
+          "fit_seconds": 9.05,
+          "predict_seconds": 0.1279,
+          "accuracy_5class": 0.696959,
+          "binary": {
+            "accuracy": 0.735063,
+            "precision": 1.0,
+            "recall": 0.333633,
+            "f1": 0.500337,
+            "false_positive_rate": 0.0,
+            "tn": 6735,
+            "fp": 0,
+            "fn": 2962,
+            "tp": 1483
+          },
+          "per_class": {
+            "Normal": {
+              "precision": 0.694545,
+              "recall": 1.0,
+              "f1": 0.819742,
+              "support": 6735
+            },
+            "DoS": {
+              "precision": 0.277372,
+              "recall": 0.037091,
+              "f1": 0.065433,
+              "support": 2049
+            },
+            "Probe": {
+              "precision": 0.812086,
+              "recall": 0.657066,
+              "f1": 0.726398,
+              "support": 1493
+            },
+            "R2L": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 890
+            },
+            "U2R": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 13
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Normal",
+              "DoS",
+              "Probe",
+              "R2L",
+              "U2R"
+            ],
+            "matrix": [
+              [
+                6735,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1746,
+                76,
+                227,
+                0,
+                0
+              ],
+              [
+                314,
+                198,
+                981,
+                0,
+                0
+              ],
+              [
+                890,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                12,
+                0,
+                0,
+                1,
+                0
+              ]
+            ]
+          },
+          "probability_quality": {
+            "multiclass_brier": 0.498268,
+            "binary_brier": 0.203805,
+            "multiclass_log_loss": 4.37027,
+            "binary_log_loss": 1.184517
+          },
+          "confidence_distribution": {
+            "all_predictions": {
+              "count": 11180,
+              "mean": 0.93309,
+              "median": 1.0,
+              "p10": 0.633333,
+              "p25": 0.973333,
+              "p75": 1.0,
+              "p90": 1.0,
+              "min": 0.34,
+              "max": 1.0
+            },
+            "misclassified": {
+              "count": 3388,
+              "mean": 0.795238,
+              "median": 0.933333,
+              "p10": 0.493333,
+              "p25": 0.593333,
+              "p75": 0.973333,
+              "p90": 0.986667,
+              "min": 0.34,
+              "max": 1.0
+            },
+            "normal_false_positives": {
+              "count": 0,
+              "mean": null,
+              "median": null,
+              "p10": null,
+              "p25": null,
+              "p75": null,
+              "p90": null,
+              "min": null,
+              "max": null
+            },
+            "true_attack_detections": {
+              "count": 1483,
+              "mean": 0.824693,
+              "median": 0.986667,
+              "p10": 0.366667,
+              "p25": 0.58,
+              "p75": 0.993333,
+              "p90": 0.993333,
+              "min": 0.346667,
+              "max": 1.0
+            }
+          },
+          "policy_impact": {
+            "normal_total": 6735,
+            "normal_allowed": 6735,
+            "normal_fp_logged": 0,
+            "normal_fp_flagged_070_095": 0,
+            "normal_fp_blocked_095_plus": 0,
+            "normal_fp_block_rate": 0.0,
+            "attack_total": 4445,
+            "attack_missed_allowed": 2962,
+            "attack_logged": 446,
+            "attack_flagged_070_095": 50,
+            "attack_blocked_095_plus": 987
+          },
+          "label": "Baseline Random Forest"
+        },
+        "regularized_rf": {
+          "fit_seconds": 8.35,
+          "predict_seconds": 0.1129,
+          "accuracy_5class": 0.698658,
+          "binary": {
+            "accuracy": 0.753936,
+            "precision": 0.986223,
+            "recall": 0.386502,
+            "f1": 0.555358,
+            "false_positive_rate": 0.003563,
+            "tn": 6711,
+            "fp": 24,
+            "fn": 2727,
+            "tp": 1718
+          },
+          "per_class": {
+            "Normal": {
+              "precision": 0.711062,
+              "recall": 0.996437,
+              "f1": 0.829902,
+              "support": 6735
+            },
+            "DoS": {
+              "precision": 0.222591,
+              "recall": 0.032699,
+              "f1": 0.057021,
+              "support": 2049
+            },
+            "Probe": {
+              "precision": 0.7202,
+              "recall": 0.67582,
+              "f1": 0.697305,
+              "support": 1493
+            },
+            "R2L": {
+              "precision": 0.821429,
+              "recall": 0.025843,
+              "f1": 0.050109,
+              "support": 890
+            },
+            "U2R": {
+              "precision": 0.083333,
+              "recall": 0.076923,
+              "f1": 0.08,
+              "support": 13
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Normal",
+              "DoS",
+              "Probe",
+              "R2L",
+              "U2R"
+            ],
+            "matrix": [
+              [
+                6711,
+                0,
+                9,
+                4,
+                11
+              ],
+              [
+                1599,
+                67,
+                383,
+                0,
+                0
+              ],
+              [
+                250,
+                234,
+                1009,
+                0,
+                0
+              ],
+              [
+                867,
+                0,
+                0,
+                23,
+                0
+              ],
+              [
+                11,
+                0,
+                0,
+                1,
+                1
+              ]
+            ]
+          },
+          "probability_quality": {
+            "multiclass_brier": 0.414942,
+            "binary_brier": 0.146565,
+            "multiclass_log_loss": 1.324007,
+            "binary_log_loss": 0.41457
+          },
+          "confidence_distribution": {
+            "all_predictions": {
+              "count": 11180,
+              "mean": 0.876924,
+              "median": 0.97077,
+              "p10": 0.541296,
+              "p25": 0.852276,
+              "p75": 0.997463,
+              "p90": 0.99987,
+              "min": 0.30342,
+              "max": 0.999909
+            },
+            "misclassified": {
+              "count": 3369,
+              "mean": 0.675038,
+              "median": 0.675712,
+              "p10": 0.424916,
+              "p25": 0.512713,
+              "p75": 0.861552,
+              "p90": 0.881283,
+              "min": 0.30342,
+              "max": 0.996097
+            },
+            "normal_false_positives": {
+              "count": 24,
+              "mean": 0.542261,
+              "median": 0.518424,
+              "p10": 0.438136,
+              "p25": 0.490404,
+              "p75": 0.613766,
+              "p90": 0.648967,
+              "min": 0.404328,
+              "max": 0.745294
+            },
+            "true_attack_detections": {
+              "count": 1718,
+              "mean": 0.755106,
+              "median": 0.967369,
+              "p10": 0.347755,
+              "p25": 0.487229,
+              "p75": 0.980551,
+              "p90": 0.986398,
+              "min": 0.330093,
+              "max": 0.987168
+            }
+          },
+          "policy_impact": {
+            "normal_total": 6735,
+            "normal_allowed": 6711,
+            "normal_fp_logged": 23,
+            "normal_fp_flagged_070_095": 1,
+            "normal_fp_blocked_095_plus": 0,
+            "normal_fp_block_rate": 0.0,
+            "attack_total": 4445,
+            "attack_missed_allowed": 2727,
+            "attack_logged": 708,
+            "attack_flagged_070_095": 59,
+            "attack_blocked_095_plus": 951
+          },
+          "label": "Regularized Random Forest (max_depth=20, min_samples_leaf=5)"
+        },
+        "extra_trees": {
+          "fit_seconds": 12.94,
+          "predict_seconds": 0.129,
+          "accuracy_5class": 0.699195,
+          "binary": {
+            "accuracy": 0.778444,
+            "precision": 1.0,
+            "recall": 0.442745,
+            "f1": 0.613753,
+            "false_positive_rate": 0.0,
+            "tn": 6735,
+            "fp": 0,
+            "fn": 2477,
+            "tp": 1968
+          },
+          "per_class": {
+            "Normal": {
+              "precision": 0.731112,
+              "recall": 1.0,
+              "f1": 0.844673,
+              "support": 6735
+            },
+            "DoS": {
+              "precision": 1.0,
+              "recall": 0.04978,
+              "f1": 0.09484,
+              "support": 2049
+            },
+            "Probe": {
+              "precision": 0.525188,
+              "recall": 0.656397,
+              "f1": 0.583507,
+              "support": 1493
+            },
+            "R2L": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 890
+            },
+            "U2R": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 13
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Normal",
+              "DoS",
+              "Probe",
+              "R2L",
+              "U2R"
+            ],
+            "matrix": [
+              [
+                6735,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1061,
+                102,
+                886,
+                0,
+                0
+              ],
+              [
+                513,
+                0,
+                980,
+                0,
+                0
+              ],
+              [
+                890,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                13,
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "probability_quality": {
+            "multiclass_brier": 0.510997,
+            "binary_brier": 0.190377,
+            "multiclass_log_loss": 5.513239,
+            "binary_log_loss": 2.710345
+          },
+          "confidence_distribution": {
+            "all_predictions": {
+              "count": 11180,
+              "mean": 0.949263,
+              "median": 1.0,
+              "p10": 0.792667,
+              "p25": 0.993333,
+              "p75": 1.0,
+              "p90": 1.0,
+              "min": 0.346667,
+              "max": 1.0
+            },
+            "misclassified": {
+              "count": 3363,
+              "mean": 0.843254,
+              "median": 0.94,
+              "p10": 0.486667,
+              "p25": 0.7,
+              "p75": 0.993333,
+              "p90": 1.0,
+              "min": 0.346667,
+              "max": 1.0
+            },
+            "normal_false_positives": {
+              "count": 0,
+              "mean": null,
+              "median": null,
+              "p10": null,
+              "p25": null,
+              "p75": null,
+              "p90": null,
+              "min": null,
+              "max": null
+            },
+            "true_attack_detections": {
+              "count": 1968,
+              "mean": 0.856748,
+              "median": 0.993333,
+              "p10": 0.644667,
+              "p25": 0.693333,
+              "p75": 1.0,
+              "p90": 1.0,
+              "min": 0.373333,
+              "max": 1.0
+            }
+          },
+          "policy_impact": {
+            "normal_total": 6735,
+            "normal_allowed": 6735,
+            "normal_fp_logged": 0,
+            "normal_fp_flagged_070_095": 0,
+            "normal_fp_blocked_095_plus": 0,
+            "normal_fp_block_rate": 0.0,
+            "attack_total": 4445,
+            "attack_missed_allowed": 2477,
+            "attack_logged": 508,
+            "attack_flagged_070_095": 456,
+            "attack_blocked_095_plus": 1004
+          },
+          "label": "ExtraTreesClassifier"
+        },
+        "calibrated_rf": {
+          "fit_seconds": 17.26,
+          "predict_seconds": 0.1971,
+          "accuracy_5class": 0.696959,
+          "binary": {
+            "accuracy": 0.730411,
+            "precision": 1.0,
+            "recall": 0.321935,
+            "f1": 0.487066,
+            "false_positive_rate": 0.0,
+            "tn": 6735,
+            "fp": 0,
+            "fn": 3014,
+            "tp": 1431
+          },
+          "per_class": {
+            "Normal": {
+              "precision": 0.69084,
+              "recall": 1.0,
+              "f1": 0.817156,
+              "support": 6735
+            },
+            "DoS": {
+              "precision": 0.233846,
+              "recall": 0.037091,
+              "f1": 0.064027,
+              "support": 2049
+            },
+            "Probe": {
+              "precision": 0.88698,
+              "recall": 0.657066,
+              "f1": 0.754906,
+              "support": 1493
+            },
+            "R2L": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 890
+            },
+            "U2R": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 13
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Normal",
+              "DoS",
+              "Probe",
+              "R2L",
+              "U2R"
+            ],
+            "matrix": [
+              [
+                6735,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1848,
+                76,
+                125,
+                0,
+                0
+              ],
+              [
+                263,
+                249,
+                981,
+                0,
+                0
+              ],
+              [
+                890,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                13,
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          "probability_quality": {
+            "multiclass_brier": 0.568798,
+            "binary_brier": 0.254082,
+            "multiclass_log_loss": 2.33177,
+            "binary_log_loss": 1.611552
+          },
+          "confidence_distribution": {
+            "all_predictions": {
+              "count": 11180,
+              "mean": 0.973969,
+              "median": 0.999546,
+              "p10": 0.970033,
+              "p25": 0.999381,
+              "p75": 0.999546,
+              "p90": 0.999546,
+              "min": 0.427967,
+              "max": 0.999546
+            },
+            "misclassified": {
+              "count": 3388,
+              "mean": 0.91766,
+              "median": 0.999321,
+              "p10": 0.635609,
+              "p25": 0.928879,
+              "p75": 0.999486,
+              "p90": 0.999516,
+              "min": 0.427967,
+              "max": 0.999546
+            },
+            "normal_false_positives": {
+              "count": 0,
+              "mean": null,
+              "median": null,
+              "p10": null,
+              "p25": null,
+              "p75": null,
+              "p90": null,
+              "min": null,
+              "max": null
+            },
+            "true_attack_detections": {
+              "count": 1431,
+              "mean": 0.890427,
+              "median": 0.999356,
+              "p10": 0.524046,
+              "p25": 0.800643,
+              "p75": 0.999369,
+              "p90": 0.999392,
+              "min": 0.455091,
+              "max": 0.999439
+            }
+          },
+          "policy_impact": {
+            "normal_total": 6735,
+            "normal_allowed": 6735,
+            "normal_fp_logged": 0,
+            "normal_fp_flagged_070_095": 0,
+            "normal_fp_blocked_095_plus": 0,
+            "normal_fp_block_rate": 0.0,
+            "attack_total": 4445,
+            "attack_missed_allowed": 3014,
+            "attack_logged": 272,
+            "attack_flagged_070_095": 127,
+            "attack_blocked_095_plus": 1032
+          },
+          "label": "Sigmoid-Calibrated Random Forest (cv=3)"
+        }
+      }
+    }
+  }
+}

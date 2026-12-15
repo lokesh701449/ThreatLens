@@ -54,6 +54,16 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Maximum total number of rows to send (default: unlimited)",
     )
+    parser.add_argument(
+        "--username",
+        default=os.getenv("THREATLENS_USERNAME"),
+        help="ThreatLens username for API authentication (or set THREATLENS_USERNAME).",
+    )
+    parser.add_argument(
+        "--password",
+        default=os.getenv("THREATLENS_PASSWORD"),
+        help="ThreatLens password for API authentication (or set THREATLENS_PASSWORD).",
+    )
     return parser.parse_args()
 
 
@@ -104,6 +114,35 @@ def wait_for_api(
         file=sys.stderr,
     )
     sys.exit(1)
+
+
+def authenticate_session(
+    session: requests.Session,
+    api_url: str,
+    username: str | None,
+    password: str | None,
+) -> str:
+    """Authenticate against POST /auth/login and return the session CSRF token."""
+    from getpass import getpass
+
+    resolved_user = (username or "").strip() or input("ThreatLens username: ").strip()
+    resolved_pw = password or getpass("ThreatLens password: ")
+    try:
+        resp = session.post(
+            f"{api_url}/auth/login",
+            json={"username": resolved_user, "password": resolved_pw},
+            timeout=5.0,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        csrf_token = str(data.get("csrf_token") or "")
+        if not csrf_token:
+            raise RuntimeError("Missing csrf_token from login response.")
+        session.headers["X-CSRF-Token"] = csrf_token
+        return csrf_token
+    except (requests.RequestException, RuntimeError) as exc:
+        print(f"Error: ThreatLens authentication failed: {exc}", file=sys.stderr)
+        sys.exit(1)
 
 
 def send_prediction(
@@ -231,6 +270,7 @@ def main() -> None:
 
     with requests.Session() as session:
         wait_for_api(session, DEFAULT_API_URL)
+        authenticate_session(session, DEFAULT_API_URL, args.username, args.password)
         print(
             f"Connected to {DEFAULT_API_URL}. Starting '{args.scenario}' "
             f"({total_planned} rows)..."
